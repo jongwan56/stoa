@@ -5,6 +5,9 @@
  * whatever its size. Frames come at most 60 times a second, and a cut never splits a grapheme.
  */
 
+/** Frame rate while following a streaming answer. */
+export const ANSWER_FPS = 20;
+
 /** How long text that arrived at once takes to show. */
 export const CATCH_UP_MS = 150;
 
@@ -50,7 +53,7 @@ export function graphemeStart(text: string, index: number): number {
 export function nextFrame(
   last: number | null,
   now: number,
-  fps: 30 | 60 = 60,
+  fps: typeof ANSWER_FPS | 60 = 60,
 ): { elapsedMs: number; at: number } | null {
   const frameMs = 1000 / fps;
   const elapsedMs = last === null ? frameMs : now - last;

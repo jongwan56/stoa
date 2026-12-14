@@ -257,7 +257,7 @@ icon (unknown mode).
 ### Markdown
 
 The first answer text appears immediately. While following the end, the view reveals the rest
-at up to 30 frames per second and passes the displayed text to Markdown. Scrolling away keeps
+at up to 20 frames per second and passes the displayed text to Markdown. Scrolling away keeps
 the answer and scrollbar growing: within a screen of the end the view publishes the latest text
 every 100 ms, farther up every 250 ms. Returning to the end, finding the answer or completing it
 shows the latest text immediately. Only display updates are paced; the Pane still receives every

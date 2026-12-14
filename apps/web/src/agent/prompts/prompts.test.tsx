@@ -164,7 +164,7 @@ describe("a question card", () => {
   });
 
   test("words typed and a choice replace each other, and Enter moves on and submits", () => {
-    const { respond } = show([question("q", [BRANCH, SCOPE])]);
+    const { respond, props } = show([question("q", [BRANCH, SCOPE])]);
     const name = screen.getByRole("textbox", { name: "Name the branch." }) as HTMLInputElement;
     expect(name.placeholder).toBe("답변을 입력하세요...");
     fireEvent.input(name, { target: { value: "fix/retries" } });
@@ -173,7 +173,10 @@ describe("a question card", () => {
     const other = screen.getByRole("textbox", { name: "How far?" }) as HTMLInputElement;
     expect(other.placeholder).toBe("기타...");
     screen.getByRole("radio", { name: "Settings" }).click();
+    other.focus();
     fireEvent.input(other, { target: { value: "Docs only" } });
+    props.update((current) => ({ ...current, permissions: [...current.permissions] }));
+    expect(document.activeElement).toBe(other);
     expect(checked("radio", "Settings")).toBe("false");
     screen.getByRole("radio", { name: "Settings and docs" }).click();
     expect(other.value).toBe("");

@@ -1,4 +1,5 @@
 import {
+  ANSWER_FPS,
   advance,
   CATCH_UP_MS,
   graphemeStart,
@@ -57,13 +58,13 @@ describe("how much a frame shows", () => {
     let last: number | null = null;
     let ticks = 0;
     for (let time = 0; time < 1000; time += 5) {
-      const tick = nextFrame(last, time, 30);
+      const tick = nextFrame(last, time, ANSWER_FPS);
       if (tick) {
         last = tick.at;
         ticks++;
       }
     }
-    expect(ticks).toBe(30);
+    expect(ticks).toBe(20);
   });
 
   test("a faster display still gets at most 60 frames a second", () => {

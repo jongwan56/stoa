@@ -8,7 +8,7 @@ import {
   type PaneLinks,
 } from "@stoa/agent-core/document-links";
 import { IMAGE_PLACEHOLDER, readAnswerSource } from "@stoa/agent-core/markdown-source";
-import { type Accessor, type Child, computed } from "@stoa/view";
+import { type Accessor, type Child, computed, untrack } from "@stoa/view";
 import { type CommandHints, matchCommandLink } from "../panels/agent-commands";
 import { type DocumentLinks, MarkdownDocument } from "./document";
 import { answerImages, type ImageContext } from "./images";
@@ -138,7 +138,7 @@ export function Markdown(props: Accessor<MarkdownProps>): Child {
         streaming={computed(() => props().streaming ?? false)}
         links={links}
         visualization={
-          props().inlineVisualizations
+          untrack(props).inlineVisualizations
             ? (path) => <InlineVisualization path={path} host={images} />
             : undefined
         }

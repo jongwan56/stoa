@@ -205,7 +205,11 @@ function Blocks(props: {
           const leaf = document.createTextNode(first.content ?? "");
           effect(() => {
             const value = node().content ?? "";
-            if (leaf.data !== value) leaf.data = value;
+            const before = leaf.data;
+            if (value === before) return;
+            // Preserve ranges in the existing text while the answer grows.
+            if (value.startsWith(before)) leaf.appendData(value.slice(before.length));
+            else leaf.data = value;
           });
           return leaf;
         }
@@ -268,13 +272,13 @@ function Node(props: NodeProps): Child {
       return <Heading {...props} />;
     case "Strong":
       return (
-        <strong class={() => cn("font-semibold", doc.ink())}>
+        <strong class="font-semibold">
           <Inner {...props} />
         </strong>
       );
     case "Emphasis":
       return (
-        <em class={() => cn("italic", doc.ink())}>
+        <em class="italic">
           <Inner {...props} />
         </em>
       );

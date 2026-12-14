@@ -88,8 +88,8 @@ describe("elements", () => {
       expect.arrayContaining(["text-ui", "text-muted-foreground"]),
     );
     expect(classes(one(root, "p"))).toEqual(["text-ui", "text-foreground", "mb-0"]);
-    expect(one(root, "strong").className).toBe("font-semibold text-foreground");
-    expect(one(root, "em").className).toBe("italic text-foreground");
+    expect(one(root, "strong").className).toBe("font-semibold");
+    expect(one(root, "em").className).toBe("italic");
     expect(one(root, "s").className).toBe("line-through decoration-muted-foreground");
   });
 
@@ -184,9 +184,12 @@ describe("elements", () => {
 describe("links", () => {
   it("shows the authored link hint and sends link presses with their source type", async () => {
     const recognition = { text: /src\/\w+\.ts/g, inlineCode: /^lib\/\w+\.rs$/ };
-    const { root, pressed } = draw('[Docs](https://docs.test "Guide") src/app.ts `lib/run.rs`', {
-      recognition,
-    });
+    const { root, pressed } = draw(
+      '[**Docs** *here*](https://docs.test "Guide") src/app.ts `lib/run.rs`',
+      {
+        recognition,
+      },
+    );
     const anchors = [...root.querySelectorAll("a")];
     expect(anchors.map((anchor) => anchor.getAttribute("href"))).toEqual([
       "https://docs.test",
@@ -198,6 +201,8 @@ describe("links", () => {
       expect(document.querySelector('[role="tooltip"]')?.textContent).toBe("Guide"),
     );
     expect(classes(anchors[0] as Element)).toContain("text-link");
+    expect(one(root, "a strong").className).toBe("font-semibold");
+    expect(one(root, "a em").className).toBe("italic");
     for (const anchor of anchors) {
       const click = new MouseEvent("click", { bubbles: true, cancelable: true });
       anchor.dispatchEvent(click);
@@ -289,6 +294,10 @@ describe("as an answer streams in", () => {
     const heading = one(root, "h1");
     const paragraph = one(root, "p");
     const words = [...paragraph.childNodes].find((child) => child.nodeType === Node.TEXT_NODE);
+    if (!words) throw new Error("Missing paragraph text");
+    const selection = document.createRange();
+    selection.setStart(words, 0);
+    selection.setEnd(words, 5);
     expect(classes(paragraph)).toContain("mb-0");
 
     write("# Plan\n\nFirst step done");
@@ -300,9 +309,13 @@ describe("as an answer streams in", () => {
     expect(one(root, "h1")).toBe(heading);
     expect(one(root, "p")).toBe(paragraph);
     expect(classes(paragraph)).toContain("mb-4");
-    expect(words?.isConnected).toBe(true);
-    expect(words?.textContent).toBe("First step done");
+    expect(selection.toString()).toBe("First");
+    expect(words.isConnected).toBe(true);
+    expect(words.textContent).toBe("First step done");
     expect(texts(root, "li")).toEqual(["next"]);
+
+    write("# Plan\n\nRevised");
+    expect(words.textContent).toBe("Revised");
   });
 
   it("draws a block anew when what it is changes", () => {

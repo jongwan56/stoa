@@ -73,6 +73,10 @@ describe("text that would read as something else stays what was written", () => 
     expect(adapted("R&amp;D &#x2764; &#35;1 and `&amp;`")).toBe("R\\&D ❤ \\#1 and `&amp;`");
   });
 
+  it("still separates an aligned single column after a literal ampersand", () => {
+    expect(adapted("Intro & notes\nHeader\n:---\nrow")).toBe("Intro & notes\n\nHeader\n:---\nrow");
+  });
+
   it("keeps a double pipe in prose from opening a spoiler", () => {
     expect(adapted("a || b and `c || d`")).toBe("a \\|\\| b and `c || d`");
   });

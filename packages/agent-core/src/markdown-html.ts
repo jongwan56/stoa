@@ -93,7 +93,9 @@ function destination(url: string): string {
 
 /** Rewrites the HTML of `source` as Markdown, leaving tags inside Markdown code literal. */
 export function normalizeMarkdownHtml(source: string): string {
-  if (!source.includes("<")) return source;
+  // A comparison such as "i < count" needs no HTML pass. Keep the scan
+  // conservative: comments and both opening and closing tags can be rewritten.
+  if (!source.includes("<") || !source.includes(">") || !/<[a-zA-Z/!]/.test(source)) return source;
   const html = spansOf(source, HTML_NODES);
   if (!html.length) return source;
   // With HTML switched off, a tag written between backticks reads as the code it is.

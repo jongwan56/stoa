@@ -6,6 +6,7 @@
  */
 import { type Accessor, effect, onCleanup, signal, untrack } from "@stoa/view/reactive";
 import {
+  ANSWER_FPS,
   advance,
   canPace as canSegment,
   isRevealed,
@@ -15,7 +16,7 @@ import {
   shownText,
 } from "./text-reveal";
 
-/** An answer follows the tail at 30 Hz. Away from the tail keep its layout growing
+/** An answer follows the tail at 20 Hz. Away from the tail keep its layout growing
  * without replaying each intermediate frame. Other streams keep their original cadence. */
 export type AnswerPosition = "visible" | "near" | "far";
 
@@ -43,7 +44,7 @@ export function revealedText(
   };
   const step = (now: number) => {
     frame = null;
-    const elapsed = nextFrame(lastFrameAt, now, position ? 30 : 60);
+    const elapsed = nextFrame(lastFrameAt, now, position ? ANSWER_FPS : 60);
     if (elapsed) {
       lastFrameAt = elapsed.at;
       reveal = advance(reveal, elapsed.elapsedMs);

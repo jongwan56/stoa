@@ -219,7 +219,9 @@ export function readAnswerSource(text: string, options: AnswerSourceOptions = {}
   const adapts =
     markdown.includes("![") ||
     markdown.includes("||") ||
-    markdown.includes("&") ||
+    // Skip literal ampersands (often && in code) only when neither an entity nor
+    // a table is possible. GFM even accepts a single column with just :- or -:.
+    (markdown.includes("&") && /&[a-zA-Z#]|\||:-|-:/.test(markdown)) ||
     mayContainTable(markdown) ||
     Boolean(workspaceRoot && markdown.includes("]("));
   if (!adapts) return { images: [], recognition, markdown: () => markdown };

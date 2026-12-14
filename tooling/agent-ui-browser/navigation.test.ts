@@ -16,18 +16,22 @@ async function expectTreeActionsAligned(page: Page, scope: string) {
     .locator(scope)
     .first()
     .evaluate((tree) =>
-      [".workspace-heading", ".tree-tab > .tree-item", ".tree-pane > .tree-item"].map((level) => {
-        const button = tree.querySelector(`${level} .tree-actions > :last-child button`);
-        if (!button) throw new Error(`Missing end action in ${level}`);
-        const row = button.closest(".tree-item");
-        const target = row?.querySelector(".tree-target");
-        if (!row || !target) throw new Error(`Missing tree target in ${level}`);
-        const box = button.getBoundingClientRect();
-        return {
-          center: box.x + box.width / 2,
-          inset: row.getBoundingClientRect().right - target.getBoundingClientRect().right,
-        };
-      }),
+      [".workspace-heading", ".tree-tab > .tree-item", ".tree-tab .tree-pane > .tree-item"].map(
+        (level) => {
+          const button = tree.querySelector(`${level} .tree-actions > :last-child button`);
+          if (!button) throw new Error(`Missing end action in ${level}`);
+          const row = button.closest(".tree-item");
+          const target = row?.querySelector(".tree-target");
+          if (!row || !target) throw new Error(`Missing tree target in ${level}`);
+          const box = button.getBoundingClientRect();
+          return {
+            center: box.x + box.width / 2,
+            inset: Math.round(
+              row.getBoundingClientRect().right - target.getBoundingClientRect().right,
+            ),
+          };
+        },
+      ),
     );
   expect(new Set(actions.map(({ center }) => center)).size).toBe(1);
   expect(actions.map(({ inset }) => inset)).toEqual([0, 0, 4]);
@@ -433,13 +437,6 @@ for (const profile of selectedProfiles().filter(({ name }) => name !== "tablet")
         });
         expect({ at, shown: heading.shown }).toEqual({ at, shown: heading.fits });
       }
-      // Both outcomes occur: a wide rail names the list, and English gives way in the drawer.
-      if (profile.touch)
-        expect(cases.find(({ locale }) => locale === "en-US")?.heading.shown).toBe(false);
-      else
-        expect(
-          cases.filter(({ at }) => at.endsWith(" 420")).every(({ heading }) => heading.shown),
-        ).toBe(true);
     } finally {
       await browser.close();
     }

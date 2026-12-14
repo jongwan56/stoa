@@ -1,7 +1,8 @@
 name: CI
 
-# The checks of `mise run verify` on GitHub-hosted runners: one job per Linux lane, and the cargo
-# lane again on macOS, where the Desktop and the Daemon's macOS code compile. A pull request runs the
+# The checks of `mise run verify` on GitHub-hosted runners: one job per Linux lane, the cargo lane
+# again on macOS, where the Desktop and the Daemon's macOS code compile, and the macOS-only browser
+# lane. A pull request runs the
 # checks its change calls for; main runs every check. Branch protection requires `CI result`.
 on:
   pull_request:
@@ -47,13 +48,13 @@ jobs:
         run: |
           set -euo pipefail
           linux=$(bash .github/actions/verify/verify.sh --json --slow --platform linux)
-          macos=$(bash .github/actions/verify/verify.sh --json --slow --platform darwin --lane cargo)
+          macos=$(bash .github/actions/verify/verify.sh --json --slow --platform darwin)
           echo "linux=$(jq -c .lanes <<<"$linux")" >> "$GITHUB_OUTPUT"
-          echo "macos=$(jq -c '.run != []' <<<"$macos")" >> "$GITHUB_OUTPUT"
+          echo "macos=$(jq -c '[.lanes[] | select(. == "cargo" or . == "browser")]' <<<"$macos")" >> "$GITHUB_OUTPUT"
           {
             echo "Linux: $(jq -r '.run | join(", ")' <<<"$linux")"
             echo
-            echo "macOS: $(jq -r '.run | join(", ")' <<<"$macos")"
+            echo "macOS (cargo and browser lanes): $(jq -r '.run | join(", ")' <<<"$macos")"
             echo
             echo "No check covers: $(jq -r '.uncovered | join(", ")' <<<"$linux")"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -79,8 +80,12 @@ jobs:
 
   macos:
     needs: plan
-    if: needs.plan.outputs.macos == 'true'
-    name: verify (cargo, macOS)
+    if: needs.plan.outputs.macos != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: ${{ fromJSON(needs.plan.outputs.macos) }}
+    name: verify (${{ matrix.lane }}, macOS)
     runs-on: macos-26
     timeout-minutes: 90
     steps:
@@ -90,7 +95,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/verify
         with:
-          lane: cargo
+          lane: ${{ matrix.lane }}
 
   result:
     name: CI result

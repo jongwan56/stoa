@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { type Check, checks, globalTriggers, unchecked } from "./checks";
+import { checks, globalTriggers, lanes, unchecked } from "./checks";
 import { matches, plan } from "./plan";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -165,7 +165,7 @@ test("--fast keeps only the checks that take seconds", () => {
 });
 
 test("--slow runs the slow checks the change calls for", () => {
-  const planned = plan(["apps/web/src/agent/stream/row.tsx"], { slow: true });
+  const planned = plan(["apps/web/src/agent/stream/row.tsx"], { slow: true, platform: "darwin" });
   expect(ids(planned.run)).toContain("agent-ui-browser");
   expect(ids(planned.run)).not.toContain("daemon-windows-lint");
   expect(planned.leftOut).toEqual([]);
@@ -270,9 +270,7 @@ test("every Cargo workspace member and JS workspace package is covered by verify
 test("--lane keeps one lane's share of the plan, so CI can split it across machines", () => {
   const change = ["apps/daemon/src/main.rs", "Dockerfile"];
   const whole = plan(change, { slow: true, platform: "linux" });
-  const byLane = ["script", "cargo", "docker"].map((lane) =>
-    plan(change, { slow: true, platform: "linux", lane: lane as Check["lane"] }),
-  );
+  const byLane = lanes.map((lane) => plan(change, { slow: true, platform: "linux", lane }));
   expect(byLane.flatMap((part) => ids(part.run)).sort()).toEqual(ids(whole.run).sort());
   expect(ids(byLane[2]?.run ?? [])).toEqual(["daemon-windows-lint", "web-image-tests"]);
   const desktop = ["apps/desktop/src-tauri/src/main.rs"];

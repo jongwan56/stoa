@@ -7,7 +7,7 @@ description: >-
 
 inputs:
   lane:
-    description: The verify lane, script, cargo or docker
+    description: The verify lane, script, cargo, docker or browser
     required: true
 
 runs:
@@ -18,7 +18,7 @@ runs:
         install_args: bun node
 
     - name: Install the Rust toolchain of rust-toolchain.toml
-      if: inputs.lane != 'docker'
+      if: inputs.lane == 'script' || inputs.lane == 'cargo'
       shell: bash
       run: rustup toolchain install
 
@@ -34,7 +34,7 @@ runs:
         key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
 
     - name: Install Chromium for the browser checks
-      if: inputs.lane == 'script'
+      if: inputs.lane == 'script' || inputs.lane == 'browser'
       shell: bash
       run: |
         bun install --frozen-lockfile

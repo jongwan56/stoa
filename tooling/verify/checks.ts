@@ -2,7 +2,7 @@
 export type Cost = "fast" | "test" | "slow";
 
 /** Checks in one lane run one after another; the lanes run side by side. */
-export const lanes = ["script", "cargo", "docker"] as const;
+export const lanes = ["script", "cargo", "docker", "browser"] as const;
 export type Lane = (typeof lanes)[number];
 
 export interface Check {
@@ -451,8 +451,11 @@ export const checks: Check[] = [
       "tooling/agent-ui-browser/**",
     ],
     cost: "slow",
-    lane: "script",
+    lane: "browser",
     needsJsDeps: true,
+    // Its touch scrolling, long presses and text-fitting layouts hold in headless Chromium on
+    // macOS; on Linux they do not, so it runs on macOS only.
+    platforms: ["darwin"],
     // The files follow what the user does across the Pane (menus, sheets, tooltips), not source
     // areas, and every one renders the whole Pane, so no source path picks a subset of them.
     note: "about nine minutes on four workers; worth it for shared Agent Pane layout or interactions across flows; use the affected fixture or browser test for a local change",

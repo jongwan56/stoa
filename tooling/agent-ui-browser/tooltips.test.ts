@@ -118,6 +118,8 @@ for (const profile of selectedProfiles())
       test("a file link in an answer shows its path in a tooltip above it", () =>
         withFixture(profile, "markdown", async (fixture) => {
           const { page } = fixture;
+          // The diagram below draws late and moves the conversation, which keeps its end in view.
+          await page.getByRole("img", { name: "다이어그램", exact: true }).waitFor();
           const link = page.getByRole("link", { name: "한글 파일" });
           await pointAt(fixture, link, "docs/한글 보고서.md");
           const tip = await box(tooltip(page));

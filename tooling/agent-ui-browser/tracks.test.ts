@@ -383,11 +383,21 @@ for (const profile of selectedProfiles())
           "경고",
           "/Users/me/projects/app/.codex/skills/release/SKILL.md: invalid YAML",
         ]);
-        // Each row keeps its height when the rows outgrow the panel, which scrolls to the last.
-        const skill = await box(
-          panel.getByText("/Users/me/.codex/skills/broken/SKILL.md: missing field `description`"),
+        // Each row keeps its height when the rows outgrow the panel, which scrolls to the last. Both
+        // rows are measured at once, as the panel may still be scrolling.
+        const [skill, deprecation] = await panel.evaluate((element) =>
+          ["/Users/me/.codex/skills/broken/SKILL.md: missing field `description`", "지원 중단"].map(
+            (text) => {
+              const node = [...element.querySelectorAll("*")].find(
+                (candidate) => candidate.children.length === 0 && candidate.textContent === text,
+              );
+              if (!node) throw new Error(`Missing row ${text}`);
+              const { y, height } = node.getBoundingClientRect();
+              return { y, height };
+            },
+          ),
         );
-        const deprecation = await box(panel.getByText("지원 중단", { exact: true }));
+        if (!skill || !deprecation) throw new Error("Missing warning rows");
         expect(deprecation.y).toBeGreaterThanOrEqual(skill.y + skill.height);
         const last = panel.getByText(
           "/Users/me/projects/app/.codex/skills/release/SKILL.md: invalid YAML",

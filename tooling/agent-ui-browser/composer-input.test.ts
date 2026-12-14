@@ -686,7 +686,16 @@ for (const profile of selectedProfiles())
         const first = await taken();
         expect(await fixture.sends()).toEqual([]);
         await suggest();
+        // The list may still refresh as the query settles, which moves the choice back to the first.
+        await fixture.settled(page.getByTestId("composer-autocomplete-popover"));
         await page.keyboard.press("ArrowUp");
+        await eventually(async () =>
+          expect(
+            await page
+              .getByText("src/keyboard.ts", { exact: true })
+              .evaluate((element) => element.closest(".bg-interactive-selected") !== null),
+          ).toBe(true),
+        );
         await page.keyboard.press("Tab");
         expect(await taken()).not.toBe(first);
         await fixture.composer().fill("");

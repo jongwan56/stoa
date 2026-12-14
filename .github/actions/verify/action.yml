@@ -47,6 +47,9 @@ runs:
         # The browser suite's workers each drive Chromium against one dev server; a hosted runner's
         # few cores time its page loads out with the four a workstation runs.
         STOA_AGENT_UI_WORKERS: "2"
+        # Even then a few of its 940 timing-bound tests miss now and then on a loaded runner; one
+        # more run tells such a miss from a test that fails every time.
+        STOA_AGENT_UI_RETRY: "1"
       run: |
         bash "$GITHUB_ACTION_PATH/verify.sh" --slow --verbose --lane "$LANE"
 

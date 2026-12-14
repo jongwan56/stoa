@@ -1,0 +1,38 @@
+{
+  "invite": {
+    "copied": "Link copied.",
+    "copyFailed": "Couldn't copy. Select the link and copy it yourself.",
+    "presentFailed": "Couldn't record that the invite was shown.",
+    "copyLink": "Copy invite link",
+    "expires": "Can be used once until {{time}}. Open the whole link on the device you're registering.",
+    "skippedHosts": "These Hosts were left out of the invite because their keys couldn't be verified: {{hosts}}"
+  },
+  "kind": {
+    "current": "This device",
+    "temporary": "Temporary access",
+    "own": "My device"
+  },
+  "devices": {
+    "title": "People and devices",
+    "description": "The people who share this Host and their devices.",
+    "loadFailed": "Couldn't load the device list.",
+    "inviteFailed": "Couldn't create the invite.",
+    "unregisterFailed": "Couldn't unregister.",
+    "temporaryCannotInvite": "You can't invite with temporary access. Invite from a device registered to remember its browser.",
+    "invitePerson": "Invite someone",
+    "invitePersonDescription": "They share all of this Host's Workspaces.",
+    "invitePersonAction": "Create an invite for someone",
+    "createInvite": "Create invite",
+    "loading": "Loading…",
+    "list": "Registered devices",
+    "lastUsed": "Last used {{time}}",
+    "unregisterDevice": "Unregister {{name}}",
+    "reload": "Reload",
+    "autoExpiry": "Devices unused for 14 days and temporary access unused for 2 hours are removed automatically.",
+    "confirmTitle": "Unregister {{name}}?",
+    "confirmDescription": "This device disconnects right away and needs a new invite to be used again. The same person's other devices stay registered.",
+    "cancel": "Cancel",
+    "unregister": "Unregister",
+    "unregistering": "Unregistering…"
+  }
+}

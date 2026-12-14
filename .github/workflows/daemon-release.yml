@@ -1,0 +1,180 @@
+name: Daemon release
+
+# A `daemon-vX.Y.Z` tag pushed to the release repository: build every platform here, from the tag,
+# attest the files' build provenance, sign and publish the release
+# (docs/operations/daemon-release.md).
+on:
+  push:
+    tags:
+      - 'daemon-v*'
+      - '!daemon-v*-*'
+
+concurrency:
+  group: daemon-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions: {}
+
+# A fork releases its own distribution: the repository variable STOA_DISTRIBUTION names its config
+# (distribution/README.md). Unset, the official config applies.
+env:
+  STOA_DISTRIBUTION: ${{ vars.STOA_DISTRIBUTION }}
+  RELEASE_TAG: ${{ github.ref_name }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      # The workflow definition and the code that runs are the tag's own. Every job checks out the
+      # commit the tag named when this run started, so a tag moved meanwhile never gets a later job
+      # to build or sign a commit this gate did not check; publishing refuses a tag that moved.
+      - name: Run only from the release tag
+        id: tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/tags/$RELEASE_TAG"
+          stable='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
+          [[ "$RELEASE_TAG" =~ ^daemon-v${stable}$ ]]
+          echo "version=${RELEASE_TAG#daemon-v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      # Only in the release repository, from an annotated tag on its main whose CI passed there,
+      # above every other version.
+      - name: Release only what this repository may publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/release_inputs.py check "$RELEASE_TAG" "$GITHUB_REPOSITORY"
+      # The Web build's notices point to these.
+      - name: Release only once the third-party sources are published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/third_party_sources.py require
+
+  build-macos:
+    needs: gate
+    runs-on: macos-15
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e
+        with:
+          install_args: rust
+      - name: Build the macOS executables
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: scripts/release-daemon-macos.sh "$VERSION" "$RUNNER_TEMP/daemon"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: daemon-macos
+          path: ${{ runner.temp }}/daemon/*
+          if-no-files-found: error
+
+  build-linux:
+    needs: gate
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Lint the Daemon for Windows
+        run: scripts/lint-daemon-windows.sh
+      # Linux ARM64 and x64 against Debian bookworm glibc, and Windows x64 with cargo-xwin.
+      - name: Build the Linux and Windows executables
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: scripts/build-daemon-containers.sh "$RUNNER_TEMP/daemon" "$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: daemon-linux
+          path: ${{ runner.temp }}/daemon/*
+          if-no-files-found: error
+
+  build-web:
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e
+        with:
+          install_args: bun
+      - name: Build the Web that `stoa try` serves
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: scripts/release-daemon-web.sh "$VERSION" "$RUNNER_TEMP/daemon"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: daemon-web
+          path: ${{ runner.temp }}/daemon/*
+          if-no-files-found: error
+
+  publish:
+    needs: [gate, build-macos, build-linux, build-web]
+    runs-on: ubuntu-24.04
+    environment: daemon-release
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      # The publication repeats the gate's CI check (scripts/release_inputs.py).
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: daemon-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/inputs
+      - name: Sign the executables and the Web build
+        env:
+          STOA_RELEASE_SIGNING_KEY: ${{ secrets.STOA_RELEASE_SIGNING_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$STOA_RELEASE_SIGNING_KEY"
+          key_file=$(mktemp)
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s' "$STOA_RELEASE_SIGNING_KEY" > "$key_file"
+          chmod 600 "$key_file"
+          python3 -B scripts/release-daemon.py sign --tag "$RELEASE_TAG" --signing-key "$key_file" \
+            --inputs "$RUNNER_TEMP/inputs" --output-dir "$RUNNER_TEMP/release"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/release/*.tar.gz
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B scripts/release-daemon.py publish --tag "$RELEASE_TAG" --output-dir "$RUNNER_TEMP/release" \
+            --repository "$GITHUB_REPOSITORY"

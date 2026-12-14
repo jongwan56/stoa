@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Auto-formats staged JavaScript/TypeScript/CSS/JSON/HTML and Rust files on commit.
+# Partially staged files are checked rather than overwritten so unstaged hunks stay untouched.
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+staged=()
+while IFS= read -r -d '' file; do
+  staged+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [ "${#staged[@]}" -eq 0 ]; then
+  exit 0
+fi
+
+is_biome_excluded() {
+  case "$1" in
+    */dist/*|*/target/*|apps/web/src/generated/*|apps/web/src/agent-provider-icons.generated.ts|schemas/protocol/*|crates/protocol/tests/wire/*|apps/android/android/*|apps/desktop/src-tauri/gen/*)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+js_stage=()
+js_check=()
+rs_stage=()
+rs_check=()
+
+for file in "${staged[@]}"; do
+  [ -f "$file" ] || continue
+  case "$file" in
+    *.ts|*.tsx|*.mts|*.cts|*.js|*.jsx|*.mjs|*.cjs|*.json|*.jsonc|*.css|*.html)
+      if is_biome_excluded "$file"; then
+        continue
+      fi
+      if git diff --quiet -- "$file"; then
+        js_stage+=("$file")
+      else
+        js_check+=("$file")
+      fi
+      ;;
+    *.rs)
+      if git diff --quiet -- "$file"; then
+        rs_stage+=("$file")
+      else
+        rs_check+=("$file")
+      fi
+      ;;
+  esac
+done
+
+run_biome() {
+  if [ -x "$root/node_modules/.bin/biome" ]; then
+    "$root/node_modules/.bin/biome" "$@"
+  elif command -v bunx >/dev/null 2>&1; then
+    bunx biome "$@"
+  else
+    mise exec -- bunx biome "$@"
+  fi
+}
+
+run_rustfmt() {
+  local args=(--edition 2024)
+  if [ -f "$root/rustfmt.toml" ]; then
+    args+=(--config-path "$root/rustfmt.toml")
+  fi
+  if command -v rustfmt >/dev/null 2>&1; then
+    rustfmt "${args[@]}" "$@"
+  else
+    mise exec -- rustfmt "${args[@]}" "$@"
+  fi
+}
+
+if [ "${#js_stage[@]}" -gt 0 ]; then
+  run_biome format --write --no-errors-on-unmatched "${js_stage[@]}" >/dev/null
+  git add -- "${js_stage[@]}"
+fi
+
+if [ "${#js_check[@]}" -gt 0 ]; then
+  if ! run_biome format --no-errors-on-unmatched "${js_check[@]}" >/dev/null; then
+    echo "pre-commit: partially staged files need formatting (${js_check[*]}). Run \`bun run format\` and restage." >&2
+    exit 1
+  fi
+fi
+
+# Format Rust via stdin so rustfmt never resolves `mod` declarations into unstaged child files.
+if [ "${#rs_stage[@]}" -gt 0 ]; then
+  for file in "${rs_stage[@]}"; do
+    formatted=$(mktemp "${TMPDIR:-/tmp}/stoa-rustfmt.XXXXXX")
+    if ! run_rustfmt < "$file" > "$formatted"; then
+      rm -f "$formatted"
+      exit 1
+    fi
+    if ! cmp -s "$file" "$formatted"; then
+      cat "$formatted" > "$file"
+      git add -- "$file"
+    fi
+    rm -f "$formatted"
+  done
+fi
+
+if [ "${#rs_check[@]}" -gt 0 ]; then
+  for file in "${rs_check[@]}"; do
+    orig=$(mktemp "${TMPDIR:-/tmp}/stoa-rustfmt-orig.XXXXXX")
+    formatted=$(mktemp "${TMPDIR:-/tmp}/stoa-rustfmt-fmt.XXXXXX")
+    git show ":$file" > "$orig"
+    if ! run_rustfmt < "$orig" > "$formatted"; then
+      rm -f "$orig" "$formatted"
+      exit 1
+    fi
+    if ! cmp -s "$orig" "$formatted"; then
+      rm -f "$orig" "$formatted"
+      echo "pre-commit: partially staged Rust file needs formatting ($file). Run \`cargo fmt --all\` and restage." >&2
+      exit 1
+    fi
+    rm -f "$orig" "$formatted"
+  done
+fi

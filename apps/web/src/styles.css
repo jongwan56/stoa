@@ -1,0 +1,1495 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "./assets/fonts/sarasa-term-k-nerd-regular.css";
+
+@custom-variant dark (&:is(.dark *));
+/* The state attributes Stoa's primitives set (`ui/presence.ts`, the controls), at no added
+   specificity, so a class written for a state never outranks one written for the element. */
+@custom-variant data-open (&:where([data-open]:not([data-open="false"])));
+@custom-variant data-closed (&:where([data-closed]:not([data-closed="false"])));
+@custom-variant data-checked (&:where([data-checked]:not([data-checked="false"])));
+@custom-variant data-disabled (&:where([data-disabled]:not([data-disabled="false"])));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
+/* Compact and touch screens, where controls take touch sizes (DESIGN.md). Each control says in its
+   own classes what it does here; nothing sizes controls from outside. */
+@custom-variant touch {
+  @media (width < 1024px), (pointer: coarse) {
+    @slot;
+  }
+}
+
+/*
+ * Clear desk: a near-white window tone (deep ink in dark) carries the rail and the Tab header, and
+ * every Pane is a white (one step lighter in dark) sheet set apart by a faint ring and a soft
+ * shadow (DESIGN.md). Text, lines and fills are ink at low opacity; fields are filled, never
+ * stroked; the brand blue stays on actions, focus and active states.
+ * `--terminal*` at the root styles code surfaces inside Agent content; Terminal Panes override it.
+ */
+:root {
+  --focus-ring-outset: 3px;
+  color-scheme: light;
+  /* The UI and code faces, shared with the Agent Pane. */
+  --font-ui:
+    "Pretendard Variable", Pretendard, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --font-code: "Sarasa Term K Nerd Font", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-ui);
+  --background: #f2f2f3;
+  --tree-workspace: #e9e9ea;
+  --tree-active-tab: #dfdfe0;
+  --tree-selection: #f0f0f1;
+  --brand-surface: #eaf2ff;
+  --foreground: #18181b;
+  --surface: #ffffff;
+  --surface-muted: #f4f4f5;
+  --surface-raised: #ffffff;
+  --muted-foreground: #68686f;
+  --border: #18181b14;
+  --border-strong: #18181b1f;
+  --interactive-hover: #18181b0a;
+  --interactive-pressed: #18181b14;
+  --interactive-selected: #18181b0f;
+  --interactive-scope: #18181b08;
+  --field: #18181b0b;
+  --field-hover: #18181b12;
+  --primary: #1473e6;
+  --primary-foreground: #ffffff;
+  --link: #1473e6;
+  --success: #008635;
+  --warning: #b54605;
+  --danger: #d92d29;
+  --status-merged: #7347af;
+  --focus: #1473e6;
+  --tooltip: #18181b;
+  --tooltip-foreground: #fafafa;
+  --switch-track: #18181b24;
+  --switch-thumb: #ffffff;
+  --terminal: #f4f4f5;
+  --terminal-foreground: #18181b;
+  --terminal-muted: #5d5d63;
+  --terminal-line-height: 1.55;
+  --diff-added-surface: #00a24026;
+  --diff-removed-surface: #ba262326;
+  --radius: 0.5rem;
+  --input: #18181b1f;
+  --selection: #d6e8ff;
+  --git-lane-1: #df952e;
+  --git-lane-2: #659eec;
+  --git-lane-3: #aa85d9;
+  --git-lane-4: #42b590;
+  --git-lane-5: #de7f9c;
+  --git-lane-6: #56b9cc;
+  --elevation-popover: 0 0 0 1px #18181b14, 0 4px 8px -2px #18181b0f, 0 16px 32px -8px #18181b29;
+  --elevation-overlay: 0 0 0 1px #18181b14, 0 24px 64px -16px #18181b4d;
+  --elevation-drag: 0 0 0 1px #18181b14, 0 16px 32px -8px #18181b38;
+  --elevation-tooltip: 0 4px 12px -2px #18181b40;
+  --elevation-pane: 0 0 0 1px #18181b0d, 0 1px 2px #18181b0a, 0 2px 8px -2px #18181b0a;
+  --elevation-pane-focus: 0 0 0 1px #18181b1f, 0 1px 3px #18181b14, 0 6px 16px -6px #18181b29;
+  --elevation-tab: inset 0 0 0 1px #18181b12, 0 1px 2px #18181b14;
+  --elevation-button: 0 1px 2px #18181b29, inset 0 1px 0 #ffffff1f;
+  --elevation-control: inset 0 0 0 1px #18181b1a, 0 1px 2px #18181b0d;
+  --elevation-tree-selection: inset 0 0 0 1px #18181b0f;
+  /* Desktop controls are compact 8px rounded rectangles at 13px; compact and touch screens get
+     pill-shaped, touch-sized controls at 15px, the way their platforms draw them. */
+  --control-radius: 0.5rem;
+  --control-text-size: 0.8125rem;
+  --control-text-leading: 1.125rem;
+  --size-touch-target: 2.75rem;
+  --native-macos-leading-space: 5.5rem;
+  /* Syntax palette at root so `::highlight(syn-*)` resolves without per-token spans. */
+  --syntax-keyword: #692798;
+  --syntax-comment: #586777;
+  --syntax-string: #1b663c;
+  --syntax-number: #954422;
+  --syntax-literal: #954422;
+  --syntax-function: #254f92;
+  --syntax-definition: #254f92;
+  --syntax-class: #7b5216;
+  --syntax-type: #7b5216;
+  --syntax-tag: #692798;
+  --syntax-attribute: #254f92;
+  --syntax-property: #385677;
+  --syntax-variable: #263447;
+  --syntax-operator: #833974;
+  --syntax-punctuation: #546477;
+  --syntax-regexp: #994139;
+  --syntax-escape: #994139;
+  --syntax-meta: #4b596f;
+  --syntax-heading: #254f92;
+  --syntax-link: #254f92;
+}
+@media (width < 1024px), (pointer: coarse) {
+  :root {
+    --control-radius: 9999px;
+    --control-text-size: 0.9375rem;
+    --control-text-leading: 1.375rem;
+  }
+}
+:root[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+  --background: #0e0e10;
+  --tree-workspace: #18181a;
+  --tree-active-tab: #242426;
+  --tree-selection: #2e2e32;
+  --brand-surface: #172338;
+  --foreground: #ececee;
+  --surface: #18181b;
+  --surface-muted: #212125;
+  --surface-raised: #1f1f23;
+  --muted-foreground: #a1a1aa;
+  --border: #ffffff12;
+  --border-strong: #ffffff1f;
+  --interactive-hover: #ffffff0d;
+  --interactive-pressed: #ffffff17;
+  --interactive-selected: #ffffff12;
+  --interactive-scope: #ffffff08;
+  --field: #ffffff0d;
+  --field-hover: #ffffff14;
+  --primary: #1473e6;
+  --primary-foreground: #ffffff;
+  --link: #6aa8ff;
+  --success: #40c977;
+  --warning: #ff8549;
+  --danger: #ff6764;
+  --status-merged: #a890d5;
+  --focus: #4f9bff;
+  --tooltip: #2c2c31;
+  --tooltip-foreground: #f4f4f5;
+  --switch-track: #ffffff29;
+  --terminal: #1d1d21;
+  --terminal-foreground: #ececee;
+  --terminal-muted: #a1a1aa;
+  --diff-added-surface: #40c9773b;
+  --diff-removed-surface: #fa423e3b;
+  --input: #ffffff1f;
+  --selection: #24456e;
+  --elevation-popover: 0 0 0 1px #ffffff1a, 0 16px 40px -8px #000000cc;
+  --elevation-overlay: 0 0 0 1px #ffffff1a, 0 32px 72px -16px #000000e6;
+  --elevation-drag: 0 0 0 1px #ffffff1a, 0 16px 40px -8px #000000b3;
+  --elevation-tooltip: 0 0 0 1px #ffffff1a, 0 8px 20px -4px #000000b3;
+  --elevation-pane: 0 0 0 1px #ffffff0f, 0 1px 2px #00000080;
+  --elevation-pane-focus: 0 0 0 1px #ffffff26, 0 8px 24px -8px #000000b3;
+  --elevation-tab: inset 0 0 0 1px #ffffff14, 0 1px 2px #00000099;
+  --elevation-button: 0 1px 2px #00000099, inset 0 1px 0 #ffffff26;
+  --elevation-control: inset 0 0 0 1px #ffffff1a, 0 1px 2px #00000066;
+  --elevation-tree-selection: inset 0 0 0 1px #ffffff0f;
+  --syntax-keyword: #c9a7f5;
+  --syntax-comment: #9ca8bb;
+  --syntax-string: #9fd1aa;
+  --syntax-number: #f1b489;
+  --syntax-literal: #f1b489;
+  --syntax-function: #9cbffa;
+  --syntax-definition: #a7c4f1;
+  --syntax-class: #f2c887;
+  --syntax-type: #f2c887;
+  --syntax-tag: #c9a7f5;
+  --syntax-attribute: #9cbffa;
+  --syntax-property: #b4c8e3;
+  --syntax-variable: #d8e0eb;
+  --syntax-operator: #e2b8de;
+  --syntax-punctuation: #acbacb;
+  --syntax-regexp: #f2b6a6;
+  --syntax-escape: #f2b6a6;
+  --syntax-meta: #a8bdce;
+  --syntax-heading: #a8c7fa;
+  --syntax-link: #9cbffa;
+}
+
+/* Terminal panes follow the application brightness unless a terminal-only theme is selected. */
+.terminal-pane:not(.agent-pane) {
+  --terminal: #ffffff;
+  --terminal-foreground: #24292f;
+  --terminal-muted: #57606a;
+  --terminal-warning: #955400;
+  --terminal-cursor: #0969da;
+  --terminal-cursor-accent: #ffffff;
+  --terminal-selection: #b6d7ff;
+  --terminal-black: #24292f;
+  --terminal-red: #cf222e;
+  --terminal-green: #116329;
+  --terminal-yellow: #6e4b00;
+  --terminal-blue: #0969da;
+  --terminal-magenta: #8250df;
+  --terminal-cyan: #0f6f75;
+  --terminal-white: #57606a;
+  --terminal-bright-black: #57606a;
+  --terminal-bright-red: #a40e26;
+  --terminal-bright-green: #1a7f37;
+  --terminal-bright-yellow: #633c01;
+  --terminal-bright-blue: #0550ae;
+  --terminal-bright-magenta: #6639ba;
+  --terminal-bright-cyan: #116f77;
+  --terminal-bright-white: #24292f;
+}
+
+.dark .terminal-pane:not(.agent-pane),
+:root[data-terminal-theme="dark"] .terminal-pane:not(.agent-pane) {
+  --terminal: #18181b;
+  --terminal-foreground: #dedede;
+  --terminal-muted: #a3a3a3;
+  --terminal-warning: #edb765;
+  --terminal-cursor: #72b4ff;
+  --terminal-cursor-accent: #18181b;
+  --terminal-selection: #2f537f;
+  --terminal-black: #484f58;
+  --terminal-red: #ff7b72;
+  --terminal-green: #3fb950;
+  --terminal-yellow: #d29922;
+  --terminal-blue: #58a6ff;
+  --terminal-magenta: #bc8cff;
+  --terminal-cyan: #39c5cf;
+  --terminal-white: #b1bac4;
+  --terminal-bright-black: #6e7681;
+  --terminal-bright-red: #ffa198;
+  --terminal-bright-green: #56d364;
+  --terminal-bright-yellow: #e3b341;
+  --terminal-bright-blue: #79c0ff;
+  --terminal-bright-magenta: #d2a8ff;
+  --terminal-bright-cyan: #56d4dd;
+  --terminal-bright-white: #f0f6fc;
+}
+
+:root[data-terminal-theme="light"] .terminal-pane:not(.agent-pane) {
+  --terminal: #ffffff;
+  --terminal-foreground: #24292f;
+  --terminal-muted: #57606a;
+  --terminal-warning: #955400;
+  --terminal-cursor: #0969da;
+  --terminal-cursor-accent: #ffffff;
+  --terminal-selection: #b6d7ff;
+  --terminal-black: #24292f;
+  --terminal-red: #cf222e;
+  --terminal-green: #116329;
+  --terminal-yellow: #6e4b00;
+  --terminal-blue: #0969da;
+  --terminal-magenta: #8250df;
+  --terminal-cyan: #0f6f75;
+  --terminal-white: #57606a;
+  --terminal-bright-black: #57606a;
+  --terminal-bright-red: #a40e26;
+  --terminal-bright-green: #1a7f37;
+  --terminal-bright-yellow: #633c01;
+  --terminal-bright-blue: #0550ae;
+  --terminal-bright-magenta: #6639ba;
+  --terminal-bright-cyan: #116f77;
+  --terminal-bright-white: #24292f;
+}
+
+.terminal-pane:not(.agent-pane) .xterm-viewport {
+  background-color: var(--terminal);
+}
+
+/* WebKit turns trailing spaces into NBSP under nowrap; IME reads that textarea value. */
+.terminal-surface .xterm .xterm-helper-textarea {
+  white-space: pre;
+}
+
+/* The utility aliases and the application surfaces share one semantic palette. */
+:root,
+.dark {
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-muted);
+  --accent: var(--surface-muted);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--danger);
+  --ring: var(--focus);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--interactive-selected);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--focus);
+  --surface-hover: color-mix(in oklch, var(--surface), var(--foreground) 4%);
+  --surface-pressed: color-mix(in oklch, var(--surface), var(--foreground) 8%);
+  --primary-hover: color-mix(in oklch, var(--primary), black 10%);
+  --primary-pressed: color-mix(in oklch, var(--primary), black 18%);
+  --warning-surface: color-mix(in oklch, var(--warning) 10%, transparent);
+  --danger-surface: color-mix(in oklch, var(--danger) 10%, transparent);
+  --info-surface: color-mix(in oklch, var(--link) 10%, transparent);
+  --success-surface: color-mix(in oklch, var(--success) 10%, transparent);
+  --danger-hover: color-mix(in oklch, var(--danger), black 8%);
+  --danger-pressed: color-mix(in oklch, var(--danger), black 16%);
+  --disabled-opacity: 0.48;
+  --motion-instant: 100ms;
+  --motion-fast: 150ms;
+  --motion-standard: 150ms;
+  --motion-layout: 300ms;
+  --motion-overlay: 300ms;
+  --motion-reduced: 0.01ms;
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-emphasized: cubic-bezier(0.19, 1, 0.22, 1);
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-raised: var(--surface-raised);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-danger-surface: var(--danger-surface);
+  --color-info-surface: var(--info-surface);
+  --color-success-surface: var(--success-surface);
+  --color-focus: var(--focus);
+  --color-tooltip: var(--tooltip);
+  --color-tooltip-foreground: var(--tooltip-foreground);
+  --color-interactive-hover: var(--interactive-hover);
+  --color-interactive-pressed: var(--interactive-pressed);
+  --color-interactive-selected: var(--interactive-selected);
+  --color-interactive-scope: var(--interactive-scope);
+  --color-field: var(--field);
+  --color-field-hover: var(--field-hover);
+  --color-link: var(--link);
+  --color-switch-track: var(--switch-track);
+  --color-switch-thumb: var(--switch-thumb);
+  --font-weight-normal: 430;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.125rem;
+  --text-control: var(--control-text-size);
+  --text-control--line-height: var(--control-text-leading);
+  --text-description: 0.875rem;
+  --text-description--line-height: 1.375rem;
+  --text-detail: 0.875rem;
+  --text-detail--line-height: 1.375rem;
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.3125rem;
+  --text-draft: 1rem;
+  --text-draft--line-height: 1.5rem;
+  --text-title: 0.9375rem;
+  --text-title--line-height: 1.375rem;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.75rem;
+  --text-display: 1.875rem;
+  --text-display--line-height: 2.25rem;
+  --text-code: 0.8125rem;
+  --text-code--line-height: 1.25rem;
+  --container-composer: 50rem;
+  --container-settings: 60rem;
+  --container-entry: 23.75rem;
+  --container-empty: 26.25rem;
+  --container-copy: 30rem;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-12: 3rem;
+  --spacing-chrome: 0.5rem;
+  --spacing-control: 0.75rem;
+  --spacing-compact-gutter: 1rem;
+  --spacing-content-gutter: 1.5rem;
+  --spacing-page-gutter: 2rem;
+  --spacing-settings-nav: 11.25rem;
+  --spacing-settings-inline-control: 64px;
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-ui);
+  --shadow-focus-inset: inset 0 0 0 1px var(--focus);
+  --shadow-focus-ring: 0 0 0 var(--focus-ring-outset)
+    color-mix(in oklch, var(--focus) 28%, transparent);
+  --shadow-danger-inset: inset 0 0 0 1px var(--danger);
+  --shadow-danger-ring: 0 0 0 3px color-mix(in oklch, var(--danger) 24%, transparent);
+  --shadow-on-primary-inset: inset 0 0 0 1px var(--primary-foreground);
+  --shadow-on-danger-inset: inset 0 0 0 1px var(--background);
+  --shadow-layer-popover: var(--elevation-popover);
+  --shadow-layer-overlay: var(--elevation-overlay);
+  --shadow-layer-drag: var(--elevation-drag);
+  --shadow-layer-tooltip: var(--elevation-tooltip);
+  --shadow-layer-pane: var(--elevation-pane);
+  --shadow-layer-pane-focus: var(--elevation-pane-focus);
+  --shadow-layer-tab: var(--elevation-tab);
+  --shadow-layer-button: var(--elevation-button);
+  --shadow-layer-control: var(--elevation-control);
+  --duration-instant: var(--motion-instant);
+  --duration-fast: var(--motion-fast);
+  --duration-standard: var(--motion-standard);
+  --duration-layout: var(--motion-layout);
+  --duration-overlay: var(--motion-overlay);
+  --ease-standard: var(--motion-ease-standard);
+  --ease-emphasized: var(--motion-ease-emphasized);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: 0.375rem;
+  --radius-md: var(--radius);
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
+  --radius-4xl: 1.5rem;
+  --radius-control: var(--control-radius);
+}
+@utility duration-instant {
+  --tw-duration: var(--motion-instant);
+  transition-duration: var(--motion-instant);
+  animation-duration: var(--motion-instant);
+}
+@utility duration-fast {
+  --tw-duration: var(--motion-fast);
+  transition-duration: var(--motion-fast);
+  animation-duration: var(--motion-fast);
+}
+@utility duration-standard {
+  --tw-duration: var(--motion-standard);
+  transition-duration: var(--motion-standard);
+  animation-duration: var(--motion-standard);
+}
+@utility duration-layout {
+  --tw-duration: var(--motion-layout);
+  transition-duration: var(--motion-layout);
+  animation-duration: var(--motion-layout);
+}
+@utility duration-overlay {
+  --tw-duration: var(--motion-overlay);
+  transition-duration: var(--motion-overlay);
+  animation-duration: var(--motion-overlay);
+}
+/* Dense chrome keeps its drawn size on touch; an invisible layer grows the hit area to the
+   touch target instead of inflating every control (and the rows that contain them). */
+@utility touch-hit {
+  position: relative;
+  @media (width < 1024px), (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc(50% - var(--size-touch-target) / 2));
+    }
+  }
+}
+/* Keep the controls in place while extending a clipping edge past their focus shadows. */
+@utility focus-gutter {
+  padding: var(--focus-gutter, var(--focus-ring-outset));
+  margin: calc(-1 * var(--focus-gutter, var(--focus-ring-outset)));
+  scroll-padding: var(--focus-gutter, var(--focus-ring-outset));
+}
+/* A content action owns a grid track even while hidden. A row target can span both columns
+   with subgrid so the full row remains pressable while its contents stay in the first track. */
+@utility content-action-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  & > [data-content-actions] {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  &[data-action-placement="above"] {
+    grid-template-columns: minmax(0, 1fr);
+    & > [data-content-actions] {
+      grid-area: 1 / 1;
+    }
+  }
+  &[data-action-placement="corner"] {
+    column-gap: var(--spacing-2);
+    & > [data-content-actions] {
+      /* The action width reserves the column. Only the scrolling content sets the row height. */
+      align-self: start;
+      block-size: 0;
+      translate: calc(var(--spacing-3) - var(--spacing-2)) calc(var(--spacing-2) - var(--spacing-3));
+    }
+  }
+}
+/* A single row of actions. Touch reach extends toward the outer edge, clear of the canvas. */
+@utility content-action-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-1);
+  @media (width < 1024px), (pointer: coarse) {
+    gap: 0;
+    & > * {
+      display: flex;
+      flex: 0 1 var(--size-touch-target);
+      justify-content: center;
+      min-width: var(--spacing-6);
+    }
+    & .touch-hit::after {
+      inset-block: calc(100% - var(--size-touch-target)) 0;
+    }
+  }
+}
+/* A dense row reserves the horizontal touch reach without increasing its line height. */
+@utility content-action-hit-slot {
+  @media (width < 1024px), (pointer: coarse) {
+    min-width: var(--size-touch-target);
+    justify-content: center;
+  }
+}
+/* Chrome above a Pane gives the Pane its rows while an on-screen keyboard is open
+   (`virtual-keyboard.ts`), unless it holds focus: it shrinks and fades on the layout curve and
+   leaves the focus order once folded, keeping only `--keyboard-fold-top` (a status bar inset). It
+   unfolds the same way and clips its content until it has the room again. */
+@utility keyboard-fold {
+  interpolate-size: allow-keywords;
+  transition:
+    height var(--motion-layout) var(--motion-ease-emphasized),
+    min-height var(--motion-layout) var(--motion-ease-emphasized),
+    padding var(--motion-layout) var(--motion-ease-emphasized),
+    opacity var(--motion-layout) var(--motion-ease-emphasized),
+    visibility 0s linear 0s,
+    overflow 0s linear var(--motion-layout);
+  transition-behavior: allow-discrete;
+  :where([data-keyboard="open"]) &:not(:focus-within) {
+    height: 0;
+    min-height: 0;
+    padding-top: var(--keyboard-fold-top, 0px);
+    padding-bottom: 0;
+    opacity: 0;
+    visibility: hidden;
+    overflow: hidden;
+    transition-delay: 0s, 0s, 0s, 0s, var(--motion-layout), 0s;
+  }
+}
+/* Document and element defaults live in the base layer, under Tailwind's utilities: an unlayered
+   element rule would beat every utility class on that element (cascade layers outrank
+   specificity), so a Button's `text-meta` or an icon's stroke class would silently do nothing.
+   Preflight already makes form controls inherit the document font. */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  /* The window never rubber-bands or stretches as a whole; scrolling surfaces keep their own. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--background);
+    color: var(--foreground);
+    font-size: var(--text-ui);
+    font-weight: var(--font-weight-normal);
+    line-height: var(--text-ui--line-height);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-code);
+  }
+  .lucide {
+    stroke-width: 1.75;
+  }
+  :where(.group\/button) :where(svg:not([class*="size-"])) {
+    width: --spacing(4);
+    height: --spacing(4);
+  }
+  h1,
+  h2,
+  h3,
+  strong {
+    font-weight: 500;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+/* Keyboard focus draws a 2px outline, inset in Stoa and outside in the Agent Pane (its root carries
+   data-agent-root). These are base rules, so a control that draws its own focus (a halo, a fill,
+   an indicator) says so in its own classes with `outline-none`. */
+@layer base {
+  :focus-visible:where(:not([data-agent-root] *)) {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+  :where([data-agent-root]) :focus {
+    outline: none;
+  }
+  :where([data-agent-root]) :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+/* Stoa's selection, caret and scrollbar theming stops at the Agent Pane's root. */
+/* Agent Pane text takes the UI face, the way the Host's own appearance setting applies one
+   (apply-root-font.web.ts); code and diff surfaces carry data-pmono and keep the code face. */
+:where([data-agent-root]) *:not([data-pmono]):not([data-pmono] *) {
+  font-family: var(--font-ui);
+}
+/* Tailwind's preflight removes list markers; the Agent Pane's Markdown lists take the browser's
+   (upstream has no such reset). */
+:where([data-agent-root]) :where(ul, ol) {
+  list-style: revert;
+}
+html[data-client="web"] button:not(:disabled),
+html[data-client="web"] [role="switch"]:not([data-disabled]),
+html[data-client="web"] [role="menuitem"]:not([data-disabled]),
+html[data-client="web"] [role="option"]:not([data-disabled]) {
+  cursor: pointer;
+}
+html[data-client="desktop"] :is(a[href], [role="link"]) {
+  cursor: pointer;
+}
+/* Installed apps select text only where text is content, so a long press on Android or a drag on
+   the Desktop never highlights a label, a row or a button. */
+html:is([data-client="desktop"], [data-client="android"]) body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+html:is([data-client="desktop"], [data-client="android"])
+  body
+  :is(
+    input,
+    textarea,
+    [contenteditable]:not([contenteditable="false"]),
+    [data-text-selectable],
+    .select-text
+  ) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html[data-client="desktop"] body img {
+  -webkit-user-drag: none;
+}
+
+/* A split Tab keeps a Terminal's touch rows (its keyboard and clipboard actions) under the focused
+   Pane only; the others fold theirs on the layout curve and give the rows to the terminal. */
+.terminal-accessories {
+  interpolate-size: allow-keywords;
+  overflow: hidden;
+  transition:
+    height var(--motion-layout) var(--motion-ease-emphasized),
+    opacity var(--motion-layout) var(--motion-ease-emphasized),
+    visibility 0s linear 0s;
+  transition-behavior: allow-discrete;
+}
+.pane-unfocused .terminal-accessories {
+  height: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, 0s, var(--motion-layout);
+}
+@container (max-width: 420px) {
+  .pane-jobs-label,
+  .pane-jobs-status {
+    display: none;
+  }
+}
+@container (max-width: 260px) {
+  .pane-title-text,
+  .pane-host-update-label,
+  .pane-jobs-label,
+  .pane-jobs-status,
+  .terminal-pane .pane-agent-action,
+  .terminal-pane .pane-search-action,
+  .terminal-pane .pane-file-action {
+    display: none;
+  }
+}
+@container (max-width: 175px) {
+  .terminal-pane .pane-split-action {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+    animation-duration: var(--motion-reduced);
+    transition-duration: var(--motion-reduced);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+.settings-page {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Quiet workroom: one shell, a reading surface, and controls at the point of use. */
+:where(:not([data-agent-root] *))::selection {
+  background: var(--selection);
+  color: var(--foreground);
+}
+:is(input, textarea):where(:not([data-agent-root] *)) {
+  caret-color: var(--primary);
+}
+/* Browsers get thin, quiet scrollbars. The installed apps keep the system's own: overlay scrollers
+   that follow the macOS setting, Fluent overlay scrollbars on Windows and Android's fading bars. */
+html:not([data-client="desktop"], [data-client="android"]) :where(:not([data-agent-root] *)) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.workspace-list,
+.tab-list {
+  scrollbar-width: none;
+}
+.workspace-list::-webkit-scrollbar,
+.tab-list::-webkit-scrollbar {
+  display: none;
+}
+/* A list that scrolls between fixed rows fades the rows hidden past an edge out over that edge
+   instead of cutting them off against the fixed rows (trackScrollEdges), as Vercel's, shadcn/ui's and
+   Linear's sidebars do. At rest, with nothing hidden, it draws no fade. */
+.scroll-edges {
+  --scroll-fade-start: 0px;
+  --scroll-fade-end: 0px;
+}
+.scroll-edges[data-scroll-start] {
+  --scroll-fade-start: 20px;
+}
+.scroll-edges[data-scroll-end] {
+  --scroll-fade-end: 32px;
+}
+.scroll-edges:is([data-scroll-start], [data-scroll-end]) {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--scroll-fade-start),
+    #000 calc(100% - var(--scroll-fade-end)),
+    transparent
+  );
+}
+/* A horizontal row floating over content fades hidden edges by masking itself so nothing opaque is
+   painted over what scrolls behind it. */
+.scroll-edges-x {
+  --scroll-fade-left: 0px;
+  --scroll-fade-right: 0px;
+}
+.scroll-edges-x[data-scroll-left] {
+  --scroll-fade-left: 24px;
+}
+.scroll-edges-x[data-scroll-right] {
+  --scroll-fade-right: 24px;
+}
+.scroll-edges-x:is([data-scroll-left], [data-scroll-right]) {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--scroll-fade-left),
+    #000 calc(100% - var(--scroll-fade-right)),
+    transparent
+  );
+}
+.layout-fold[data-open]:not([data-starting-style]) {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+/* Inactive tabs sit on the window tone and the active tab is a raised sheet capsule, so the close
+   overlay fades the tab's own base and its translucent hover fill together. */
+.tab-item {
+  --tab-overlay-base: var(--background);
+  --tab-overlay-fill: transparent;
+  --tab-overlay-tint: transparent;
+}
+/* A Tab takes clicks across its 36px row and draws its 32px capsule inside it: the hover fill, the
+   raised active sheet, keyboard focus and a Pane drop target all paint on that capsule. */
+.tab-item::before,
+.tab-item:has(> [data-waiting-on-user])::after {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+.tab-item::before {
+  z-index: -1;
+  transition:
+    background-color var(--motion-standard) var(--motion-ease-standard),
+    box-shadow var(--motion-standard) var(--motion-ease-standard);
+}
+.tab-item:has(> [data-waiting-on-user]) {
+  --tab-overlay-tint: var(--warning-surface);
+  @apply text-foreground;
+}
+.tab-item:has(> [data-waiting-on-user])::after {
+  z-index: -2;
+  background-color: var(--tab-overlay-tint);
+}
+/* Hover rules stay behind `(hover: hover)`: a tap on a touch screen leaves the element hovered until
+   the next tap elsewhere, which would leave a fill behind. */
+@media (hover: hover) {
+  .tab-item:hover::before {
+    background: var(--interactive-hover);
+    transition-duration: 0s;
+  }
+  .tab-item:hover {
+    --tab-overlay-fill: var(--interactive-hover);
+  }
+}
+.tab-item.active::before {
+  background: var(--surface);
+  box-shadow: var(--elevation-tab);
+}
+.tab-item:has(:focus-visible)::before {
+  box-shadow: var(--shadow-focus-inset);
+}
+.tab-item.active:has(:focus-visible)::before,
+.tree-target[data-selected="true"]:focus-visible {
+  box-shadow: var(--shadow-focus-inset), var(--elevation-tab);
+}
+/* A lifted Tab is a raised capsule with the drag shadow, so it reads clearly wherever it is
+   carried. The shadow goes on the capsule, not on the square 36px row around it. */
+.tab-item.shadow-layer-drag {
+  box-shadow: none;
+}
+.tab-item.shadow-layer-drag::before {
+  background: var(--surface);
+  box-shadow: var(--elevation-drag);
+}
+.tab-item.pane-drop-hover::before {
+  background: color-mix(in oklch, var(--primary) 12%, var(--surface-muted));
+  box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--primary) 68%, transparent);
+}
+.tab-item.active {
+  --tab-overlay-base: var(--surface);
+  --tab-overlay-fill: transparent;
+}
+.tab-close-overlay {
+  --navigation-fade-base: var(--tab-overlay-base);
+  --navigation-fade-tint: var(--tab-overlay-tint);
+  --navigation-fade-feedback: var(--tab-overlay-fill);
+  --navigation-fade-width: var(--spacing-3);
+}
+/* A fine pointer swaps state for close without moving the label. A mouse click that leaves
+   focus on the active Tab does not count as keyboard focus. */
+@media (pointer: fine) {
+  .tab-item .agent-status-cluster {
+    transition: opacity var(--motion-fast) var(--motion-ease-standard);
+  }
+  .tab-item.active:not(:has(.agent-status-cluster)) .tab-close-overlay {
+    --navigation-action-input: auto;
+    opacity: 1;
+  }
+  .tab-item:is(:has(:focus-visible), :has(.tab-close-overlay button[aria-busy="true"]))
+    .agent-status-cluster {
+    pointer-events: none;
+    opacity: 0;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .tab-item:hover .tab-close-overlay {
+    --navigation-action-input: auto;
+    opacity: 1;
+  }
+  .tab-item:hover .agent-status-cluster {
+    pointer-events: none;
+    opacity: 0;
+  }
+}
+/* The Panes of a split Tab stack as 20px discs at a 16px pitch. Each disc wears a 2px ring of the
+   Tab's own fill, base and hover together, which sets it off from the disc tucked under it. */
+.tab-pane-icons {
+  margin-inline: -2px;
+}
+.tab-pane-icon {
+  position: relative;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background:
+    linear-gradient(var(--surface-muted), var(--surface-muted)) padding-box,
+    linear-gradient(var(--tab-overlay-fill), var(--tab-overlay-fill)) border-box,
+    linear-gradient(var(--tab-overlay-tint), var(--tab-overlay-tint)) border-box,
+    linear-gradient(var(--tab-overlay-base), var(--tab-overlay-base)) border-box;
+}
+.tab-pane-icon + .tab-pane-icon {
+  margin-left: -8px;
+}
+/* Navigation actions overlay the content column. Only permanently visible actions
+   join the grid and reserve a separate track. */
+.navigation-action-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.navigation-target {
+  display: grid;
+  grid-area: 1 / 1 / 2 / -1;
+  grid-template-columns: subgrid;
+}
+.navigation-content {
+  padding-inline-end: var(--spacing-2);
+}
+.navigation-actions {
+  position: absolute;
+  isolation: isolate;
+  inset-inline-end: 0;
+  padding-inline: var(--navigation-fade-width, var(--spacing-6)) var(--spacing-1);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--motion-ease-standard);
+}
+.navigation-actions::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      to right,
+      transparent,
+      var(--navigation-fade-feedback, transparent) var(--navigation-fade-width, var(--spacing-6))
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      var(--navigation-fade-tint, transparent) var(--navigation-fade-width, var(--spacing-6))
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      var(--navigation-fade-base, var(--background)) var(--navigation-fade-width, var(--spacing-6))
+    );
+}
+.navigation-action-slot {
+  display: flex;
+  justify-content: center;
+}
+.navigation-actions button:enabled {
+  pointer-events: var(--navigation-action-input, none);
+}
+.navigation-action-row:has(:focus-visible) > .navigation-actions,
+.navigation-actions:has(button:is([aria-busy="true"], [aria-expanded="true"])) {
+  --navigation-action-input: auto;
+  opacity: 1;
+}
+@media (hover: hover) {
+  .tree-item:hover > .navigation-actions {
+    --navigation-action-input: auto;
+    opacity: 1;
+  }
+}
+@utility navigation-actions-inline {
+  grid-template-columns: minmax(0, 1fr) auto;
+  & > .navigation-target > .navigation-content {
+    padding-inline-end: var(--navigation-inline-content-end, 0px);
+  }
+  & > .navigation-actions {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 2;
+    align-self: center;
+    padding-inline: 0;
+    --navigation-action-input: auto;
+    opacity: 1;
+    &::before {
+      content: none;
+    }
+  }
+  & .navigation-action-slot {
+    min-inline-size: var(--navigation-action-slot-size, var(--size-touch-target));
+  }
+}
+@media (pointer: coarse) {
+  .tree-item.navigation-action-row,
+  .tab-item:is(.active, :has(:focus-visible), :has(.tab-close-overlay button[aria-busy="true"]))
+    > .navigation-action-row {
+    @apply navigation-actions-inline;
+  }
+}
+.navigation-action-row:is([data-tree-surface="drawer"], [data-tree-surface="sheet"]) {
+  @apply navigation-actions-inline;
+}
+
+[data-tree-surface="rail"] {
+  --tree-row-height: --spacing(7);
+}
+[data-tree-surface="drawer"] {
+  --tree-row-height: --spacing(9);
+  --navigation-action-slot-size: var(--tree-row-height);
+}
+[data-tree-surface="drawer"] .touch-hit::after {
+  inset-block: calc(50% - var(--tree-row-height) / 2);
+}
+/* Shift a 24px drawer end action's 44px horizontal touch reach into the drawer's 8px right padding
+   so its 36px slot stays clear of the content on its left. */
+:is([data-tree-surface="drawer"] .navigation-action-slot, .drawer-end-slot) .touch-hit::after {
+  inset-inline: calc((var(--spacing-6) - --spacing(9)) / 2)
+    calc(var(--spacing-6) + (--spacing(9) - var(--spacing-6)) / 2 - var(--size-touch-target));
+}
+[data-tree-surface="sheet"] {
+  --navigation-inline-content-end: var(--spacing-1);
+}
+@media (pointer: coarse) {
+  [data-tree-surface="rail"] {
+    --tree-row-height: --spacing(9);
+  }
+  [data-tree-surface="rail"] .touch-hit::after {
+    inset-block: calc(50% - var(--tree-row-height) / 2);
+  }
+}
+.workspace-row {
+  padding-block: var(--spacing-1);
+  border-radius: var(--radius-xl);
+}
+.workspace-row:has(> .workspace-heading > [aria-current="page"]) {
+  --tree-group: var(--tree-workspace);
+  background: var(--tree-group);
+}
+.tree-empty {
+  --tree-indent: var(--spacing-3);
+}
+.tree-tab {
+  --tree-indent: var(--spacing-1);
+  margin-inline-start: var(--spacing-2);
+  margin-block-start: --spacing(0.5);
+  padding-block-end: var(--spacing-1);
+  border-radius: var(--radius-lg);
+}
+.tree-tab:has(> .tree-item > [aria-current="true"]) {
+  --tree-group: var(--tree-active-tab);
+  background: var(--tree-group);
+}
+/* Inset the Pane fill and its hover fade, keeping the action column on the shared edge. */
+.tree-tab .tree-pane {
+  --pane-inset: var(--spacing-1);
+  --tree-indent: var(--spacing-3);
+}
+:where(.tree-tab .tree-pane) .tree-target {
+  margin-inline: var(--pane-inset);
+}
+.tree-tab .tree-pane .tree-actions::before {
+  inset-inline-end: var(--pane-inset);
+}
+.tree-tab .tree-pane + .tree-pane {
+  margin-block-start: --spacing(0.5);
+}
+.tree-tab .tree-target[aria-current="true"] {
+  font-weight: var(--font-weight-medium);
+}
+.tree-target,
+.tree-empty {
+  padding-inline-start: calc(var(--spacing-2) + var(--tree-indent, 0px));
+}
+.tree-actions {
+  inset-block: 0;
+}
+.tree-item {
+  --navigation-fade-base: var(--tree-fill, var(--tree-group, var(--background)));
+}
+.tree-item:has(> .tree-target[data-selected="true"]) {
+  --tree-fill: var(--surface);
+}
+.tree-tab .tree-item:has(> .tree-target[data-selected="true"]) {
+  --tree-fill: var(--tree-selection);
+}
+.tree-item:has(> .tree-row[data-waiting-on-user]) {
+  --navigation-fade-tint: var(--warning-surface);
+}
+.tree-row[data-waiting-on-user] {
+  @apply text-foreground;
+}
+@media (hover: hover) {
+  .tree-item:hover {
+    --navigation-fade-feedback: var(--interactive-hover);
+  }
+}
+.tree-item:has(> .tree-target:active) {
+  --navigation-fade-feedback: var(--interactive-pressed);
+}
+.tree-target {
+  background:
+    linear-gradient(
+      var(--navigation-fade-feedback, transparent),
+      var(--navigation-fade-feedback, transparent)
+    ),
+    linear-gradient(
+      var(--navigation-fade-tint, transparent),
+      var(--navigation-fade-tint, transparent)
+    ),
+    var(--tree-fill, transparent);
+}
+.tree-target[data-selected="true"] {
+  box-shadow: var(--elevation-tab);
+}
+.tree-tab .tree-target[data-selected="true"] {
+  box-shadow: var(--elevation-tree-selection);
+}
+/* A Workspace or Tab row lifted from the tree floats on the tone of the rail and drawer. */
+.shadow-layer-drag:has(> .tree-tab, > .workspace-heading) {
+  border-radius: var(--radius-md);
+  background: var(--background);
+}
+/* A Tab dragged over another Workspace marks its heading, and a 2px line where the Tab lands. */
+.workspace-heading[data-tab-drop-target] > .tree-target,
+.tab-drop-new[data-tab-drop-target] {
+  border-color: transparent;
+  background: color-mix(in oklch, var(--primary) 12%, var(--surface-muted));
+  box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--primary) 68%, transparent);
+  color: var(--foreground);
+}
+.tab-drop-before::before,
+.tab-drop-after::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--spacing-3) var(--spacing-1);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--primary);
+  pointer-events: none;
+}
+.tab-drop-before::before {
+  top: -1px;
+}
+.tab-drop-after::after {
+  bottom: -1px;
+}
+/* The Pane header takes the app surface; a Terminal on a theme of its own keeps a hairline under
+   it so the two tones meet cleanly. */
+:root:is([data-terminal-theme="light"], [data-terminal-theme="dark"])
+  .terminal-pane:not(.agent-pane)
+  > header {
+  border-bottom: 1px solid var(--border);
+}
+/* Only the focused Pane of a split Tab keeps its header actions out; the others show theirs while
+   pointed at or focused, so one row of identical icons does not repeat across the sheet. */
+.pane-header-actions > * {
+  transition: opacity var(--motion-fast) var(--motion-ease-standard);
+}
+.pane-muted-title-indicator {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pane-unfocused:not(:hover, :focus-within)
+    .pane-header-actions
+    > :not(.pane-host-update-button, .pane-jobs-button, [aria-expanded="true"]) {
+    opacity: 0;
+  }
+  .pane-muted-title-indicator {
+    display: inline-flex;
+    opacity: 0;
+    transition: opacity var(--motion-fast) var(--motion-ease-standard);
+  }
+  .pane-unfocused:not(:hover, :focus-within) .pane-muted-title-indicator {
+    opacity: 1;
+  }
+}
+@media (pointer: coarse) {
+  .pane-unfocused:not(:focus-within)
+    .pane-header-actions
+    > :not(.pane-host-update-button, [aria-busy="true"], [aria-expanded="true"]) {
+    display: none;
+  }
+  .pane-unfocused:not(:focus-within) .pane-muted-title-indicator {
+    display: inline-flex;
+  }
+}
+/* Entry screens (login, setup, connection error) open on a white page lit by a faint glow of the
+   brand blue, so the first screen already reads as the app's own. */
+.entry-backdrop {
+  background:
+    radial-gradient(
+      64rem 36rem at 50% -14rem,
+      color-mix(in oklch, var(--primary) 9%, transparent),
+      transparent 72%
+    ),
+    var(--surface);
+}
+
+/* Chromium takes the ellipsis from the field and WebKit takes it from the placeholder. */
+[data-composer-input]:placeholder-shown {
+  text-overflow: ellipsis;
+}
+[data-composer-input]::placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composer-focus-hint {
+  display: none;
+}
+@container composer-field (min-width: 480px) {
+  .composer-field-row:has(
+    > [data-composer-input]:placeholder-shown:not(:focus) + .composer-focus-hint
+  ) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--spacing-3);
+
+    > [data-composer-input] {
+      /* Keep the full hit area. The grid track defines the usable text width. */
+      width: 100cqw;
+      padding-right: calc(100cqw - 100%);
+    }
+    > .composer-focus-hint {
+      display: block;
+    }
+  }
+}
+
+/* The 비서's field is one line as tall as its 36px round actions at either type size (13px, or
+   16px on touch), so a single line sits level with them inside the capsule; more lines grow. */
+.conversation-field {
+  padding-block: calc((2.25rem - 1lh) / 2);
+}
+
+/* The companion's typing dots rise one after another, and hold still under reduced motion. */
+@keyframes conversation-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+.conversation-typing-dot {
+  animation: conversation-typing 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .conversation-typing-dot {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* Native desktop window controls share the app header without affecting browser clients. */
+body:has(.app-shell) .native-window-drag-strip {
+  display: none;
+}
+/* The Desktop app pins the traffic lights' centers 22px from the top (traffic_lights.rs), the
+   line the rail header and the Tab labels share; the rail's actions start after the buttons. */
+html[data-native-platform="macos"] .sidebar-brand {
+  padding-left: var(--native-macos-leading-space);
+}
+html[data-native-window-chrome="systemOverlay"] .app-shell .workspace-header {
+  padding-right: calc(var(--native-caption-inset-right, 138px) + var(--spacing-control));
+}
+/* A hidden rail leaves the traffic lights over the Tab header, so its controls start after them. */
+html[data-native-platform="macos"] .app-shell[data-sidebar-collapsed="true"] .workspace-header {
+  padding-left: var(--native-macos-leading-space);
+}
+html[data-native-platform="macos"][data-native-fullscreen]
+  .app-shell[data-sidebar-collapsed="true"]
+  .workspace-header {
+  padding-left: var(--spacing-chrome);
+}
+/* In full screen AppKit hides the traffic lights, so the rows reclaim their space. The Desktop shell
+   sets the attribute on entering and leaving full screen. */
+html[data-native-platform="macos"][data-native-fullscreen] .sidebar-brand {
+  padding-left: var(--spacing-control);
+}
+/* Full-screen viewers are portaled outside the shell. Their safe area replaces the dialog's
+   responsive padding at every width, including on compact phones. */
+.agent-viewer-dialog {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+/* A system title bar reports 0. */
+html[data-native-platform="windows"] .agent-viewer-dialog {
+  padding-top: max(env(safe-area-inset-top), var(--native-caption-height));
+}
+html[data-native-window-chrome="systemOverlay"] [data-tauri-drag-region="deep"] {
+  app-region: drag;
+}
+/* Only the surface/control boundary should emit a native region. In WebView2, inherited
+   no-drag regions on spinning SVGs change every frame and can starve the Windows UI thread.
+   Use the CSS-wide initial value: explicit none also emits a no-drag region in Chromium. */
+html[data-native-window-chrome="systemOverlay"] [data-tauri-drag-region="deep"] *,
+html[data-native-window-chrome="systemOverlay"]
+  .workspace-header
+  :is(.tab-strip, .conversation-toggle)
+  * {
+  app-region: initial;
+}
+html[data-native-window-chrome="systemOverlay"]
+  [data-tauri-drag-region="deep"]
+  :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    label,
+    summary,
+    [contenteditable]:not([contenteditable="false"]),
+    [role="button"],
+    [role="link"],
+    [role="menuitem"],
+    [role="tab"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="switch"],
+    [role="option"]
+  ) {
+  app-region: no-drag;
+}
+/* The header drag layer sits behind the tabs and the 비서 toggle rather than around them, and
+   WebView2 only subtracts regions that are explicitly no-drag. It also stops short of the native
+   caption buttons, as the header content does. */
+html[data-native-window-chrome="systemOverlay"]
+  .workspace-header
+  :is(.tab-strip :is(.tab-item, button), .conversation-toggle) {
+  app-region: no-drag;
+}
+html[data-native-window-chrome="systemOverlay"] .workspace-header-drag-region {
+  right: var(--native-caption-inset-right, 138px);
+}
+/* A compact macOS window puts the mobile header's first row on the same 22px line: 44px controls
+   from the top edge instead of 48px controls under 4px of padding. */
+html[data-native-platform="macos"] .app-shell[data-compact="true"] .mobile-shell-header {
+  min-height: 3rem;
+  padding-top: 0;
+  padding-left: var(--native-macos-leading-space);
+}
+html:is([data-native-platform="macos"], [data-native-platform="windows"])
+  .settings-window-drag-region {
+  display: block;
+}
+html[data-native-window-chrome="systemOverlay"]
+  .app-shell[data-compact="true"]
+  .mobile-shell-header {
+  padding-right: calc(var(--native-caption-inset-right, 138px) + var(--spacing-chrome));
+}
+/* While the conversation is docked, the Windows caption buttons sit over its title line, the
+   window's top right, instead of over the Tab header: its actions keep out of them, and the Tab
+   header and its drag layer run to the header's own end. */
+html[data-native-window-chrome="systemOverlay"]
+  .app-shell[data-conversation-docked="true"]
+  .workspace-header {
+  padding-right: var(--spacing-chrome);
+}
+html[data-native-window-chrome="systemOverlay"]
+  .app-shell[data-conversation-docked="true"]
+  .workspace-header-drag-region {
+  right: 0;
+}
+html[data-native-window-chrome="systemOverlay"]
+  .conversation-panel[data-layout="dock"]
+  .conversation-header {
+  padding-right: var(--native-caption-inset-right, 138px);
+}
+/* In full screen the compact header also starts at the window edge. */
+html[data-native-platform="macos"][data-native-fullscreen]
+  .app-shell[data-compact="true"]
+  .mobile-shell-header {
+  padding-left: var(--spacing-control);
+}
+
+/* Syntax highlight roles read the root `--syntax-*` palette variables so theme switches recolor
+   code blocks without inline style declarations; `syntax-highlights.ts` injects the matching
+   `::highlight(syn-*)` rules at runtime so browsers with Custom Highlight API avoid token spans. */
+.syn-keyword {
+  color: var(--syntax-keyword);
+}
+.syn-comment {
+  color: var(--syntax-comment);
+}
+.syn-string {
+  color: var(--syntax-string);
+}
+.syn-number {
+  color: var(--syntax-number);
+}
+.syn-literal {
+  color: var(--syntax-literal);
+}
+.syn-function {
+  color: var(--syntax-function);
+}
+.syn-definition {
+  color: var(--syntax-definition);
+}
+.syn-class {
+  color: var(--syntax-class);
+}
+.syn-type {
+  color: var(--syntax-type);
+}
+.syn-tag {
+  color: var(--syntax-tag);
+}
+.syn-attribute {
+  color: var(--syntax-attribute);
+}
+.syn-property {
+  color: var(--syntax-property);
+}
+.syn-variable {
+  color: var(--syntax-variable);
+}
+.syn-operator {
+  color: var(--syntax-operator);
+}
+.syn-punctuation {
+  color: var(--syntax-punctuation);
+}
+.syn-regexp {
+  color: var(--syntax-regexp);
+}
+.syn-escape {
+  color: var(--syntax-escape);
+}
+.syn-meta {
+  color: var(--syntax-meta);
+}
+.syn-heading {
+  color: var(--syntax-heading);
+}
+.syn-link {
+  color: var(--syntax-link);
+}
+
+/* Keep the Host body overlays above the Pane shell stacking contexts. */
+#root {
+  isolation: isolate;
+}

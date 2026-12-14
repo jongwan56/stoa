@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "daemon-picker",
+  "description": "The bundled Daemon chooser can display and open Daemons from registered Servers",
+  "webviews": ["daemon-picker"],
+  "platforms": ["macOS", "windows"],
+  "permissions": [
+    "allow-daemon-picker-list",
+    "allow-daemon-picker-select",
+    "core:window:allow-close"
+  ]
+}

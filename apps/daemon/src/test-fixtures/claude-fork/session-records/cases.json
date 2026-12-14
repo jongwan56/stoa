@@ -1,0 +1,12 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-first-assistant",
+    "upToMessageId": "00000011-0000-4000-8000-000000000002",
+    "title": "Records come from the whole file"
+  }
+]

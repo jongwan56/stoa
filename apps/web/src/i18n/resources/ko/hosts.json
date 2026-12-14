@@ -1,0 +1,110 @@
+{
+  "status": {
+    "sleeping": "절전 중",
+    "online": "온라인",
+    "reconnecting": "재연결 중",
+    "offline": "오프라인"
+  },
+  "onlineRequired": "Host가 온라인일 때 바꿀 수 있습니다.",
+  "cancel": "취소",
+  "list": {
+    "add": "Host 추가",
+    "empty": "아직 연결된 Host가 없습니다.",
+    "manage": "{{name}} 관리",
+    "servers": "Server 목록",
+    "serversFailed": "연결 관리 화면을 열지 못했습니다."
+  },
+  "overview": {
+    "title": "개요",
+    "name": "이름",
+    "nameDescription": "이 Host를 쓰는 모든 사람에게 이 이름으로 보입니다."
+  },
+  "danger": {
+    "title": "위험 영역"
+  },
+  "removal": {
+    "failed": "내 기기에서 Host를 제거하지 못했습니다.",
+    "temporary": "임시 접속에서는 Host를 제거할 수 없습니다. 등록된 기기에서 제거하거나 Host 컴퓨터에서 {{command}}를 실행하세요.",
+    "label": "내 기기의 Host 연결",
+    "description": "내 기기들에서만 이 Host를 제거합니다. 서버의 Host와 워크스페이스는 남으며, 다시 쓰려면 새 초대가 필요합니다.",
+    "remove": "내 기기에서 제거",
+    "removing": "제거 중…",
+    "purge": "서버에서 이 Host와 모든 워크스페이스까지 삭제하려면 그 컴퓨터에서 {{command}}를 실행하세요. 연결된 기기가 없는 오프라인 Host는 14일 뒤 서버에서도 자동으로 삭제됩니다.",
+    "confirmTitle": "{{name}} Host를 내 기기에서 제거할까요?",
+    "confirmDescription": "내 기기들에서 이 Host와 워크스페이스가 사라집니다. 서버의 Host와 다른 사람의 기기는 그대로 남으며, 다시 쓰려면 새 초대가 필요합니다."
+  },
+  "agents": {
+    "title": "에이전트",
+    "cli": {
+      "hint": "다시 확인을 누르면 설치된 기본 CLI와 배포처의 최신 버전을 확인합니다.",
+      "installedUnknown": "설치 버전 확인 실패",
+      "latestUnknown": "최신 버전 확인 실패",
+      "latest": "최신 버전 {{version}}",
+      "recommended": "업데이트 권장",
+      "manual": "설치한 도구에서 직접 업데이트하세요.",
+      "update": "업데이트",
+      "label": "{{name}} 업데이트",
+      "title": "{{name}}을(를) {{version}} 버전으로 업데이트할까요?",
+      "description": "{{method}}로 이 Host의 CLI를 업데이트합니다. 실행 중인 세션은 자동으로 재시작되지 않습니다. 새 버전을 사용하려면 세션을 다시 열어야 할 수 있습니다.",
+      "start": "업데이트 시작",
+      "busy": "업데이트 중…",
+      "done": "{{name}} {{version}} 업데이트 완료"
+    },
+    "unclosedQuote": "실행 명령의 따옴표가 닫히지 않았습니다.",
+    "changeFailed": "에이전트 설정을 바꾸지 못했습니다.",
+    "delete": "{{name}} 삭제",
+    "notInstalled": "설치 안 됨",
+    "checking": "확인 중…",
+    "recheck": "다시 확인",
+    "description": "이 Host에 설치된 에이전트 중 Stoa에서 쓸 것을 고릅니다. 새로 설치했다면 다시 확인을 누르세요. 이 Host를 쓰는 모든 사람에게 적용됩니다.",
+    "searchPathFailed": "로그인 셸의 PATH를 읽지 못해 Host 서비스의 PATH로 찾았습니다. {{error}}",
+    "notReported": "Host가 아직 에이전트 목록을 보내지 않았습니다. Host에서 최신 Stoa를 실행하세요.",
+    "none": "이 Host에서 실행할 수 있는 에이전트를 찾지 못했습니다.",
+    "list": "에이전트 목록",
+    "add": {
+      "title": "ACP 에이전트 추가",
+      "description": "목록에 없는 ACP 에이전트를 이름과 실행 명령으로 추가합니다. 공백이 있는 경로는 따옴표로 감쌉니다.",
+      "name": "이름",
+      "command": "실행 명령",
+      "submit": "추가",
+      "adding": "추가 중…"
+    },
+    "remove": {
+      "title": "{{name}} 에이전트를 삭제할까요?",
+      "description": "이 Host의 에이전트 목록에서 지웁니다. 이미 열린 대화는 계속되지만 새로 시작할 수 없습니다.",
+      "confirm": "삭제",
+      "deleting": "삭제 중…"
+    }
+  },
+  "titles": {
+    "title": "제목 짓기",
+    "changeFailed": "제목 짓기 설정을 바꾸지 못했습니다.",
+    "description": "워크스페이스, 탭과 패널의 제목과 설명을 이 Host의 에이전트로 짓습니다. 끄면 지은 제목을 지워 패널은 에이전트가 둔 제목이나 기본 제목을, 워크스페이스와 탭은 기본 이름을 보입니다. 이 Host를 쓰는 모든 사람에게 적용됩니다.",
+    "listFailed": "에이전트 목록을 읽지 못했습니다: {{error}}",
+    "reload": "다시 읽기",
+    "notReported": "Host가 아직 에이전트 목록을 보내지 않았습니다.",
+    "automatic": "자동 제목 짓기",
+    "agentModel": "에이전트·모델",
+    "noAgent": "이 Host에 Codex나 Claude Code가 없습니다.",
+    "missingAgent": "{{agent}}가 이 Host에 없어 제목을 짓지 못합니다. 쓸 에이전트를 고르세요."
+  },
+  "keyReset": {
+    "label": "키 초기화 요청",
+    "description": "승인하면 이 Host의 모든 워크스페이스가 지워집니다.",
+    "request": "요청 보내기",
+    "review": "승인 검토",
+    "title": "Host 키 초기화",
+    "confirmDescription": "이 Host의 {{workspaces}}와 그 탭·패널, {{closedItems}}가 Server에서 지워집니다. 이 Host를 쓰는 모든 기기는 Host에서 {{command}}로 다시 연결해야 합니다. Host의 에이전트 세션과 파일은 남습니다.",
+    "workspaces_other": "워크스페이스 {{count}}개",
+    "closedItems_other": "닫은 항목 {{count}}개",
+    "reject": "거절",
+    "approve": "승인"
+  },
+  "install": {
+    "title": "Host 설치 안내",
+    "platform": "플랫폼",
+    "choosePlatform": "Host 플랫폼 선택",
+    "copyInstall": "설치 명령어 복사",
+    "copyPair": "연결 명령어 복사"
+  }
+}

@@ -1,0 +1,12 @@
+Stoa's Web app includes elkjs 0.12.0 (https://github.com/kieler/elkjs), compiled into Mermaid's
+prebuilt mermaid.min.js, which the Web app loads only to draw diagrams. Its authors offer it under
+the Eclipse Public License 2.0 or the GNU General Public License version 3 or later; Stoa
+distributes it under the Eclipse Public License 2.0, whose text is in THIRD_PARTY_NOTICES.md beside
+this notice. It is not modified.
+
+Source code: elkjs 0.12.0 is published from tag 0.12.0 of https://github.com/kieler/elkjs, whose
+lib/ holds the built files. GWT compiles them from the Eclipse Layout Kernel (ELK) 0.12.0, tag
+v0.12.0 of https://github.com/eclipse-elk/elk (Eclipse Public License 2.0), together with Guava
+31.1, the GWT 2.11.0 runtime, EMF for GWT 2.12.4 (Eclipse Public License 1.0) and the Eclipse Xbase
+runtime library 2.36.0 (Eclipse Public License 2.0), as elkjs's build.gradle at that tag names
+them. THIRD_PARTY_NOTICES.md lists each with its license and where its source is.

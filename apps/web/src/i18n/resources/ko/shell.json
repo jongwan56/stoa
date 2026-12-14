@@ -1,0 +1,183 @@
+{
+  "attempts": {
+    "tooMany": "{{action}} 시도가 너무 많습니다. 잠시 뒤 다시 시도해 주세요.",
+    "waitSeconds_other": "{{action}} 시도가 너무 많습니다. {{count}}초 뒤 다시 시도해 주세요.",
+    "waitMinutes": "{{action}} 시도가 너무 많습니다. {{minutes}}분 뒤 다시 시도해 주세요.",
+    "waitMinutesSeconds": "{{action}} 시도가 너무 많습니다. {{minutes}}분 {{seconds}}초 뒤 다시 시도해 주세요."
+  },
+  "register": {
+    "appDevice": {
+      "android": "Android 앱",
+      "macos": "Mac 앱",
+      "windows": "Windows 앱",
+      "other": "Stoa 앱"
+    },
+    "fullLinkNeeded": "초대 링크 전체가 필요합니다",
+    "title": {
+      "joined": "내 기기로 합쳤습니다",
+      "welcome": "처음 오셨네요",
+      "addHost": "이 기기에 Host 추가",
+      "register": "이 기기 등록",
+      "start": "Stoa 시작하기",
+      "joinPerson": "이 기기를 {{person}}의 기기로 추가",
+      "joinInviter": "이 기기를 초대한 사람의 기기로 추가"
+    },
+    "description": {
+      "joinedPerson": "이제 이 기기는 {{person}}의 기기입니다. 대화와 알림을 그 기기들과 함께 받습니다.",
+      "joinedInviter": "이제 이 기기는 초대한 사람의 기기입니다. 대화와 알림을 그 기기들과 함께 받습니다.",
+      "personName": "이 Host를 함께 쓸 사람의 이름을 알려 주세요. 기기는 '이름의 기기'로 보입니다.",
+      "addHost": "초대 링크를 열면 이 기기에서 그 Host를 함께 씁니다. 내 기기 초대이면 이 기기를 그 사람의 기기로 합칩니다.",
+      "register": "초대받은 Host에 이 기기를 등록합니다.",
+      "start": "Host나 다른 기기에서 받은 초대 링크를 붙여 넣으세요.",
+      "joinDevices": "그 사람의 다른 기기와 같은 Host, 대화, 알림을 받습니다."
+    },
+    "invitationLink": "초대 링크",
+    "deviceName": "이 기기 이름",
+    "remember": "이 브라우저 기억하기",
+    "rememberDescription": "끄면 창을 닫거나 2시간 동안 쓰지 않을 때 접속이 끝납니다.",
+    "registering": "등록 중…",
+    "addHost": "Host 추가",
+    "next": "다음",
+    "serverList": "Server 목록",
+    "openInApp": "Stoa 앱에서 열기",
+    "noHostYet": "아직 Host가 없나요?",
+    "register": "등록",
+    "personName": "내 이름",
+    "pendingHost": "Host가 연결되면 마저 연결됩니다",
+    "continue": "계속",
+    "server": "Server: {{server}}",
+    "separatePerson": "다른 기기에서 이미 Stoa를 쓰고 있나요? 그 기기에서 '내 기기 추가'를 여세요. 이 링크로 등록하면 이 기기는 별도의 사람으로 등록되어 내 다른 Host를 받지 못합니다.",
+    "connect": "연결",
+    "cancel": "취소"
+  },
+  "openPane": {
+    "title": "Stoa에서 패널 열기",
+    "description": "Stoa 앱이 자동으로 열리지 않았다면 아래 버튼으로 앱을 열거나, 이 브라우저를 등록하세요.",
+    "registerBrowser": "이 브라우저 등록",
+    "missing": "패널을 찾을 수 없습니다. 이미 닫혔거나 연결하지 않은 Host의 패널일 수 있습니다."
+  },
+  "appMissing": {
+    "title": "Stoa 앱이 열리지 않았습니다",
+    "description": "이 초대는 Stoa 앱으로 받는 것인데, 이 휴대폰에 앱이 없거나 아직 링크를 열 수 없습니다. 앱을 설치한 뒤 초대를 다시 여세요. 이 브라우저에서 쓰려면 돌아가서 브라우저를 등록하세요.",
+    "back": "초대로 돌아가기"
+  },
+  "approveElsewhere": {
+    "title": "이 브라우저는 Stoa에 연결되어 있지 않습니다",
+    "description": "새 Host를 추가하려면 이미 Stoa를 쓰고 있는 컴퓨터나 휴대폰에서 이 링크를 열고, 같은 코드({{code}})가 보이는지 확인하세요."
+  },
+  "empty": {
+    "firstWorkspace": "첫 워크스페이스를 만드세요",
+    "firstWorkspaceDescription": "{{host}}에서 터미널이 열린 첫 탭으로 시작합니다.",
+    "connectHost": "Host를 연결하세요",
+    "connectHostDescription": "Host에서 아래 명령을 실행한 뒤, 초대 링크를 이 기기에서 여세요.",
+    "createWorkspace": "워크스페이스 만들기",
+    "noTabs": "탭이 없습니다",
+    "noTabsDescription": "새 터미널 탭으로 시작하세요."
+  },
+  "update": {
+    "required": "앱 업데이트가 필요합니다",
+    "requiredDescription": "Stoa를 최신 버전으로 업데이트한 뒤 다시 열어 주세요.",
+    "requiredInSettings": "설정의 정보에서 Stoa를 업데이트해 주세요.",
+    "requiredShort": "앱 업데이트 필요",
+    "checkingVersion": "앱 버전 확인 중",
+    "hostUpdated": "Host의 Stoa를 {{version}} 버전으로 업데이트했습니다",
+    "details": "자세히"
+  },
+  "loading": "Stoa를 여는 중",
+  "unreachable": {
+    "title": "Stoa에 연결할 수 없습니다",
+    "autoRetry": "연결되면 자동으로 다시 시도합니다."
+  },
+  "renderError": {
+    "title": "Stoa를 표시하지 못했습니다",
+    "description": "화면을 그리는 중 오류가 났습니다. 다시 불러와도 같으면 마지막 탭 대신 기본 화면으로 열어 주세요.",
+    "reload": "다시 불러오기",
+    "openDefault": "기본 화면으로 열기"
+  },
+  "settings": {
+    "title": "설정",
+    "storageUnavailable": "이 브라우저에 설정을 저장할 수 없습니다."
+  },
+  "host": {
+    "status": {
+      "sleeping": "절전 중",
+      "online": "온라인",
+      "reconnecting": "재연결 중",
+      "offline": "오프라인",
+      "synced": "동기화됨",
+      "connecting": "연결 중"
+    },
+    "none": "Host 없음",
+    "switch": "Host 전환 · {{name}}"
+  },
+  "hostKey": {
+    "rotating": "Host가 키를 바꾸는 중입니다",
+    "checking": "Host 키 확인 중",
+    "identityChanged": "이 Host의 신원이 바뀌었습니다",
+    "keysMissing": "이 Host의 키를 찾을 수 없습니다",
+    "checkFailed": "Host 키를 확인하지 못했습니다"
+  },
+  "pendingInstalls": {
+    "title": "Host 승인 요청",
+    "waiting_other": "{{count}}개의 Host가 승인을 기다립니다.",
+    "reconnectTitle": "Host 다시 연결 승인",
+    "code": "확인 코드",
+    "version": "버전",
+    "reject": "거절",
+    "approve": "승인",
+    "addTitle": "{{host}} 컴퓨터를 Host로 추가할까요?",
+    "useHere": "이 기기와, 이 기기와 연결된 다른 기기에서 사용하게 됩니다.",
+    "add": "Host 추가",
+    "waitingTitle": "{{host}} 컴퓨터가 추가를 기다립니다",
+    "openLink": "추가하려면 {{host}} 컴퓨터에 표시된 링크를 이 기기에서 열거나, 그 QR 코드를 이 기기로 스캔하세요."
+  },
+  "sidebar": {
+    "workspaces": "워크스페이스",
+    "hide": "사이드바 숨기기",
+    "show": "사이드바 열기",
+    "resize": "사이드바 너비 조절",
+    "searchOpen": "열린 항목 검색"
+  },
+  "assistant": {
+    "resize": "{{name}} 너비 조절"
+  },
+  "attention": {
+    "noProgress": "진행 중인 에이전트가 없습니다",
+    "unread": "읽지 않음",
+    "unreadCount_other": "읽지 않음 {{count}}개",
+    "progress": "진행 중",
+    "progressCount_other": "진행 중 {{count}}개"
+  },
+  "mobile": {
+    "switchWorkspace": "워크스페이스 전환",
+    "workspaceNavigation": "워크스페이스 탐색"
+  },
+  "history": {
+    "label": "방문 기록",
+    "back": "뒤로가기",
+    "forward": "앞으로가기"
+  },
+  "closeNotice": {
+    "closed": "{{name}} 닫음",
+    "undo": "되돌리기"
+  },
+  "saveError": {
+    "title": "저장하지 못한 파일이 있습니다.",
+    "dismiss": "오류 알림 닫기",
+    "discardAndClose": "변경 버리고 닫기"
+  },
+  "preview": {
+    "paneMissing": "미리보기를 열 패널을 찾을 수 없습니다.",
+    "tabMissing": "미리보기를 열 탭을 찾을 수 없습니다.",
+    "paneBusy": "패널을 준비하는 중입니다."
+  },
+  "sync": {
+    "paneGone": "생성된 pane이 이미 닫혔거나 이동되어 결과를 열 수 없습니다.",
+    "resultUnconfirmed": "작업 결과를 아직 확인하지 못했습니다. 다시 시도하면 기존 요청을 확인합니다.",
+    "targetGone": "작업 결과가 없고 대상이 사라져 다시 보낼 수 없습니다.",
+    "hostMissing": "이 작업의 대상 Host를 찾을 수 없습니다.",
+    "refreshed": "화면을 최신 상태로 갱신했습니다. 변경 내용을 확인한 뒤 다시 시도해 주세요.",
+    "badMessage": "서버 실시간 메시지 형식이 올바르지 않습니다.",
+    "protocolMismatch": "서버 실시간 프로토콜 버전이 다릅니다."
+  }
+}

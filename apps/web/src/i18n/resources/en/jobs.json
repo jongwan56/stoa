@@ -1,0 +1,181 @@
+{
+  "title": "Automations",
+  "indicatorTooltip": "Automations · {{status}}",
+  "status": {
+    "running": "{{count}} running",
+    "failed": "{{count}} failed",
+    "invalidFiles_one": "{{count}} invalid file",
+    "invalidFiles_other": "{{count}} invalid files",
+    "enabled": "{{count}} active",
+    "enabledOf": "{{enabled}}/{{total}} active",
+    "disabled": "{{count}} inactive",
+    "none": "No jobs"
+  },
+  "state": {
+    "running": "Running",
+    "runningCount": "Running ({{count}})",
+    "error": "Error",
+    "enabled": "Active",
+    "disabled": "Inactive"
+  },
+  "time": {
+    "today": "Today {{time}}",
+    "tomorrow": "Tomorrow {{time}}",
+    "yesterday": "Yesterday {{time}}"
+  },
+  "duration": {
+    "underSecond": "<1s",
+    "seconds": "{{seconds}}s",
+    "minutes": "{{minutes}}m",
+    "minutesSeconds": "{{minutes}}m {{seconds}}s",
+    "hours": "{{hours}}h",
+    "hoursMinutes": "{{hours}}h {{minutes}}m"
+  },
+  "every": {
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "trigger": {
+    "every": "Every {{interval}}",
+    "once": "Once · {{time}}",
+    "file": "File watch · {{path}}",
+    "pane": "Pane event · {{pane}}",
+    "job": "After job · {{job}}",
+    "manual": "Manual run"
+  },
+  "target": {
+    "pane": "Existing Pane",
+    "command": "Shell command"
+  },
+  "run": {
+    "running": "Running",
+    "queued": "Queued",
+    "waitingPane": "Waiting for Pane",
+    "completed": "Completed",
+    "skipped": "Skipped",
+    "failed": "Failed",
+    "timedOut": "Timed out",
+    "none": "No record"
+  },
+  "triggerKind": {
+    "schedule": "Schedule",
+    "once": "One-time schedule",
+    "file": "File watch",
+    "pane": "Pane event",
+    "job": "After job",
+    "manual": "Manual"
+  },
+  "gate": {
+    "exit0": "Exit code 0",
+    "output": "Has output",
+    "changed": "Output changed",
+    "new": "New lines added"
+  },
+  "overlap": {
+    "skip": "Skip overlapping runs",
+    "queue": "Queue",
+    "parallel": "Allow parallel runs"
+  },
+  "errors": {
+    "unexpectedList": "Unexpected job list response.",
+    "unexpectedDetail": "Unexpected job detail response.",
+    "unexpectedDelete": "Unexpected job delete response."
+  },
+  "messages": {
+    "runStarted": "Started a manual run (#{{run}}).",
+    "runFinished": "Manual run #{{run}}: {{note}}",
+    "deleted": "Deleted the automation {{name}}."
+  },
+  "actions": {
+    "retry": "Try again",
+    "runNow": "Run now",
+    "runNowNamed": "Run {{name}} now",
+    "enableNamed": "Enable {{name}}",
+    "delete": "Delete",
+    "deleteNamed": "Delete {{name}}",
+    "details": "View details",
+    "detailsNamed": "View {{name}} details",
+    "goToLinkedPane": "Go to linked Pane",
+    "goToLinkedPaneNamed": "Go to the Pane linked to {{name}}",
+    "cancel": "Cancel"
+  },
+  "detail": {
+    "back": "Back to list",
+    "refresh": "Refresh",
+    "title": "Job details",
+    "nextRun": "Next run {{time}}",
+    "offline": "The Host is offline. Details and controls will be available once it reconnects.",
+    "loading": "Loading job details…",
+    "goToPane": "Go to Pane",
+    "definition": "Definition",
+    "triggers": "Triggers",
+    "gateCondition": "Condition: {{condition}}",
+    "gateTimeout": "Timeout {{timeout}}",
+    "gateLastOutcome": "Last {{outcome}}",
+    "command": "Command",
+    "location": "Location",
+    "workspace": "Workspace: {{workspace}}",
+    "options": "Run options",
+    "isolation": "isolation {{isolation}}",
+    "policy": "Run policy",
+    "dailyLimit_one": "Daily limit {{count}} run",
+    "dailyLimit_other": "Daily limit {{count}} runs",
+    "maxRuns_one": "Max {{count}} run",
+    "maxRuns_other": "Max {{count}} runs",
+    "expires": "Expires {{time}}",
+    "totalRuns_one": "{{count}} run total",
+    "totalRuns_other": "{{count}} runs total",
+    "webhookSecrets": "The URL and secret are shown only in the CLI ({{command}}).",
+    "webhookUnencrypted": "Webhook requests pass through the Server without encryption.",
+    "definitionFile": "Definition file",
+    "pathCopied": "Path copied",
+    "copyPath": "Copy definition file path",
+    "prompt": "Prompt",
+    "recentRuns": "Recent runs",
+    "runPane": "Pane",
+    "noRuns": "No runs yet."
+  },
+  "list": {
+    "refresh": "Refresh list",
+    "description": "Scheduled and event jobs on {{host}}",
+    "offlineDescription": "{{host}} · Offline",
+    "offline": "The Host is offline. You can view and control its jobs once it reconnects.",
+    "loading": "Loading jobs…",
+    "empty": "No automations yet",
+    "emptyHint": "Automations you create on this Host with the {{command}} command appear here.",
+    "next": "Next {{time}}",
+    "lastRun": "Last {{time}} · {{state}}"
+  },
+  "invalid": {
+    "label": "Job files that couldn't be loaded",
+    "count_one": "{{count}} job file couldn't be loaded",
+    "count_other": "{{count}} job files couldn't be loaded"
+  },
+  "delete": {
+    "title": "Delete the automation {{name}}?",
+    "descriptionRunning": "This deletes the definition file, run history and Webhook settings on the Host. Runs already in progress will continue, and a deleted automation can't be restored.",
+    "description": "This deletes the definition file, run history and Webhook settings on the Host. A deleted automation can't be restored.",
+    "deleting": "Deleting…"
+  },
+  "pane": {
+    "title": "Linked automations",
+    "viewAll": "View all",
+    "role": {
+      "target": "Sends to this Pane",
+      "finished": "Runs when finished",
+      "failed": "Runs on failure",
+      "approval": "Runs on approval request",
+      "event": "Runs on event ({{event}})"
+    },
+    "chip": "Automations {{count}}",
+    "tooltipSingle": "Linked automation · {{name}}{{detail}}",
+    "tooltip_one": "{{count}} linked automation · {{status}}",
+    "tooltip_other": "{{count}} linked automations · {{status}}"
+  }
+}

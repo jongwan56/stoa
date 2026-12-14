@@ -1,0 +1,1003 @@
+{
+  "agentAutocomplete": {
+    "chooseModelForCommands": "Pick a model to list its commands",
+    "chooseProjectForCommands": "Pick a project to list its commands",
+    "commandsFailed": "Command list unavailable",
+    "filesFailed": "File search failed",
+    "loadingCommands": "Loading commands...",
+    "loadingProviderCommands": "Getting commands from {{provider}}…",
+    "noCommands": "No commands found",
+    "noFiles": "No matching workspace paths",
+    "providerCommandsFailed": "Command list unavailable for {{provider}}",
+    "searchingWorkspace": "Looking up workspace paths…",
+    "skillTag": "Skill"
+  },
+  "agentControls": {
+    "defaultValue": "Default · {{value}}",
+    "features": {
+      "inherit": "Follow settings",
+      "inheritedValue": "Follow settings · {{value}}",
+      "inheritDescription": "Clear the speed override for this session.",
+      "off": "Off",
+      "on": "On",
+      "open": "Open agent features",
+      "options": {
+        "claude": {
+          "fast_mode": {
+            "label": "Fast",
+            "tooltip": "Toggle fast mode"
+          }
+        },
+        "codex": {
+          "plan_mode": {
+            "label": "Plan",
+            "tooltip": "Toggle plan mode"
+          },
+          "service_tier": {
+            "choices": {
+              "default": "Normal",
+              "fast": "Fast"
+            },
+            "label": "Speed",
+            "tooltip": "Select speed"
+          }
+        }
+      },
+      "title": "Features"
+    },
+    "hints": {
+      "mode": "Change mode",
+      "model": "Change model",
+      "thinking": "Thinking mode"
+    },
+    "mode": {
+      "searchPlaceholder": "Search modes...",
+      "withoutApprovals": "{{mode}} · runs without approvals",
+      "selectWithValue": "Permission mode · {{value}}",
+      "title": "Mode"
+    },
+    "modes": {
+      "claude": {
+        "acceptEdits": "Accept file edits",
+        "auto": "Auto mode",
+        "bypassPermissions": "Bypass",
+        "default": "Always ask",
+        "plan": "Plan mode"
+      },
+      "codex": {
+        "auto": "Default permissions",
+        "auto-review": "Auto-review",
+        "full-access": "Full access"
+      },
+      "copilot": {
+        "allow-all": "Allow all"
+      }
+    },
+    "nativeSettings": {
+      "keptForSession": "This agent doesn't save this setting, so it applies to this session only",
+      "layers": {
+        "environment": "{{variable}} environment variable",
+        "flag": "launch option",
+        "local": "local",
+        "managed": "managed",
+        "project": "project",
+        "system": "system"
+      },
+      "overridden": "Saved in the agent's settings, but the {{layer}} setting takes precedence",
+      "saved": "Saved in the agent's settings"
+    },
+    "thinking": {
+      "extraHigh": "Extra high",
+      "options": {
+        "auto": "Auto",
+        "high": "High",
+        "low": "Low",
+        "max": "Max",
+        "medium": "Medium",
+        "minimal": "Minimal",
+        "none": "None",
+        "off": "Off"
+      },
+      "selectWithValue": "Reasoning effort · {{value}}",
+      "title": "Thinking",
+      "unknown": "Unknown"
+    }
+  },
+  "agentPanel": {
+    "archived": {
+      "callout": "Archived agent session",
+      "unarchive": "Unarchive"
+    },
+    "states": {
+      "archivingSubtitle": "The session will move to the archive shortly.",
+      "archivingTitle": "Archiving agent...",
+      "failedToLoad": "Agent session unavailable",
+      "notFound": "Agent not found",
+      "reconnecting": "Reconnecting",
+      "timelineSyncFailed": "Unable to update this chat's history.",
+      "timelineSyncRetrying": "Retrying…",
+      "updating": "Updating messages"
+    },
+    "unavailable": {
+      "connecting": "Opening a connection to {{serverLabel}}…",
+      "selectedHost": "Selected host",
+      "showWhenOnline": "The session will appear when the host reconnects."
+    }
+  },
+  "agentStream": {
+    "empty": "Send a message to begin.",
+    "historyLoadFailed": "Unable to read this session's history",
+    "imageGeneration": {
+      "image": "Generated image",
+      "title": "Image generation",
+      "unavailable": "The generated image file is unavailable."
+    },
+    "messageCapped": "Display limited to {{bytes}} bytes.",
+    "permission": {
+      "accept": "Accept",
+      "approvedPlan": "Approved plan",
+      "canceledPlan": "Canceled plan",
+      "deny": "Deny",
+      "implement": "Implement",
+      "plan": "Plan",
+      "proposedPlan": "Proposed plan",
+      "rejectedPlan": "Rejected plan",
+      "required": "Permission Required"
+    },
+    "prompt": {
+      "details": "Details",
+      "pending": "Awaiting a response",
+      "question": "Question",
+      "responseFailed": "Your response was not sent. Please make your selection again."
+    },
+    "retry": {
+      "apiErrorStatus": "API error ({{status}})",
+      "connectionError": "Connection error",
+      "countdown": "Retrying in {{time}} · attempt {{attempt}}/{{max}}",
+      "rateLimit": "Rate limit reached",
+      "retrying": "Retrying · attempt {{attempt}}/{{max}}"
+    },
+    "scrollToBottom": "Scroll to bottom",
+    "unsupported": {
+      "decline": "Decline",
+      "item": "Unsupported item: {{kind}}",
+      "request": "Unsupported request: {{kind}}",
+      "truncated": "Only the first {{limit}} characters are shown."
+    },
+    "usageWarning": {
+      "limits": {
+        "fable": "Fable limit",
+        "fiveHour": "5-hour limit",
+        "opus": "Opus limit",
+        "other": "usage limit",
+        "sonnet": "Sonnet limit",
+        "usageCredits": "usage credit limit",
+        "weekly": "weekly limit"
+      },
+      "near": "Approaching your {{limit}}",
+      "over": "Over {{percent}}% of your {{limit}} used",
+      "resets": "resets {{time}}",
+      "used": "You've used {{percent}}% of your {{limit}}"
+    },
+    "warnings": {
+      "count_one": "{{count}} warning",
+      "count_other": "{{count}} warnings",
+      "mcpCancelled": "MCP startup interrupted. This server was not initialized.",
+      "mcpFailed": "MCP client for `{{server}}` failed to start",
+      "signInRequired": "Sign-in required.",
+      "source": {
+        "deprecation": "Deprecation",
+        "mcpServer": "MCP · {{server}}",
+        "startup": "Startup",
+        "warning": "Warning"
+      },
+      "title": "Warnings"
+    }
+  },
+  "agentText": {
+    "acp": {
+      "questionFallback": "Fallback: Question was shown as plain text instead of a question form (agent fell back to chat text without elicitation).",
+      "questionFallbackWithReason": "Fallback: Question was shown as plain text instead of a question form ({{reason}}).",
+      "stop": {
+        "max_tokens": "The agent stopped at its token limit.",
+        "max_turn_requests": "The agent reached its model request limit for this turn.",
+        "refusal": "The agent refused to continue."
+      },
+      "unsupportedRequest": "Fallback: Declined unsupported ACP request ({{method}}).",
+      "unsupportedRequestWithReason": "Fallback: Declined unsupported ACP request ({{method}}): {{reason}}."
+    },
+    "claude": {
+      "approval": {
+        "yes": "Yes",
+        "no": "No",
+        "noInput": "and tell Claude what to do differently",
+        "commands": "Yes, and don't ask again for {{commands}} commands in {{cwd}}",
+        "readProject": "Yes, allow reading from {{paths}} from this project",
+        "accessProject": "Yes, and always allow access to {{paths}} from this project",
+        "accessAndCommands": "Yes, and allow {{paths}} access and {{commands}} commands",
+        "tool": "Yes, and don't ask again for {{tool}} commands in {{cwd}}",
+        "subject": "Yes, and don't ask again for {{subject}}",
+        "session": {
+          "acceptEdits": "Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session",
+          "directories": "Yes, and always allow access to {{directories}} for this session",
+          "reads": "Yes, allow reading from {{reads}} during this session"
+        }
+      },
+      "backgroundTask": {
+        "completed": "Background task completed",
+        "failed": "Background task failed",
+        "killed": "Background task killed",
+        "notification": "Background task notification"
+      },
+      "implementWithMode": "Implement with {{mode}}",
+      "peerMessage": {
+        "dropped": {
+          "ended": "Dropped the held message from {{sender}}: the session ended.",
+          "expired": "Dropped the held message from {{sender}}: nobody approved it in time.",
+          "limited": "Dropped the held message from {{sender}}: the receiving limits discarded it.",
+          "other": "Dropped the held message from {{sender}}.",
+          "refused": "Dropped the held message from {{sender}}: this session now refuses such messages."
+        },
+        "held": {
+          "bypass": "Held a message from {{sender}}; it was not delivered to Claude. This session runs without permission prompts, so other sessions' messages wait.",
+          "modeMismatch": "Held a message from {{sender}}; it was not delivered to Claude. The sending session's permission mode class doesn't match this session's. Stoa cannot deliver it, and it is dropped after a few minutes; to receive such messages, set \"crossSessionInbound\" to \"accept\" in Claude Code's settings.",
+          "noMode": "Held a message from {{sender}}; it was not delivered to Claude. The sending session declared no permission mode class.",
+          "other": "Held a message from {{sender}}; it was not delivered to Claude.",
+          "setting": "Held a message from {{sender}}; it was not delivered to Claude. The \"crossSessionInbound\" setting holds them."
+        },
+        "released": "Delivered the held message from {{sender}} to Claude."
+      },
+      "plan": {
+        "acceptEdits": "Yes, auto-accept edits",
+        "auto": "Yes, and use auto mode",
+        "bypass": "Yes, and switch to BYPASS PERMISSIONS (no further prompts) for this session",
+        "manual": "Yes, manually approve edits",
+        "keepPlanning": "No, keep planning",
+        "keepPlanningInput": "Tell Claude what to change"
+      },
+      "record": {
+        "agentTypesAvailable_one": "{{count}} agent type available",
+        "agentTypesAvailable_other": "{{count}} agent types available",
+        "hookSays": "{{hook}} says: {{message}}",
+        "listedDirectory": "Listed directory {{path}}/",
+        "loaded": "Loaded {{path}}",
+        "planFileReferenced": "Plan file referenced ({{path}})",
+        "planReferenced": "Plan referenced",
+        "read": "Read {{path}}",
+        "readCells_one": "Read {{path}} ({{count}} cell)",
+        "readCells_other": "Read {{path}} ({{count}} cells)",
+        "readLines_one": "Read {{path}} ({{count}} line)",
+        "readLines_other": "Read {{path}} ({{count}} lines)",
+        "readMore": "Read {{path}} ({{count}}+ lines)",
+        "referencedFile": "Referenced file {{path}}",
+        "skillsAvailable_one": "{{count}} skill available",
+        "skillsAvailable_other": "{{count}} skills available",
+        "skillsMayReload": "Skills Claude may reload ({{skills}})",
+        "skillsRestored": "Skills restored ({{skills}})",
+        "task": {
+          "completed": "Task \"{{description}}\" completed in background",
+          "killed": "Task \"{{description}}\" stopped",
+          "other": "Task \"{{description}}\" {{status}}",
+          "running": "Task \"{{description}}\" still running in background"
+        }
+      },
+      "runFailed": "Claude run failed",
+      "sessionChanged": "Claude switched to a new session: {{from}} -> {{to}}",
+      "stopHooks_one": "Ran {{count}} stop hook",
+      "stopHooks_other": "Ran {{count}} stop hooks",
+      "streamFailed": "Claude stream failed",
+      "subagent": "Claude subagent",
+      "turnInterrupted": "Interrupted · What should Claude do instead?"
+    },
+    "codex": {
+      "applyFileChanges": "Apply file changes",
+      "applyFileChangesTo": "Apply file changes: {{path}}",
+      "approval": {
+        "accept": "Yes, proceed",
+        "acceptOnce": "Yes, just this once",
+        "acceptPrefix": "Yes, and don't ask again for commands that start with `{{prefix}}`",
+        "acceptCommandForSession": "Yes, and don't ask again for this command in this session",
+        "acceptHostForSession": "Yes, and allow this host for this conversation",
+        "acceptPermissionsForSession": "Yes, and allow these permissions for this session",
+        "acceptFilesForSession": "Yes, and don't ask again for these files",
+        "allowHost": "Yes, and allow this host in the future",
+        "blockHost": "No, and block this host in the future",
+        "decline": "No, continue without running it",
+        "cancel": "No, and tell Codex what to do differently",
+        "grantForTurn": "Yes, grant these permissions for this turn",
+        "grantForTurnWithStrictAutoReview": "Yes, grant for this turn with strict auto review",
+        "grantForSession": "Yes, grant these permissions for this session",
+        "continueWithoutPermissions": "No, continue without permissions",
+        "mcp": {
+          "allow": "Allow",
+          "acceptForSession": "Allow for this session",
+          "acceptAlways": "Always allow",
+          "deny": "Deny",
+          "cancel": "Cancel",
+          "toolAllow": "Run the tool and continue",
+          "toolSession": "Run the tool and remember this choice for this session",
+          "toolAlways": "Run the tool and remember this choice for future tool calls",
+          "toolCancel": "Cancel this tool call",
+          "requestAllow": "Allow this request and continue",
+          "requestSession": "Allow this request and remember this choice for this session",
+          "requestAlways": "Allow this request and remember this choice for future requests",
+          "requestDeny": "Decline this request and continue",
+          "requestCancel": "Cancel this request"
+        }
+      },
+      "command": {
+        "compactFailed": "Failed to compact context: {{error}}",
+        "goalCleared": "Goal cleared.",
+        "goalFailed": "Failed to update goal: {{error}}",
+        "goalPaused": "Goal paused.",
+        "goalResumed": "Goal resumed.",
+        "goalSet": "Goal set: {{objective}}",
+        "goalShown": {
+          "budget": "Token budget: {{budget}}",
+          "commands": "Commands: {{commands}}",
+          "objective": "Objective: {{objective}}",
+          "status": "Status: {{status}}",
+          "time": "Time used: {{time}}",
+          "title": "Goal",
+          "tokens": "Tokens used: {{tokens}}"
+        },
+        "goalStatus": {
+          "active": "active",
+          "blocked": "stalled",
+          "budgetLimited": "limited by budget",
+          "complete": "complete",
+          "paused": "paused",
+          "usageLimited": "usage limited"
+        },
+        "goalUsage": "Usage: /goal [<objective>|clear|pause|resume]\nNo goal is currently set.",
+        "reviewFailed": "Failed to start a review: {{error}}",
+        "shellFailed": "Failed to run the command: {{error}}",
+        "shellUsage": "Prefix a command with ! to run it locally\nExample: !ls"
+      },
+      "goalBudgetReached": "Goal budget reached - the turn was stopped.",
+      "grantPermissions": "Grant permissions",
+      "historyRestTooLarge": "The rest of this Codex thread's history is too large to load.",
+      "historyTooLarge": "This Codex thread's history is too large to load in one read. To move it to paginated history, archive this agent, run `codex migrate-rollouts --apply --thread {{threadId}}` (Codex 0.148 or newer), then unarchive the agent.",
+      "mcpApproval": "MCP approval: {{server}}",
+      "planReview": "Review the proposed plan before implementation starts.",
+      "rateLimit": {
+        "limits": {
+          "5h": "5h",
+          "annual": "annual",
+          "daily": "daily",
+          "monthly": "monthly",
+          "secondary": "secondary usage",
+          "usage": "usage",
+          "weekly": "weekly"
+        },
+        "warning": "Heads up, you have less than {{remaining}}% of your {{limit}} limit left."
+      },
+      "reviewFinished": "<< Code review finished >>",
+      "reviewStarted": ">> Code review started: {{review}} <<",
+      "runCommand": "Run command",
+      "runCommandOf": "Run command: {{command}}",
+      "subagent": "Codex subagent",
+      "subagentActivity": {
+        "completed": "Completed `{{agent}}`",
+        "interacted": "Interacted with `{{agent}}`",
+        "interrupted": "Interrupted `{{agent}}`"
+      },
+      "turnFailed": "Codex turn failed",
+      "turnInterrupted": "Conversation interrupted",
+      "warnings": {
+        "skippedSkills": "Skipped loading {{count}} skill(s) due to invalid SKILL.md files.",
+        "strictReview": "This request requires additional safety checks, some tool calls might take extra time",
+        "trustedAccessForCyber": "Your conversations have multiple flags for possible cybersecurity risk. Responses may take longer because extra safety checks are on. To get authorized for security work, join the Trusted Access for Cyber program: https://chatgpt.com/cyber"
+      },
+      "autoReview": {
+        "denied": "Auto-review denied: {{subject}}",
+        "timedOut": "Auto-review timed out: {{subject}}"
+      },
+      "hook": {
+        "blocked": "Blocked by hook",
+        "completed": "Hook completed",
+        "failed": "Hook failed",
+        "message": "Hook",
+        "stopped": "Hook stopped"
+      }
+    },
+    "files": {
+      "alreadyExists": "\"{{name}}\" already exists",
+      "binaryNotEditable": "Binary files cannot be edited",
+      "cannotDeleteRoot": "Cannot delete the workspace root",
+      "cannotDuplicateRoot": "Cannot duplicate the workspace root",
+      "cannotRenameRoot": "Cannot rename the workspace root",
+      "gone": "File or folder no longer exists",
+      "invalidName": "Invalid name",
+      "nameHasSeparator": "Name cannot contain path separators",
+      "notAFile": "Requested path is not a file",
+      "parentNotDirectory": "Parent path is not a directory",
+      "tooLargeToEdit": "File is too large to edit"
+    },
+    "notice": {
+      "modeAppliesNextTurn": "Permission mode applies next turn",
+      "thinkingAppliesNextTurn": "Thinking level applies next turn"
+    },
+    "outOfBandFailed": "Out-of-band command failed",
+    "subagent": {
+      "tokens": "{{tokens}} tokens"
+    },
+    "turnFailed": {
+      "code": "code: {{code}}",
+      "provider": "Provider run failed"
+    }
+  },
+  "common": {
+    "actions": {
+      "back": "Back",
+      "cancel": "Cancel",
+      "close": "Close",
+      "confirm": "Confirm",
+      "dismiss": "Dismiss",
+      "retry": "Retry",
+      "search": "Search",
+      "select": "Select"
+    },
+    "empty": {
+      "noOptionsMatchSearch": "No matching options",
+      "noResults": "No results found"
+    },
+    "errors": {
+      "unknown": "An unknown error occurred.",
+      "daemonClientUnavailable": "Host connection unavailable",
+      "noFileFound": "No workspace file matches {{token}}",
+      "hostRequired": "A Host connection is required.",
+      "gitPaneUnavailable": "The Git Pane can't be opened here.",
+      "agentPaneUnavailable": "This agent's Pane can't be opened.",
+      "agentNotFound": "Agent not found.",
+      "hostConnectionLost": "The Host connection was lost.",
+      "hostTimeout": "The Host took too long to respond.",
+      "requestInProgress": "This request is already in progress.",
+      "invalidHostState": "The Host's conversation state is invalid.",
+      "cannotReplaceWithDraft": "This Pane can't be replaced with a new draft.",
+      "downloadUnavailable": "Files can't be downloaded in this view.",
+      "downloadNotPrepared": "Couldn't prepare the download.",
+      "cannotClosePane": "This Pane can't be closed here.",
+      "sentImagesUnavailable": "Sent images can't be viewed on this Host.",
+      "hostProtocolUpdate": "This Host needs an update to its status protocol.",
+      "fileWatchEnded": "The file subscription ended.",
+      "cannotOpenOnDevice": "This can't be opened on this device.",
+      "unsupportedNavigation": "Stoa can't open this navigation target: {{kind}}",
+      "conversationClosed": "This conversation's connection has ended. Open it again."
+    },
+    "placeholders": {
+      "search": "Search..."
+    },
+    "states": {
+      "copied": "Copied",
+      "copiedLabel": "Copied {{label}}",
+      "loading": "Loading..."
+    },
+    "files": {
+      "executableRevealed": "Executable files aren't opened; only their location is shown."
+    }
+  },
+  "composer": {
+    "attachments": {
+      "addFile": "Upload file",
+      "addImage": "Add image",
+      "conversionFailed": "Remove the image that could not be converted, then send",
+      "convertFailed": "Could not convert the image",
+      "converted": "Sent as {{to}}, converted from {{from}}",
+      "converting": "Converting image",
+      "dropFilesHere": "Drop files here",
+      "editQueuedMessage": "Edit queued message",
+      "element": "Element",
+      "openBrowserElement": "View attached browser element",
+      "openContext": "Open context attachment",
+      "crop": "Crop and rotate",
+      "markup": "Draw",
+      "rotateLeft": "Rotate entire image 90° counterclockwise",
+      "reset": "Reset",
+      "resetCrop": "Reset crop and rotation",
+      "freeRatio": "Free",
+      "originalRatio": "Original",
+      "aspectRatio": "Aspect ratio",
+      "deleteMark": "Delete selected drawing",
+      "rotateHint": "Drag to rotate · ← → to adjust by 1°",
+      "rotateMark": "Rotate drawing",
+      "rotateImage": "Rotate entire image 90° clockwise",
+      "inkColor": "Drawing color",
+      "selectMark": "Select and move drawing",
+      "arrow": "Arrow",
+      "rectangle": "Rectangle",
+      "pen": "Pen",
+      "red": "Red",
+      "yellow": "Yellow",
+      "blue": "Blue",
+      "undoMark": "Undo last edit",
+      "cancelMarkup": "Cancel edits",
+      "applyMarkup": "Apply edits",
+      "markupFailed": "Could not save the edited image.",
+      "openImage": "View attached image",
+      "openReview": "View attached review",
+      "removeBrowserElement": "Detach browser element",
+      "removeContext": "Remove context attachment",
+      "removeFile": "Detach file",
+      "removeImage": "Detach image",
+      "removeReview": "Detach review",
+      "sendQueuedMessageNow": "Send this queued message now"
+    },
+    "clientCommands": {
+      "archiveAgent": "Archive this session",
+      "freshDraft": "Archive this session and open a new draft"
+    },
+    "errors": {
+      "alreadyLoading": "Already loading",
+      "fileTooLarge": "{{fileName}} exceeds the {{size}} limit",
+      "initialPromptRequired": "Write a message to start the session",
+      "noHostSelected": "No host selected",
+      "daemonClientDisconnected": "The Host connection was lost",
+      "hostDisconnectedOnSend": "Couldn't send the message: the Host connection was lost"
+    },
+    "input": {
+      "accessibilityLabel": "Message agent...",
+      "addAttachment": "Add attachment",
+      "exitFullscreen": "Exit fullscreen",
+      "focusHint": "{{action}} with {{shortcut}}",
+      "focusInput": "Focus composer",
+      "fullscreen": "Fullscreen",
+      "interruptAgent": "Interrupt agent",
+      "longPress": "Long press",
+      "queueInterruptedForApproval": "While waiting for approval, sending interrupts instead of queueing",
+      "queueMessage": "Queue message",
+      "sendAndInterrupt": "Send and interrupt",
+      "sendAndSteer": "Send and steer",
+      "sendMessage": "Send message"
+    },
+    "placeholders": {
+      "desktop": "Write a message · @ to attach files · / for commands and skills",
+      "mobile": "Write a message · @ files · / commands"
+    }
+  },
+  "contextWindow": {
+    "accessibility": "{{percentage}}% of context capacity used",
+    "accessibilityNoData": "Context capacity data unavailable",
+    "noData": "No context data",
+    "sessionCost": "Cost of this session · {{cost}}",
+    "title": "Context window",
+    "tokens": "{{used}} of {{max}} tokens",
+    "used": "{{percentage}}% used"
+  },
+  "diffViewer": {
+    "empty": "There are no file changes to show"
+  },
+  "loadOlderHistory": {
+    "failed": "Unable to fetch earlier messages"
+  },
+  "message": {
+    "actions": {
+      "copied": "Copied",
+      "copyCode": "Copy code",
+      "copyMessage": "Copy message",
+      "copyTurn": "Copy turn",
+      "forkInNewPane": "New Pane from this point",
+      "forkInNewWorkspace": "New workspace from this point",
+      "forkMenu": "Branch this chat",
+      "forkUnavailable": "This action requires a newer host version.",
+      "openFile": "Open file"
+    },
+    "attachments": {
+      "checkLogs": "Check logs",
+      "closeImage": "Close image",
+      "comment": "Comment",
+      "commentsMany": "{{count}} comments",
+      "commentsOne": "1 comment",
+      "file": "File",
+      "copyImage": "Copy image",
+      "copyImageFailed": "Couldn't copy image",
+      "downloadImage": "Download image",
+      "downloadImageFailed": "Couldn't download image",
+      "imageSaved": "Image saved to Downloads",
+      "imageLoadFailed": "Couldn't load image",
+      "issueNumber": "Issue #{{number}}",
+      "omittedImage": "Image the agent did not read",
+      "pullRequestNumber": "PR #{{number}}",
+      "review": "Review",
+      "text": "Text",
+      "textAttachment": "Text attachment"
+    },
+    "backgroundWork": {
+      "running": "Background work in progress"
+    },
+    "compaction": {
+      "auto": "Automatic context compaction finished",
+      "completed": "Context compacted",
+      "loading": "Compacting...",
+      "manual": "Manual context compaction finished",
+      "withTokens": "Context reduced to {{tokens}}K tokens"
+    },
+    "diagram": {
+      "diagram": "Diagram",
+      "fullscreen": "Fullscreen",
+      "resetZoom": "Reset view",
+      "viewDiagram": "View diagram",
+      "viewSource": "View source",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out"
+    },
+    "markdown": {
+      "admonitions": {
+        "caution": "Caution",
+        "important": "Important",
+        "note": "Note",
+        "tip": "Tip",
+        "warning": "Warning"
+      },
+      "image": "Image",
+      "task": "Task: {{text}}",
+      "visualization": "Visualization",
+      "visualizationLoading": "Loading visualization…",
+      "visualizationUnavailable": "Could not display the visualization."
+    },
+    "question": {
+      "answerPlaceholder": "Type your answer...",
+      "multiSelectHint": "Select all that apply",
+      "next": "Next",
+      "otherPlaceholder": "Other...",
+      "recommended": "Recommended",
+      "submit": "Submit",
+      "tab": "Question {{index}} of {{total}}",
+      "tablist": "Questions"
+    },
+    "reasoning": {
+      "title": "Thinking"
+    },
+    "sender": {
+      "coordinator": "main agent"
+    },
+    "speak": {
+      "header": "Spoke"
+    },
+    "status": {
+      "agentRunning": "Agent running"
+    },
+    "todo": {
+      "activity": {
+        "added": "Added",
+        "completed": "Completed",
+        "created": "Added {{count}} new tasks",
+        "started": "Started"
+      },
+      "empty": "No tasks yet.",
+      "tasksProgress": "{{completed}} of {{total}} tasks complete",
+      "title": "Tasks"
+    },
+    "turnFooter": {
+      "endedAt": "{{duration}}, ended {{time}}",
+      "workedFor": "Took {{duration}}"
+    },
+    "fileLinks": {
+      "unviewableTitle": "Stoa can't preview this file",
+      "openInDefaultAppQuestion": "Open \"{{name}}\" in its default app?",
+      "downloadQuestion": "Download \"{{name}}\"?",
+      "openInDefaultApp": "Open in default app",
+      "download": "Download",
+      "sourceUnavailable": "The source can't be opened from this view."
+    }
+  },
+  "modelSelector": {
+    "error": "Error",
+    "loading": "Loading...",
+    "loadingShort": "Loading",
+    "model": "Model",
+    "modelCount": "{{count}} model",
+    "modelCountPlural": "{{count}} models",
+    "noMatches": "No matching models",
+    "noMatchesForQuery": "No model found for “{{query}}”",
+    "retry": "Retry",
+    "retrying": "Retrying...",
+    "searchAllPlaceholder": "Search all models...",
+    "searchPlaceholder": "Search models...",
+    "selectModel": "Select model",
+    "selectedModel": "Select model · {{model}}",
+    "title": "Select provider"
+  },
+  "paneFind": {
+    "close": "Close Find",
+    "connectionFailure": "Search is unavailable. Reconnect the host and retry.",
+    "failed": "Failed",
+    "historyChangedFailure": "Search again to include the updated chat history.",
+    "loading": "Loading…",
+    "matches": "Find matches",
+    "next": "Next match",
+    "noMatches": "No matches",
+    "placeholder": "Find in pane",
+    "position": "Match {{current}} / {{total}}",
+    "previous": "Previous match",
+    "replace": "Replace",
+    "replaceAll": "Replace all",
+    "replaceWith": "Replace with",
+    "retry": "Retry",
+    "revealFailure": "Unable to jump to the match. Try again.",
+    "searching": "Searching…",
+    "title": "Find",
+    "toggleReplace": "Toggle replace",
+    "total": "{{total}} matches"
+  },
+  "panels": {
+    "file": {
+      "binaryPreviewUnavailable": "This binary file has no preview",
+      "hostDisconnected": "Can't open the file: the Host connection was lost",
+      "editor": {
+        "changedOnDisk": "Changed on disk",
+        "conflictDescription": "Your edits are still open. Select the version to keep.",
+        "cursor": "Row {{line}}, character {{column}}",
+        "cursorPosition": "Ln {{line}}, Col {{column}}",
+        "deletedTitle": "The file was removed from disk",
+        "editorStatus": "File editor · {{status}}",
+        "fileSize": "File size {{size}}",
+        "lines": "{{count}} lines",
+        "overwrite": "Overwrite",
+        "preservedDescription": "The copy in this tab is still available.",
+        "preview": "Preview",
+        "reload": "Reload",
+        "reloadMessage": "Reloading discards unsaved edits.",
+        "reloadTitle": "Reload from disk?",
+        "save": "Save",
+        "saveFailed": "Save failed",
+        "saving": "Saving...",
+        "source": "Source",
+        "sourceEditorLabel": "Source editor for {{path}}",
+        "sourceLabel": "Source for {{path}}",
+        "unsavedChanges": "Unsaved changes",
+        "vimMode": "Vim mode {{mode}}",
+        "vimUnsavedChanges": "No write since last change (use :q! to override)",
+        "vimUnsupportedArgs": "{{command}} does not accept arguments"
+      },
+      "failedToLoad": "Unable to open this file",
+      "filePanels": {
+        "builtin": {
+          "html": "HTML"
+        }
+      },
+      "loading": "Loading file...",
+      "noKind": "The file has no kind.",
+      "notFound": "File not found",
+      "table": {
+        "addColumn": "Add column",
+        "addRow": "Add row",
+        "cellLabel": "Column {{column}}, row {{row}}",
+        "deleteColumn": "Delete column",
+        "deleteRow": "Delete row",
+        "dimensions": "{{rows}} rows · {{columns}} columns",
+        "empty": "This table is empty.",
+        "openSource": "Open in Source",
+        "parseError": {
+          "unclosedQuote": "Unclosed quote at line {{line}}, column {{column}}.",
+          "unexpectedQuote": "Unexpected quote at line {{line}}, column {{column}}."
+        },
+        "parseErrorTitle": "Couldn't parse this file as a table",
+        "readOnly": "Read-only",
+        "tab": "Table"
+      },
+      "tooLargeToDisplay": "File exceeds the preview limit"
+    }
+  },
+  "providerSelection": {
+    "defaultModel": "Default",
+    "error": "Error",
+    "hostDisconnected": "Couldn't read the models: the Host connection was lost",
+    "loading": "Loading...",
+    "readiness": {
+      "hostDisconnected": "Can't start the session: the Host connection was lost",
+      "modelDefaultsLoading": "Reading the host's model defaults…",
+      "noProviders": "The selected host has no available providers",
+      "workspaceDirectoryNotFound": "The host couldn't find the workspace directory"
+    },
+    "selectModel": "Select model",
+    "unavailable": "Unavailable",
+    "unknownError": "Unknown error"
+  },
+  "rewind": {
+    "actions": {
+      "both": "Restore chat and files",
+      "conversation": "Rewind conversation",
+      "files": "Rewind files"
+    },
+    "tooltip": "Restore to this message",
+    "warning": "Rewinding is permanent",
+    "errors": {
+      "failed": "Could not rewind"
+    }
+  },
+  "settings": {
+    "appearance": {
+      "detailLevel": {
+        "title": "Agent conversation"
+      }
+    },
+    "editor": {
+      "title": "Editor",
+      "vimHint": "Use Vim keybindings for source files in Stoa.",
+      "vimKeybindings": "Vim keybindings"
+    },
+    "general": {
+      "autoExpandReasoning": {
+        "description": "Open the agent's reasoning sections automatically.",
+        "label": "Expand reasoning automatically"
+      },
+      "chatDisplay": {
+        "description": "Choose which work details appear in the transcript.",
+        "label": "Chat display",
+        "options": {
+          "collapseToolCalls": "Collapse tool calls",
+          "collapseTurns": "Collapse turns",
+          "full": "Full"
+        }
+      },
+      "defaultSend": {
+        "commandEnterDescriptions": {
+          "interrupt": "{{modifier}}+Enter replaces the current request with your message. Enter adds a line.",
+          "queue": "{{modifier}}+Enter leaves your message in the queue while the agent works. Enter adds a line.",
+          "steer": "{{modifier}}+Enter adds your message to the running turn. Enter adds a line."
+        },
+        "descriptions": {
+          "interrupt": "Enter sends now and interrupts the current turn. Command/Ctrl+Enter queues your message.",
+          "queue": "Enter adds your message to the queue. Command/Ctrl+Enter sends it immediately.",
+          "steer": "Enter adds instructions to the current turn. Command/Ctrl+Enter queues your message."
+        },
+        "label": "Default send",
+        "options": {
+          "interrupt": "Interrupt",
+          "queue": "Queue",
+          "steer": "Steer"
+        }
+      },
+      "sendShortcut": {
+        "label": "Send shortcut",
+        "options": {
+          "enter": "Enter",
+          "mod-enter": "{{modifier}}+Enter"
+        }
+      },
+      "sending": "Sending"
+    }
+  },
+  "backgroundCommands": {
+    "count_one": "{{count}} background command",
+    "count_other": "{{count}} background commands",
+    "title": "Background commands",
+    "stop": "Stop: {{task}}",
+    "unnamed": "Command text unavailable"
+  },
+  "subagents": {
+    "archiveFinishedAction": "Archive completed subagents",
+    "stop": "Stop: {{task}}",
+    "parent": {
+      "openParent": "Open parent",
+      "parentAgent": "Parent agent"
+    },
+    "pillLabelFailed": "{{count}} failed",
+    "pillLabelMany": "{{count}} subagents",
+    "pillLabelOne": "1 subagent",
+    "pillLabelWorking": "{{count}} working",
+    "title": "Subagents",
+    "updateHostToView": "Update the Host to view subagent conversations.",
+    "turnFailed": "The subagent's work failed."
+  },
+  "toolCallDetails": {
+    "empty": "There are no details for this call",
+    "error": "Error",
+    "image": "Returned image",
+    "input": "Input",
+    "output": "Output"
+  },
+  "toolCallGroup": {
+    "StoaCalls": {
+      "one": "called Stoa {{count}} time",
+      "other": "called Stoa {{count}} times"
+    },
+    "and": "and",
+    "failed": "Failed",
+    "failures": "Failed {{count}}",
+    "commands": {
+      "one": "executed {{count}} shell command",
+      "other": "executed {{count}} shell commands"
+    },
+    "editedFiles": {
+      "one": "changed {{count}} file",
+      "other": "changed {{count}} files"
+    },
+    "otherTools": {
+      "one": "called {{count}} additional tool",
+      "other": "called {{count}} additional tools"
+    },
+    "readFiles": {
+      "one": "read {{count}} file",
+      "other": "read {{count}} files"
+    },
+    "searches": {
+      "one": "completed {{count}} search",
+      "other": "completed {{count}} searches"
+    },
+    "thought": "Thought"
+  },
+  "turnSummary": {
+    "details": "View turn details",
+    "sentBy": "Sent by {{name}}",
+    "showLess": "Show less",
+    "showMore": "Show more"
+  },
+  "workspace": {
+    "fileActions": {
+      "addToChat": "Add to chat",
+      "collapseFolder": "Collapse folder",
+      "confirmDelete": {
+        "cancel": "Cancel",
+        "confirm": "Delete",
+        "fileTitle": "Delete file?",
+        "folderTitle": "Delete folder?",
+        "message": "Deleting “{{name}}” removes it from disk permanently."
+      },
+      "confirmRevert": {
+        "cancel": "Cancel",
+        "confirm": "Discard",
+        "failed": "Unable to restore the saved version",
+        "message": "Reverting “{{name}}” removes your local changes permanently.",
+        "title": "Discard changes?"
+      },
+      "copyPath": "Copy path",
+      "copyRelativePath": "Copy relative path",
+      "delete": "Delete",
+      "download": "Download",
+      "duplicate": "Duplicate",
+      "moreActions": "More actions",
+      "newFile": "New file",
+      "newFolder": "New folder",
+      "openFile": "Open file",
+      "openIn": "Open in {{target}}",
+      "openToSide": "Open in an adjacent pane",
+      "rename": "Rename",
+      "revealIn": "Reveal in {{target}}",
+      "revert": "Discard changes"
+    },
+    "fileExplorer": {
+      "actions": {
+        "back": "Back",
+        "hideHiddenFiles": "Hide hidden files",
+        "refresh": "Refresh files",
+        "refreshing": "Refreshing files",
+        "retry": "Retry",
+        "showHiddenFiles": "Show hidden files"
+      },
+      "draft": {
+        "filePlaceholder": "File name",
+        "folderPlaceholder": "Folder name"
+      },
+      "empty": {
+        "noFiles": "No files",
+        "noVisibleFiles": "No visible files"
+      },
+      "errors": {
+        "hostDisconnected": "Couldn't list the files: the Host connection was lost",
+        "createFailed": "Unable to add the file or folder",
+        "deleteFailed": "Unable to remove the file or folder",
+        "duplicateFailed": "Unable to make a copy",
+        "renameFailed": "Unable to change the name"
+      },
+      "sort": {
+        "modified": "Modified",
+        "name": "Name",
+        "size": "Size"
+      },
+      "states": {
+        "loading": "Loading files...",
+        "unavailable": "Unable to access workspace files"
+      },
+      "title": "File explorer"
+    }
+  },
+  "workspaceSetup": {
+    "errors": {
+      "selectModel": "Select a model",
+      "directoryRequired": "A Workspace directory is required.",
+      "workspaceIdRequired": "A Workspace ID is required."
+    }
+  }
+}

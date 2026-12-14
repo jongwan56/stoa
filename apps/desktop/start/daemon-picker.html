@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Switch Host</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #f2f2f3;
+        --ink: #18181b;
+        --quiet: #68686f;
+        --hover: #e8e8eb;
+        --focus: #1473e6;
+        --online: #19884b;
+        --reconnect: #ad6911;
+        --update: #bc3434;
+        font: 14px system-ui, sans-serif;
+        background: var(--background);
+        color: var(--ink);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0e0e10;
+          --ink: #ececee;
+          --quiet: #a1a1aa;
+          --hover: #29292e;
+          --online: #49b575;
+          --reconnect: #e1a43f;
+          --update: #e17777;
+        }
+      }
+      body { margin: 0; }
+      main { box-sizing: border-box; padding: 12px; display: grid; gap: 8px; }
+      #choices { display: grid; gap: 2px; min-width: 0; border: 0; margin: 0; padding: 0; }
+      button { font: inherit; color: inherit; }
+      .choice {
+        display: grid;
+        grid-template-columns: 8px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        min-height: 42px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        padding: 8px 10px;
+        text-align: left;
+      }
+      .choice:hover, .choice[aria-current="true"] { background: var(--hover); }
+      button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+      button:disabled { opacity: .6; }
+      .dot { width: 7px; height: 7px; background: var(--quiet); border-radius: 50%; }
+      .dot[data-state="online"] { background: var(--online); }
+      .dot[data-state="reconnecting"] { background: var(--reconnect); }
+      .dot[data-state="updateRequired"] { background: var(--update); }
+      .name { overflow-wrap: anywhere; }
+      .status, #message { color: var(--quiet); font-size: 12px; }
+      #message { margin: 0; }
+      #retry { justify-self: start; border: 0; border-radius: 8px; padding: 8px 10px; background: var(--hover); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p id="message" role="status">Loading Hosts…</p>
+      <fieldset id="choices" aria-label="Host"></fieldset>
+      <button id="retry" type="button" hidden>Try again</button>
+    </main>
+    <script>
+      // English, or Korean when this device chose it (`stoa.language`, like the app) or the
+      // browser prefers it first.
+      const language = (() => {
+        const supported = (value) => {
+          const primary = value?.trim().toLowerCase().split(/[-_]/)[0];
+          return primary === "en" || primary === "ko" ? primary : null;
+        };
+        let chosen = null;
+        try {
+          chosen = supported(localStorage.getItem("stoa.language"));
+        } catch {
+          // Storage can be unavailable in hardened or embedded browsing contexts.
+        }
+        return chosen ?? navigator.languages.map(supported).find(Boolean) ?? "en";
+      })();
+      const words = {
+        en: {
+          title: "Switch Host",
+          loading: "Loading Hosts…",
+          retry: "Try again",
+          reconnecting: "Reconnecting",
+          updateRequired: "Update required",
+          offline: "Offline",
+          sleeping: "Asleep",
+          openFailed: "Couldn't open the Host.",
+          incomplete: "Couldn't load some Hosts.",
+          empty: "No Hosts are registered.",
+          loadFailed: "Couldn't load Hosts.",
+        },
+        ko: {
+          title: "Host 전환",
+          loading: "Host 목록을 불러오는 중…",
+          retry: "다시 시도",
+          reconnecting: "재연결 중",
+          updateRequired: "업데이트 필요",
+          offline: "오프라인",
+          sleeping: "절전 중",
+          openFailed: "Host를 열지 못했습니다.",
+          incomplete: "일부 Host 목록을 불러오지 못했습니다.",
+          empty: "등록된 Host가 없습니다.",
+          loadFailed: "Host 목록을 불러오지 못했습니다.",
+        },
+      }[language];
+      document.documentElement.lang = language;
+      document.title = words.title;
+      const invoke = (command, args) => window.__TAURI_INTERNALS__.invoke(command, args);
+      const active = new URLSearchParams(location.search).get("current");
+      const message = document.querySelector("#message");
+      const list = document.querySelector("#choices");
+      const retry = document.querySelector("#retry");
+      retry.textContent = words.retry;
+      const statusLabels = new Map([
+        ["reconnecting", words.reconnecting],
+        ["updateRequired", words.updateRequired],
+        ["offline", words.offline],
+      ]);
+      let selecting = false;
+      async function load() {
+        retry.hidden = true;
+        message.textContent = words.loading;
+        list.replaceChildren();
+        try {
+          const { choices, incomplete } = await invoke("daemon_picker_list");
+          choices.sort((a, b) => a.name.localeCompare(b.name) || a.origin.localeCompare(b.origin) || a.id.localeCompare(b.id));
+          const counts = new Map();
+          for (const { name } of choices) counts.set(name, (counts.get(name) ?? 0) + 1);
+          for (const choice of choices) {
+            const button = document.createElement("button");
+            button.className = "choice";
+            button.type = "button";
+            if (choice.current && choice.id === active) button.setAttribute("aria-current", "true");
+            const dot = document.createElement("span");
+            dot.className = "dot";
+            dot.dataset.state = choice.sleeping ? "offline" : choice.status;
+            dot.setAttribute("aria-hidden", "true");
+            const name = document.createElement("span");
+            name.className = "name";
+            name.textContent = counts.get(choice.name) > 1
+              ? `${choice.name} · ${new URL(choice.origin).host}` : choice.name;
+            const status = document.createElement("span");
+            status.className = "status";
+            status.textContent = choice.sleeping ? words.sleeping : statusLabels.get(choice.status) ?? "";
+            button.append(dot, name, status);
+            button.addEventListener("click", async () => {
+              if (selecting) return;
+              selecting = true;
+              try {
+                await invoke("daemon_picker_select", { origin: choice.origin, daemonId: choice.id });
+              } catch {
+                message.textContent = words.openFailed;
+              } finally {
+                selecting = false;
+              }
+            });
+            list.append(button);
+          }
+          message.textContent = incomplete ? words.incomplete
+            : choices.length ? "" : words.empty;
+          retry.hidden = !incomplete;
+          (list.querySelector('[aria-current="true"]') ?? list.firstElementChild ?? (!retry.hidden && retry))?.focus?.();
+        } catch {
+          message.textContent = words.loadFailed;
+          retry.hidden = false;
+          retry.focus();
+        }
+      }
+      retry.addEventListener("click", load);
+      addEventListener("keydown", (event) => {
+        if (event.key === "Escape") invoke("plugin:window|close", { label: "daemon-picker" });
+      });
+      load();
+    </script>
+  </body>
+</html>

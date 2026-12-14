@@ -1,0 +1,33 @@
+{
+  "$id": "https://stoa.invalid/schema/v3-agent-direct-route.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A one-use owner-authorized lease for the selected Host, never placed in a URL.",
+  "properties": {
+    "daemonId": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "expiresAt": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "port": {
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "ticket": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "daemonId",
+    "port",
+    "ticket",
+    "expiresAt"
+  ],
+  "title": "AgentDirectRoute",
+  "type": "object"
+}

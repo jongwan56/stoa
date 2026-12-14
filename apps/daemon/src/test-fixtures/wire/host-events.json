@@ -1,0 +1,189 @@
+{
+  "turnStarted": {
+    "paneId": "00000000-0000-4000-8000-000000000001",
+    "sessionId": "native-session",
+    "sequence": 4,
+    "epoch": "epoch",
+    "lifecycle": "running",
+    "activeTurns": ["instance:foreground"],
+    "event": {
+      "type": "turn_started",
+      "provider": "claude",
+      "turnId": "instance:foreground"
+    },
+    "agent": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "Do it",
+      "requiresAttention": false
+    }
+  },
+  "userMessage": {
+    "paneId": "00000000-0000-4000-8000-000000000001",
+    "sessionId": "native-session",
+    "sequence": 5,
+    "epoch": "epoch",
+    "lifecycle": "running",
+    "activeTurns": ["instance:foreground"],
+    "event": {
+      "type": "timeline",
+      "provider": "claude",
+      "turnId": "instance:foreground",
+      "item": {
+        "type": "user_message",
+        "text": "Do it",
+        "messageId": "request",
+        "clientMessageId": "request"
+      }
+    },
+    "agent": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "Do it",
+      "requiresAttention": false
+    },
+    "row": {
+      "seq": 1,
+      "timestamp": "2026-10-27T00:00:01.000Z",
+      "turnId": "instance:foreground",
+      "item": {
+        "type": "user_message",
+        "text": "Do it",
+        "messageId": "request",
+        "clientMessageId": "request"
+      }
+    }
+  },
+  "permissionAttention": {
+    "paneId": "00000000-0000-4000-8000-000000000001",
+    "sessionId": "native-session",
+    "sequence": 8,
+    "epoch": "epoch",
+    "lifecycle": "running",
+    "activeTurns": ["instance:foreground"],
+    "event": {
+      "type": "state",
+      "lifecycle": "running"
+    },
+    "agent": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "Do it",
+      "requiresAttention": false
+    },
+    "attention": {
+      "reason": "permission",
+      "turnId": "instance:foreground",
+      "timestamp": "2026-10-27T00:00:02.000Z",
+      "notification": {
+        "title": "Agent needs permission",
+        "body": "Run tests"
+      },
+      "preview": true,
+      "permissionRequestId": "approve-shell"
+    }
+  },
+  "permissionRequested": {
+    "paneId": "00000000-0000-4000-8000-000000000001",
+    "sessionId": "native-session",
+    "sequence": 10,
+    "epoch": "epoch",
+    "lifecycle": "running",
+    "activeTurns": ["instance:foreground"],
+    "event": {
+      "type": "permission_requested",
+      "provider": "claude",
+      "request": {
+        "id": "approve-shell",
+        "provider": "claude",
+        "name": "Bash",
+        "kind": "tool",
+        "title": "Run tests"
+      }
+    },
+    "agent": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "Do it",
+      "requiresAttention": false
+    }
+  },
+  "permissionResolved": {
+    "paneId": "00000000-0000-4000-8000-000000000001",
+    "sessionId": "native-session",
+    "sequence": 12,
+    "epoch": "epoch",
+    "lifecycle": "running",
+    "activeTurns": ["instance:foreground"],
+    "event": {
+      "type": "permission_resolved",
+      "provider": "claude",
+      "requestId": "approve-shell"
+    },
+    "agent": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "Do it",
+      "requiresAttention": false
+    }
+  },
+  "turnCompleted": {
+    "paneId": "00000000-0000-4000-8000-000000000001",
+    "sessionId": "native-session",
+    "sequence": 14,
+    "epoch": "epoch",
+    "lifecycle": "idle",
+    "activeTurns": [],
+    "event": {
+      "type": "turn_completed",
+      "provider": "claude",
+      "turnId": "instance:foreground"
+    },
+    "agent": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "Do it",
+      "requiresAttention": false
+    },
+    "completionText": "All done now"
+  },
+  "finishedAttention": {
+    "paneId": "00000000-0000-4000-8000-000000000001",
+    "sessionId": "native-session",
+    "sequence": 15,
+    "epoch": "epoch",
+    "lifecycle": "idle",
+    "activeTurns": [],
+    "event": {
+      "type": "state",
+      "lifecycle": "idle"
+    },
+    "agent": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "Do it",
+      "requiresAttention": true
+    },
+    "attention": {
+      "reason": "finished",
+      "turnId": "instance:foreground",
+      "timestamp": "2026-10-27T00:00:03.000Z",
+      "notification": {
+        "title": "Agent finished",
+        "body": "All done now"
+      },
+      "preview": true,
+      "permissionRequestId": null
+    }
+  },
+  "attentionCleared": {
+    "paneId": "00000000-0000-4000-8000-000000000001",
+    "sessionId": "native-session",
+    "sequence": 16,
+    "epoch": "epoch",
+    "lifecycle": "idle",
+    "activeTurns": [],
+    "event": {
+      "type": "state",
+      "lifecycle": "idle"
+    },
+    "agent": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "Do it",
+      "requiresAttention": false
+    }
+  }
+}

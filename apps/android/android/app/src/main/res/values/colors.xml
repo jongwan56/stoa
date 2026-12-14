@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A phone's first page frame is one white sheet (DESIGN.md `surface`): the splash, the
+         WebView before the page paints and the system bars below Android 15 all take it. -->
+    <color name="window_tone">#f2f2f3</color>
+    <!-- Native selection handles and text cursors take the brand blue. -->
+    <color name="accent">#1473e6</color>
+</resources>

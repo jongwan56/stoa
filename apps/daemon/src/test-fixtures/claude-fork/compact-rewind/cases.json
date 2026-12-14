@@ -1,0 +1,32 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-first-boundary",
+    "upToMessageId": "0000000a-0000-4000-8000-000000000003",
+    "title": "At the real compaction"
+  },
+  {
+    "name": "up-to-before-rewind",
+    "upToMessageId": "0000000a-0000-4000-8000-000000000006",
+    "title": "Before the rewind"
+  },
+  {
+    "name": "up-to-rewind-boundary",
+    "upToMessageId": "0000000a-0000-4000-8000-000000000007",
+    "title": "At the rewind boundary"
+  },
+  {
+    "name": "up-to-after-rewind",
+    "upToMessageId": "0000000a-0000-4000-8000-000000000008",
+    "title": "After the rewind"
+  },
+  {
+    "name": "up-to-last",
+    "upToMessageId": "0000000a-0000-4000-8000-000000000009",
+    "title": "Last message"
+  }
+]

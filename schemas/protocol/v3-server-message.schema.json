@@ -1,0 +1,1065 @@
+{
+  "$defs": {
+    "AgentBackgroundTask": {
+      "description": "Work an agent's provider keeps running after its turn ends and that wakes the agent when it\nfinishes, such as a background shell or subagent.",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "description": "The provider's kind of work, such as Claude's `local_bash` or `local_agent`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "description"
+      ],
+      "type": "object"
+    },
+    "AgentNotificationMode": {
+      "description": "Which notifications a Root Agent Pane delivers to Desktop and Android devices.\n`All` delivers every attention event; `Questions` delivers only permission and question\nrequests while keeping completion, new-response and error notifications quiet.",
+      "enum": [
+        "all",
+        "questions"
+      ],
+      "type": "string"
+    },
+    "AgentPaneHostUpdate": {
+      "description": "Status of a Root Agent Pane running on an outdated Agent Host generation.",
+      "properties": {
+        "canMove": {
+          "type": "boolean"
+        },
+        "compatible": {
+          "type": "boolean"
+        },
+        "generation": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "resumable": {
+          "type": "boolean"
+        },
+        "targetGeneration": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "generation",
+        "targetGeneration",
+        "compatible",
+        "canMove",
+        "resumable"
+      ],
+      "type": "object"
+    },
+    "AgentPaneStatus": {
+      "properties": {
+        "backgroundTasks": {
+          "description": "Work the agent's provider keeps running after the turn and will wake the agent for.",
+          "items": {
+            "$ref": "#/$defs/AgentBackgroundTask"
+          },
+          "type": "array"
+        },
+        "completedAt": {
+          "description": "Unix milliseconds when the turn ended, if reported by the Host.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "completionKey": {
+          "description": "The key of the finished, failed or interrupted turn the Pane shows.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completionTurnId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "handled": {
+          "description": "The user is done with the finished turn; a read one that is not still waits on the user.",
+          "type": "boolean"
+        },
+        "hostUpdate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentPaneHostUpdate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Present when this Root Agent Pane runs on an outdated Agent Host generation."
+        },
+        "notificationCursor": {
+          "description": "Newest unseen receipt of the requesting person. A look acknowledges only through this ID.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "notifications": {
+          "$ref": "#/$defs/AgentNotificationMode",
+          "description": "Which notifications this Root Agent Pane delivers to Desktop and Android devices."
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "pendingQuestion": {
+          "default": false,
+          "type": "boolean"
+        },
+        "pendingQuestionSince": {
+          "description": "Unix milliseconds when the oldest pending question or approval was requested, if known.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "read": {
+          "default": false,
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/AgentTurnState"
+        }
+      },
+      "required": [
+        "paneId",
+        "state"
+      ],
+      "type": "object"
+    },
+    "AgentTurnState": {
+      "enum": [
+        "idle",
+        "running",
+        "completed",
+        "failed",
+        "interrupted",
+        "recovering",
+        "unavailable"
+      ],
+      "type": "string"
+    },
+    "AggregateChange": {
+      "oneOf": [
+        {
+          "properties": {
+            "aggregate": {
+              "$ref": "#/$defs/AggregateRef"
+            },
+            "operation": {
+              "const": "replace",
+              "type": "string"
+            },
+            "revision": {
+              "$ref": "#/$defs/Revision"
+            },
+            "value": {
+              "$ref": "#/$defs/AggregateValue"
+            }
+          },
+          "required": [
+            "operation",
+            "aggregate",
+            "revision",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "aggregate": {
+              "$ref": "#/$defs/AggregateRef"
+            },
+            "operation": {
+              "const": "delete",
+              "type": "string"
+            },
+            "revision": {
+              "$ref": "#/$defs/Revision"
+            }
+          },
+          "required": [
+            "operation",
+            "aggregate",
+            "revision"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "AggregateRef": {
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "workspaceIndex",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "daemon",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "workspace",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tab",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "AggregateValue": {
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "workspaceIndex",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/WorkspaceIndex"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "daemon",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/DaemonProjection"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "workspace",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/Workspace"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "tab",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/Tab"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ChangeBatch": {
+      "properties": {
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/AggregateChange"
+          },
+          "type": "array"
+        },
+        "mutationId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sequence": {
+          "$ref": "#/$defs/GlobalSequence"
+        }
+      },
+      "required": [
+        "sequence",
+        "changes"
+      ],
+      "type": "object"
+    },
+    "DaemonConnectionStatus": {
+      "enum": [
+        "online",
+        "reconnecting",
+        "offline"
+      ],
+      "type": "string"
+    },
+    "DaemonProjection": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "lastSeenAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "sleeping": {
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/DaemonConnectionStatus"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "revision",
+        "status"
+      ],
+      "type": "object"
+    },
+    "GlobalSequence": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "HostJobsSummary": {
+      "description": "Lightweight summary of a Host's configured jobs, pushed over control sockets to keep sidebar\nindicators current without polling or persisting job definitions on the Server.",
+      "properties": {
+        "enabled": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "failed": {
+          "description": "Enabled or one-shot jobs whose most recent run failed.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "invalid": {
+          "description": "Markdown files in `<config>/jobs/` that failed to parse or validate.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "running": {
+          "description": "Currently active or waiting job runs on the Host.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "enabled",
+        "running",
+        "failed",
+        "invalid"
+      ],
+      "type": "object"
+    },
+    "LayoutNode": {
+      "oneOf": [
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "leaf",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/SplitAxis"
+            },
+            "first": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "ratio": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "second": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "type": {
+              "const": "split",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "axis",
+            "ratio",
+            "first",
+            "second"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Name": {
+      "type": "string"
+    },
+    "Pane": {
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/PaneContent"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "content"
+      ],
+      "type": "object"
+    },
+    "PaneContent": {
+      "oneOf": [
+        {
+          "description": "A work screen placed in Stoa's synchronized layout.",
+          "properties": {
+            "cwd": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "sourcePaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "target": true,
+            "type": {
+              "const": "work",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sourcePaneId",
+            "provider",
+            "cwd",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A Host preview. The Host marks every one it creates.",
+          "properties": {
+            "hostPreview": {
+              "type": "boolean"
+            },
+            "type": {
+              "const": "browser",
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "url"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "type": {
+              "const": "git",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "terminal",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "providerSessionId": {
+              "description": "Starts with [`PENDING_PROVIDER_SESSION_PREFIX`] until the provider allocates its own.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "const": "rootAgent",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "provider"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "parentPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "providerSubagentId": {
+              "type": "string"
+            },
+            "type": {
+              "const": "subagentProjection",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "parentPaneId",
+            "provider",
+            "providerSubagentId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "Sealed": {
+      "description": "An opaque, versioned value. Only endpoints have the key to authenticate its contents.",
+      "type": "string"
+    },
+    "SplitAxis": {
+      "enum": [
+        "horizontal",
+        "vertical"
+      ],
+      "type": "string"
+    },
+    "Tab": {
+      "properties": {
+        "forked": {
+          "description": "Whether to use the fork label when the device opens an unnamed item.",
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "layout": {
+          "$ref": "#/$defs/LayoutNode"
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "panes": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Pane"
+          },
+          "type": "object"
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "workspaceId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "workspaceId",
+        "name",
+        "revision",
+        "panes",
+        "layout"
+      ],
+      "type": "object"
+    },
+    "Workspace": {
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "forked": {
+          "description": "Whether to use the fork label when the device opens an unnamed item.",
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "tabIds": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "daemonId",
+        "name",
+        "revision",
+        "tabIds"
+      ],
+      "type": "object"
+    },
+    "WorkspaceIndex": {
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "workspaceIds": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "revision",
+        "workspaceIds"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://stoa.invalid/schema/v3-server-message.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "properties": {
+        "oldestReplaySequence": {
+          "$ref": "#/$defs/GlobalSequence"
+        },
+        "protocolMajor": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sequence": {
+          "$ref": "#/$defs/GlobalSequence"
+        },
+        "type": {
+          "const": "welcome",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "protocolMajor",
+        "sequence",
+        "oldestReplaySequence"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "batch": {
+          "$ref": "#/$defs/ChangeBatch"
+        },
+        "type": {
+          "const": "changeBatch",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "batch"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "sequence": {
+          "$ref": "#/$defs/GlobalSequence"
+        },
+        "type": {
+          "const": "snapshotRequired",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "sequence"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "lastSeenAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sleeping": {
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/DaemonConnectionStatus"
+        },
+        "type": {
+          "const": "daemonStatus",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "daemonId",
+        "status"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "statuses": {
+          "items": {
+            "$ref": "#/$defs/AgentPaneStatus"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "agentStatuses",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "statuses"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/AgentPaneStatus"
+        },
+        "type": {
+          "const": "agentStatus",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "status"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "A sealed report of a Host's runtime: Terminal commands and directories, its agents,\nbackground tasks or a person's conversation. A report for one person or device goes only\nthere.",
+      "properties": {
+        "bundleId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "deviceId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sealed": {
+          "$ref": "#/$defs/Sealed"
+        },
+        "type": {
+          "const": "sealedRuntime",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "daemonId",
+        "sealed"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Lightweight summary of a Host's configured jobs. Sent only to clients that asked for\n`hostJobs`.",
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/$defs/HostJobsSummary"
+        },
+        "type": {
+          "const": "hostJobsSummary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "daemonId",
+        "summary"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "A Workspace, Tab or Pane title or description changed; read `/api/identities` again. Sent\nonly to clients that asked for `identityChanges`.",
+      "properties": {
+        "type": {
+          "const": "identitiesChanged",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "hostKeysChanged",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "daemonId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The approval list changed: a relink, for devices with access to that Host, or a new Host\n(`daemonId` null), for every remembered device on this Server.",
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "pendingInstallsChanged",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "What `/api/versions` reports changed: a Host's entry (its connection, Stoa version,\nprocesses, maintenance or running Agents), or with `daemonId` null the latest releases.\nSent only to clients that asked for `versionsChangedV1`.",
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "versionsChanged",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "nonce": {
+          "type": "string"
+        },
+        "type": {
+          "const": "pong",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "nonce"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "type": {
+          "const": "error",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "code",
+        "message"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "ServerMessage"
+}

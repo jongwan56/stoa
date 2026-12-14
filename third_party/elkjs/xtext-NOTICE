@@ -1,0 +1,4 @@
+Eclipse Xbase runtime library 2.36.0 (org.eclipse.xtext:org.eclipse.xtext.xbase.lib and
+org.eclipse.xtend:org.eclipse.xtend.lib 2.36.0), compiled into elkjs. Copyright the Xtext and
+Xtend contributors. Licensed under the Eclipse Public License 2.0. Source code: their sources jars
+on Maven Central, which elkjs's build compiles, and https://github.com/eclipse/xtext/tree/v2.36.0.

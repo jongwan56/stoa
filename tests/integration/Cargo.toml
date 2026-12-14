@@ -1,0 +1,31 @@
+[package]
+name = "stoa-integration-tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# Dev-dependencies only, so a normal workspace build never builds the Daemon's `test-support`.
+[dev-dependencies]
+axum.workspace = true
+base64.workspace = true
+flate2 = "1"
+futures-util.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+stoa-daemon = { path = "../../apps/daemon", features = ["test-support"] }
+stoa-domain = { path = "../../crates/domain" }
+stoa-protocol = { path = "../../crates/protocol" }
+stoa-server = { path = "../../apps/server" }
+stoa-transport = { path = "../../crates/transport" }
+stoa-telemetry = { path = "../../crates/telemetry" }
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

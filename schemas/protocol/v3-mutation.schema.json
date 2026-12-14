@@ -1,0 +1,1113 @@
+{
+  "$defs": {
+    "AggregateRef": {
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "workspaceIndex",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "daemon",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "workspace",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tab",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "DaemonAgentPanePlacement": {
+      "description": "Where `stoa pane open` places a new Root Agent Pane on its Host.",
+      "oneOf": [
+        {
+          "properties": {
+            "name": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Name"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "const": "newWorkspace",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "newTab",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "beside",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "below",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "inTab",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "LayoutNode": {
+      "oneOf": [
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "leaf",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/SplitAxis"
+            },
+            "first": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "ratio": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "second": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "type": {
+              "const": "split",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "axis",
+            "ratio",
+            "first",
+            "second"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "MutationCommand": {
+      "oneOf": [
+        {
+          "properties": {
+            "closedItemId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "closedItemRestore",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "closedItemId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "daemonId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "workspaceCreate",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "daemonId",
+            "name",
+            "tabId",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "type": {
+              "const": "workspaceRename",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "position": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": {
+              "const": "workspaceReorder",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "position"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "workspaceDelete",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "content": {
+              "$ref": "#/$defs/PaneCreateContent",
+              "default": {
+                "type": "terminal"
+              },
+              "description": "What the first Pane opens; a Terminal when absent."
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "sourcePaneId": {
+              "default": null,
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabCreate",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "tabId",
+            "paneId",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabRename",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "position": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabReorder",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "tabId",
+            "position"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabDelete",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/SplitAxis"
+            },
+            "content": {
+              "$ref": "#/$defs/PaneCreateContent",
+              "default": {
+                "type": "terminal"
+              },
+              "description": "What the new Pane opens; a Terminal when absent."
+            },
+            "newPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "ratio": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabSplitPane",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "paneId",
+            "newPaneId",
+            "axis",
+            "ratio"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "besidePaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "newTabId": {
+              "default": null,
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "newWorkspaceId": {
+              "default": null,
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "sourcePaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "target": true,
+            "type": {
+              "const": "tabOpenWorkPane",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "sourcePaneId",
+            "besidePaneId",
+            "paneId",
+            "cwd",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Puts an unsent draft in a Root Agent's place, as the agent's `/clear` asks.\nThe Root Agent and its projections close as `TabClosePane` closes them.",
+          "properties": {
+            "cwd": {
+              "type": "string"
+            },
+            "newPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "target": true,
+            "type": {
+              "const": "tabReplaceRootAgentWithDraft",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "paneId",
+            "newPaneId",
+            "cwd",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabConvertTerminalToGit",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "paneId",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "providerSessionId": {
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabConvertTerminalToRootAgent",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "paneId",
+            "provider",
+            "providerSessionId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The Daemon records the native session a Root Agent's provider allocated after creation.",
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "providerSessionId": {
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabBindRootAgentSession",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "paneId",
+            "provider",
+            "providerSessionId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "parentPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "providerSubagentId": {
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabAddSubagentProjection",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "parentPaneId",
+            "paneId",
+            "provider",
+            "providerSubagentId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Opens a Root Agent of the native session `source_pane_id`'s session forked into, beside\nthe source or, with `new_workspace_id` and `new_tab_id`, in a new `Fork` Workspace.",
+          "properties": {
+            "newTabId": {
+              "default": null,
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "newWorkspaceId": {
+              "default": null,
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "providerSessionId": {
+              "type": "string"
+            },
+            "sourcePaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabAddRootAgentFork",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "sourcePaneId",
+            "paneId",
+            "provider",
+            "providerSessionId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Opens a Root Agent Pane on `daemon_id` at `placement`, as `stoa pane open` requests.",
+          "properties": {
+            "daemonId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "placement": {
+              "$ref": "#/$defs/DaemonAgentPanePlacement"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "providerSessionId": {
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "daemonOpenRootAgentPane",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "daemonId",
+            "workspaceId",
+            "tabId",
+            "paneId",
+            "placement",
+            "provider",
+            "providerSessionId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabClosePane",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/SplitAxis"
+            },
+            "before": {
+              "type": "boolean"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "sourceTabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "targetPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "targetTabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabMovePane",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "sourceTabId",
+            "targetTabId",
+            "paneId",
+            "targetPaneId",
+            "axis",
+            "before"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "sourceTabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabMovePaneToNewTab",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "sourceTabId",
+            "tabId",
+            "paneId",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Moves a Tab, its Panes and their runs to `position` among the Tabs of another Workspace on\nthe same Host. A Workspace left without Tabs is deleted.",
+          "properties": {
+            "position": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "targetWorkspaceId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabMoveToWorkspace",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "tabId",
+            "targetWorkspaceId",
+            "position"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Moves one of several Tabs of a Workspace into a new Workspace on the same Host, placed last.",
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "newWorkspaceId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabMoveToNewWorkspace",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "tabId",
+            "newWorkspaceId",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "layout": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabResizeSplit",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "layout"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Name": {
+      "type": "string"
+    },
+    "PaneCreateContent": {
+      "description": "What a new Pane opens. For non-Terminal content the device first sends it to the source Pane's\nHost in a sealed `preparePane` request; the Host resolves the directory and returns the sealed\ncontent the mutation stores.",
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "terminal",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The Git screen of the repository containing the source directory.",
+          "properties": {
+            "type": {
+              "const": "git",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A loopback web preview on the Workspace’s Host.",
+          "properties": {
+            "type": {
+              "const": "hostPreview",
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "url"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "An unsent draft in the source directory; its first send starts the agent.",
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "type": {
+              "const": "agentDraft",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "provider"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "RevisionPrecondition": {
+      "properties": {
+        "aggregate": {
+          "$ref": "#/$defs/AggregateRef"
+        },
+        "expectedRevision": {
+          "$ref": "#/$defs/Revision"
+        }
+      },
+      "required": [
+        "aggregate",
+        "expectedRevision"
+      ],
+      "type": "object"
+    },
+    "SplitAxis": {
+      "enum": [
+        "horizontal",
+        "vertical"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "https://stoa.invalid/schema/v3-mutation.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "clientId": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "command": {
+      "$ref": "#/$defs/MutationCommand"
+    },
+    "mutationId": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "preconditions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RevisionPrecondition"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "clientId",
+    "mutationId",
+    "command"
+  ],
+  "title": "MutationRequest",
+  "type": "object"
+}

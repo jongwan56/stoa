@@ -1,0 +1,47 @@
+{
+  "action": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "save": "Save",
+    "saving": "Saving…",
+    "rename": "Rename",
+    "openItem": "Open {{name}}",
+    "openItemWithStatus": "Open {{name}}, {{status}}",
+    "closeItem": "Close {{name}}",
+    "menu": "{{name}} menu",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "markHandled": "Mark as handled",
+    "markItemHandled": "Mark {{name}} as handled",
+    "markPending": "Mark as not handled"
+  },
+  "search": {
+    "placeholder": "Search",
+    "clear": "Clear search",
+    "results": "Search results",
+    "noResults": "No results",
+    "noResultsSentence": "No results.",
+    "partialMatches": "Some words match"
+  },
+  "day": {
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "error": {
+    "saveFailed": "Couldn't save."
+  },
+  "device": {
+    "owned": "{{person}}'s {{device}}"
+  },
+  "copy": {
+    "copied": "Command copied.",
+    "failed": "Couldn't copy. Select the command and copy it yourself."
+  },
+  "unsaved": {
+    "title": "Discard changes?",
+    "description": "You have unsaved changes.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard changes"
+  }
+}

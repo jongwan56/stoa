@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Stoa",
+  "version": "1.0.0",
+  "identifier": "dev.jongwan.stoa",
+  "build": {
+    "frontendDist": "../start"
+  },
+  "app": {
+    "security": {
+      "capabilities": ["start-page", "start-servers", "daemon-picker"]
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["stoa"]
+      }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM2QUQ2RTMxQjlERDM5QjgKUldTNE9kMjVNVzZ0eHU0dzd3YlVEZ2tBVVpCK3FwZG04MWtwa1VFdEVjS1haRDFvSTdCRmt6eFgK"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "macOS": {
+      "minimumSystemVersion": "14.0",
+      "entitlements": "./Entitlements.plist",
+      "files": {
+        "Resources/en.lproj/InfoPlist.strings": "./en.lproj/InfoPlist.strings",
+        "Resources/ko.lproj/InfoPlist.strings": "./ko.lproj/InfoPlist.strings"
+      }
+    },
+    "targets": "all",
+    "resources": {
+      "../../../third_party/notices/desktop/THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

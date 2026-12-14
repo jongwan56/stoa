@@ -1,0 +1,70 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.11/schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!**/dist",
+      "!apps/web/dist-demo",
+      "!**/target",
+      "!apps/web/src/generated",
+      "!apps/web/src/agent-provider-icons.generated.ts",
+      "!schemas/protocol",
+      "!crates/protocol/tests/wire",
+      "!apps/android/android",
+      "!apps/desktop/src-tauri/gen",
+      "!third_party/bundled"
+    ]
+  },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        "useJsxKeyInIterable": "off"
+      },
+      "style": {
+        "useTemplate": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/web/src/**", "!**/*.test.*", "!**/*fixture*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "Ask the Stoa API with serverFetch (protocol-guard.ts), which names this device's language and watches the Server's protocol."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always"
+    }
+  }
+}

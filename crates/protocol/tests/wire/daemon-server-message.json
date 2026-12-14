@@ -1,0 +1,233 @@
+{
+  "authorizeAgentRoute": {
+    "expiresAt": 1793000090,
+    "origin": "https://stoa.example",
+    "requestId": "01900000-0000-7000-8000-000000000001",
+    "ticketHash": "agent-ticket-hash",
+    "type": "authorizeAgentRoute"
+  },
+  "authorizeTerminalRoute": {
+    "attachmentId": "01900000-0000-7000-8000-000000000002",
+    "expiresAt": 1793000030,
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "ticketHash": "terminal-ticket-hash",
+    "type": "authorizeTerminalRoute"
+  },
+  "closeAgent": {
+    "paneId": "01900000-0000-7000-8000-000000001002",
+    "requestId": "01900000-0000-7000-8000-000000000004",
+    "type": "closeAgent"
+  },
+  "closeTerminal": {
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "requestId": "01900000-0000-7000-8000-000000000005",
+    "type": "closeTerminal"
+  },
+  "ensureStoredTerminal": {
+    "cols": 80,
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "recoveryCwd": "e1.1.pane.recoveryCwd.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "requestId": "01900000-0000-7000-8000-000000000017",
+    "rows": 24,
+    "sourcePaneId": null,
+    "type": "ensureStoredTerminal"
+  },
+  "forceMoveAgentPane": {
+    "paneId": "01900000-0000-7000-8000-000000001002",
+    "requestId": "01900000-0000-7000-8000-000000000023",
+    "type": "forceMoveAgentPane"
+  },
+  "forget_preview_pane": {
+    "action": {
+      "paneId": "01900000-0000-7000-8000-000000001003",
+      "type": "forgetPane"
+    },
+    "bundleId": "00000000-0000-0000-0000-000000000000",
+    "requestId": "01900000-0000-7000-8000-00000000003e",
+    "type": "previewState"
+  },
+  "hostDelivery": {
+    "bundleId": "01900000-0000-7000-8000-000000000004",
+    "deviceId": "01900000-0000-7000-8000-000000000003",
+    "id": "01900000-0000-7000-8000-000000000006",
+    "removalRevision": "9007199254740993",
+    "sealed": "e1.1.rpc.inviteKey.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "type": "hostDelivery"
+  },
+  "jobHook": {
+    "bodyBase64": "eyJldmVudCI6InB1c2gifQ==",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "hookId": "0123456789abcdef0123456789abcdef",
+    "method": "POST",
+    "requestId": "01900000-0000-7000-8000-000000000024",
+    "type": "jobHook",
+    "url": "https://stoa.example/api/hooks/00000000-0000-7000-8000-000000000001/0123456789abcdef0123456789abcdef"
+  },
+  "keyRecipients": {
+    "devices": [
+      {
+        "deviceId": "01900000-0000-7000-8000-000000000003",
+        "encryptionKey": "device-public-key"
+      }
+    ],
+    "removalRevision": "0",
+    "removals": [],
+    "type": "keyRecipients"
+  },
+  "keyResetCompleted": {
+    "resetId": "01900000-0000-7000-8000-000000000008",
+    "type": "keyResetCompleted"
+  },
+  "maintenanceProgressReceived": {
+    "reportId": "01900000-0000-7000-8000-00000000001d",
+    "type": "maintenanceProgressReceived"
+  },
+  "openFileDownload": {
+    "range": {
+      "end": 199,
+      "start": 100
+    },
+    "requestId": "01900000-0000-7000-8000-000000000017",
+    "sessionId": "01900000-0000-7000-8000-000000000018",
+    "type": "openFileDownload"
+  },
+  "openFileDownload/minimal": {
+    "requestId": "01900000-0000-7000-8000-000000000019",
+    "sessionId": "01900000-0000-7000-8000-000000000018",
+    "type": "openFileDownload"
+  },
+  "openFileDownload/suffix": {
+    "range": {
+      "end": 500
+    },
+    "requestId": "01900000-0000-7000-8000-00000000001a",
+    "sessionId": "01900000-0000-7000-8000-000000000018",
+    "type": "openFileDownload"
+  },
+  "pairHello": {
+    "deviceId": "01900000-0000-7000-8000-000000000003",
+    "encryptionKey": "device-public-key",
+    "expiresAt": 1800000000,
+    "inviteId": "01900000-0000-7000-8000-000000000007",
+    "macD": "device-mac",
+    "nonceD": "device-nonce",
+    "removalRevision": "0",
+    "type": "pairHello"
+  },
+  "reconcileStoredState": {
+    "agents": [
+      {
+        "content": {
+          "sealed": "e1.1.pane.content.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "sessionTag": "t1.1.AAAAAAAAAAAAAAAAAAAAAA",
+          "structure": {
+            "sessionBound": true,
+            "type": "rootAgent"
+          },
+          "subagentTag": null
+        },
+        "paneId": "01900000-0000-7000-8000-000000001002",
+        "recoveryCwd": null
+      }
+    ],
+    "inventorySequence": 41,
+    "terminalContexts": {
+      "01900000-0000-7000-8000-000000001001": "e1.1.pane.recoveryCwd.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "terminals": [
+      "01900000-0000-7000-8000-000000001001"
+    ],
+    "type": "reconcileStoredState"
+  },
+  "save_preview_address": {
+    "action": {
+      "address": "http://localhost:5173/dashboard",
+      "paneId": "01900000-0000-7000-8000-000000001003",
+      "type": "setAddress"
+    },
+    "bundleId": "01900000-0000-7000-8000-00000000003d",
+    "requestId": "01900000-0000-7000-8000-00000000003c",
+    "type": "previewState"
+  },
+  "sealedHostRpc": {
+    "bundleId": "01900000-0000-7000-8000-000000000004",
+    "deviceId": "01900000-0000-7000-8000-000000000003",
+    "language": "ko",
+    "preview": {
+      "files": false,
+      "gatewayHost": "preview.example.com"
+    },
+    "request": {
+      "kind": "previewAddress",
+      "paneId": "01900000-0000-7000-8000-000000001002",
+      "requestId": "01900000-0000-7000-8000-00000000001a",
+      "sealed": "e1.1.rpc.previewAddress.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "type": "sealedHostRpc"
+  },
+  "shareKeyEnded": {
+    "keyShareId": "01900000-0000-7000-8000-000000000008",
+    "type": "shareKeyEnded"
+  },
+  "startKeyReset": {
+    "type": "startKeyReset"
+  },
+  "startMaintenance": {
+    "action": "upgrade",
+    "operationId": "01900000-0000-7000-8000-00000000001f",
+    "targetVersion": "0.2.130",
+    "type": "startMaintenance"
+  },
+  "startMaintenance/restart": {
+    "action": "restartAllHosts",
+    "operationId": "01900000-0000-7000-8000-000000000020",
+    "targetVersion": null,
+    "type": "startMaintenance"
+  },
+  "startMaintenance/restartAgentHosts": {
+    "action": "restartAgentHosts",
+    "operationId": "01900000-0000-7000-8000-000000000021",
+    "targetVersion": null,
+    "type": "startMaintenance"
+  },
+  "startMaintenance/restartTerminalHost": {
+    "action": "restartTerminalHost",
+    "operationId": "01900000-0000-7000-8000-000000000022",
+    "targetVersion": null,
+    "type": "startMaintenance"
+  },
+  "terminalAttachmentEnded": {
+    "attachmentId": "01900000-0000-7000-8000-000000000004",
+    "clientSalt": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "paneId": "01900000-0000-7000-8000-000000001003",
+    "type": "terminalAttachmentEnded"
+  },
+  "welcome": {
+    "capabilities": [
+      "daemonPowerV1",
+      "hostAgentsV1"
+    ],
+    "heartbeatIntervalMs": 15000,
+    "protocolMajor": 4,
+    "type": "welcome"
+  }
+}

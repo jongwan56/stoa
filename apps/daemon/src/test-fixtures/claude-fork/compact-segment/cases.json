@@ -1,0 +1,52 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-before",
+    "upToMessageId": "00000007-0000-4000-8000-000000000006",
+    "title": "Before the compaction"
+  },
+  {
+    "name": "up-to-preserved",
+    "upToMessageId": "00000007-0000-4000-8000-000000000008",
+    "title": "Inside the preserved segment"
+  },
+  {
+    "name": "up-to-boundary",
+    "upToMessageId": "00000007-0000-4000-8000-00000000000d",
+    "title": "At the boundary"
+  },
+  {
+    "name": "up-to-queued",
+    "upToMessageId": "00000007-0000-4000-8000-00000000000f",
+    "title": "At the queued prompt"
+  },
+  {
+    "name": "up-to-queued-source",
+    "upToMessageId": "00000007-0000-4000-8000-00000000000e",
+    "title": "By the queued source_uuid"
+  },
+  {
+    "name": "up-to-hook-attachment",
+    "upToMessageId": "00000007-0000-4000-8000-000000000010",
+    "title": "At the hook attachment"
+  },
+  {
+    "name": "up-to-summary",
+    "upToMessageId": "00000007-0000-4000-8000-00000000000c",
+    "title": "At the summary"
+  },
+  {
+    "name": "up-to-after",
+    "upToMessageId": "00000007-0000-4000-8000-000000000011",
+    "title": "After the summary"
+  },
+  {
+    "name": "up-to-last-untitled",
+    "upToMessageId": "00000007-0000-4000-8000-000000000012",
+    "title": null
+  }
+]

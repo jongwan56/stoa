@@ -1,0 +1,37 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "full-titled",
+    "upToMessageId": null,
+    "title": "  Verbose flag (branch)  "
+  },
+  {
+    "name": "empty-up-to",
+    "upToMessageId": "",
+    "title": "Empty upToMessageId"
+  },
+  {
+    "name": "up-to-first-user",
+    "upToMessageId": "00000001-0000-4000-8000-000000000001",
+    "title": "From the first prompt"
+  },
+  {
+    "name": "up-to-mid-assistant",
+    "upToMessageId": "00000001-0000-4000-8000-000000000004",
+    "title": "Mid assistant"
+  },
+  {
+    "name": "up-to-turn-duration",
+    "upToMessageId": "00000001-0000-4000-8000-000000000007",
+    "title": "At a system entry"
+  },
+  {
+    "name": "up-to-missing",
+    "upToMessageId": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+    "title": "Missing target"
+  }
+]

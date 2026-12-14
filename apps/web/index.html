@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- The page never zooms out below its width. When a narrowing window (a folding phone, a
+         rotation) leaves anything wider than the new width, such as the Agent Pane's composer measurement
+         textarea under body, Android Chrome would otherwise shrink the whole page to fit it. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <!-- The desktop layout's window tone; a phone-sized window is one sheet up to its edges. -->
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light) and (width < 1024px)"
+    />
+    <meta
+      name="theme-color"
+      content="#18181b"
+      media="(prefers-color-scheme: dark) and (width < 1024px)"
+    />
+    <meta name="theme-color" content="#f2f2f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)" />
+    <!-- Browsers keep favicons per URL apart from the HTTP cache; bump ?v= when the icons change. -->
+    <link rel="icon" href="/favicon.ico?v=4" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/stoa-favicon.svg?v=4" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" sizes="180x180" />
+    <link rel="mask-icon" href="/safari-pinned-tab.svg?v=5" color="#1473e6" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>Stoa</title>
+    <script src="/theme-boot.js"></script>
+    <style>
+      /* The first frame, before the stylesheet arrives: the DESIGN.md window tone (a phone-sized
+         window is one sheet) and, for a signed-in owner on the desktop layout, the empty rail and
+         Tab header around one empty Pane sheet. LoadingScreen repeats it. */
+      html {
+        background: #f2f2f3;
+        color-scheme: light;
+      }
+      html.dark {
+        background: #0e0e10;
+        color-scheme: dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme]) {
+          background: #0e0e10;
+          color-scheme: dark;
+        }
+      }
+      @media (width < 1024px) {
+        html {
+          background: #ffffff;
+        }
+        html.dark {
+          background: #18181b;
+        }
+      }
+      @media (width < 1024px) and (prefers-color-scheme: dark) {
+        html:not([data-theme]) {
+          background: #18181b;
+        }
+      }
+      .boot-shell {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+      .boot-rail,
+      .boot-header,
+      .boot-sheet {
+        display: none;
+      }
+      @media (width >= 1024px) {
+        /* Like the desktop shell, the frame keeps out of the safe areas. */
+        html[data-boot="shell"] .boot-shell {
+          grid-template-columns: var(--boot-rail-width, 260px) 1fr;
+          padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+            env(safe-area-inset-left);
+        }
+        html[data-boot="shell"] .boot-rail {
+          display: block;
+        }
+        html[data-boot="shell"] .boot-stage {
+          position: relative;
+        }
+        html[data-boot="shell"] .boot-header {
+          display: block;
+          height: 44px;
+        }
+        html[data-boot="shell"] .boot-sheet {
+          display: block;
+          position: absolute;
+          inset: 44px 8px 8px var(--boot-sheet-left, 0);
+          border-radius: 12px;
+          background: #ffffff;
+          box-shadow:
+            0 0 0 1px #18181b0d,
+            0 1px 2px #18181b0a,
+            0 2px 8px -2px #18181b0a;
+        }
+        html.dark[data-boot="shell"] .boot-sheet {
+          background: #18181b;
+          box-shadow:
+            0 0 0 1px #ffffff0f,
+            0 1px 2px #00000080;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot-shell" aria-hidden="true">
+        <div class="boot-rail"></div>
+        <div class="boot-stage"><div class="boot-header"></div><div class="boot-sheet"></div></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

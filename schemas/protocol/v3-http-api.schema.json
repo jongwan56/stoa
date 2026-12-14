@@ -1,0 +1,5692 @@
+{
+  "$defs": {
+    "AccessActivity": {
+      "description": "Web sends this when the person actually uses the device, at most every few minutes. Devices\nthat go unused lapse. `paneId` names the Agent Pane they just asked for work, whose\nnotifications then go to their devices.",
+      "properties": {
+        "paneId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "AccessDevice": {
+      "description": "A device that may use a Daemon.",
+      "properties": {
+        "agentNotificationDefault": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentNotificationDefault"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The default for a new Agent Pane, shared by the asking person's devices."
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "current": {
+          "description": "The device asking.",
+          "type": "boolean"
+        },
+        "encryptionKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/AccessDeviceKind"
+        },
+        "lastActiveAt": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "notifyAll": {
+          "default": false,
+          "description": "Gets every Agent notification of its Daemons, not only for its person's requests.",
+          "type": "boolean"
+        },
+        "own": {
+          "description": "One of the asking device's own devices.",
+          "type": "boolean"
+        },
+        "personName": {
+          "description": "The display name of the person the device belongs to, if they gave one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "createdAt",
+        "lastActiveAt",
+        "current",
+        "own"
+      ],
+      "type": "object"
+    },
+    "AccessDeviceKind": {
+      "enum": [
+        "device",
+        "temporary"
+      ],
+      "type": "string"
+    },
+    "AccessDeviceList": {
+      "properties": {
+        "devices": {
+          "items": {
+            "$ref": "#/$defs/AccessDevice"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "devices"
+      ],
+      "type": "object"
+    },
+    "AccessDeviceUpdate": {
+      "description": "Changes the asking device: its name, whether it gets every Agent notification, or the display\nname or new Agent Pane notification default of its person.",
+      "properties": {
+        "agentNotificationDefault": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentNotificationDefault"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The new mode and the revision it was edited against."
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notifyAll": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "personName": {
+          "description": "The person's display name; only a remembered device may set it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "AccessInvite": {
+      "description": "A one-time invitation. `url` opens the Server's registration page with the code.",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "inviteId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "inviteId",
+        "code",
+        "url",
+        "expiresAt"
+      ],
+      "type": "object"
+    },
+    "AccessInviteKind": {
+      "description": "A `daemon` invite lets a device use one Daemon; a `device` invite adds a device to the\ninviter's own devices, which use the same Daemons.",
+      "enum": [
+        "daemon",
+        "device"
+      ],
+      "type": "string"
+    },
+    "AccessInvitePreview": {
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/AccessInviteKind",
+          "description": "`device` adds the device to the inviting person's devices; `daemon` shares a Host."
+        },
+        "personName": {
+          "description": "The inviting person's name: for a `device` invitation, the person the device joins; for a\n`daemon` invitation a device made, who shares the Host. A Host's own invitation has none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "AccessInvitePreviewRequest": {
+      "description": "`POST /api/access/invites/preview`: what an invitation does, before the device uses it. It\ncarries the invitation's verifier, `SHA-256(redeemProof)`, which only the link (or the Server's\nown record) gives and which can never redeem the invitation, so a captured preview is no use.",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "verifier": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "verifier"
+      ],
+      "type": "object"
+    },
+    "AccessInviteRequest": {
+      "properties": {
+        "daemonId": {
+          "description": "The Daemon a `daemon` invite opens.",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "intentId": {
+          "description": "The Web Host invitation's durable issuance ID, also used as its invitation ID.",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issueToken": {
+          "description": "A separate random issuance token. It never goes in the invite link.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/AccessInviteKind"
+        },
+        "ring": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ringHostIds": {
+          "description": "The Hosts whose key material is in a device invitation's opaque ring.",
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "verifier": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "verifier"
+      ],
+      "type": "object"
+    },
+    "AccessRedeemRequest": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "deviceName": {
+          "type": "string"
+        },
+        "encryptionKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "intentId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "personName": {
+          "description": "The name of the person a Host invitation brings in. A new person must give one; the Server\nanswers `person_name_required` without using the invitation otherwise.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "redeemProof": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "remember": {
+          "default": false,
+          "description": "Keep this device registered. Otherwise its access ends with the browser window or two\nidle hours.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "deviceName"
+      ],
+      "type": "object"
+    },
+    "AccessRedeemResult": {
+      "properties": {
+        "daemonIds": {
+          "description": "Every Daemon the device may use now.",
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "deviceId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "joined": {
+          "description": "An already registered device joined the inviter's person with a device invitation.",
+          "type": "boolean"
+        },
+        "pairing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RedeemedPairing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "personName": {
+          "description": "The name of the person the device belongs to now, if they have one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ring": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "deviceId",
+        "daemonIds"
+      ],
+      "type": "object"
+    },
+    "AgentBackgroundTask": {
+      "description": "Work an agent's provider keeps running after its turn ends and that wakes the agent when it\nfinishes, such as a background shell or subagent.",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "description": "The provider's kind of work, such as Claude's `local_bash` or `local_agent`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "description"
+      ],
+      "type": "object"
+    },
+    "AgentNotificationDefault": {
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/AgentNotificationMode"
+        },
+        "revision": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mode",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "AgentNotificationMode": {
+      "description": "Which notifications a Root Agent Pane delivers to Desktop and Android devices.\n`All` delivers every attention event; `Questions` delivers only permission and question\nrequests while keeping completion, new-response and error notifications quiet.",
+      "enum": [
+        "all",
+        "questions"
+      ],
+      "type": "string"
+    },
+    "AgentOutcomeHandle": {
+      "additionalProperties": false,
+      "description": "`POST /api/panes/{id}/agent-outcome`: the user is done with the Agent Pane's finished, failed or\ninterrupted turn `completion_key`, or takes that back. Handling also reads it. The Server answers with the\nPane's new status, and `409` once a newer turn replaced that one.",
+      "properties": {
+        "completionKey": {
+          "type": "string"
+        },
+        "handled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "completionKey",
+        "handled"
+      ],
+      "type": "object"
+    },
+    "AgentOutcomeRead": {
+      "additionalProperties": false,
+      "description": "`POST /api/panes/{id}/agent-outcome/read`: marks the Agent Pane's finished, failed or\ninterrupted turn `completion_key` read or unread for the requesting person. Marking read also\nrecalls that person's notifications for the Pane; marking unread clears `handled` without\nsending new OS notifications. Answers with the Pane's personalized status, or `409` once a\nnewer turn replaced that one.",
+      "properties": {
+        "completionKey": {
+          "type": "string"
+        },
+        "read": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "completionKey",
+        "read"
+      ],
+      "type": "object"
+    },
+    "AgentPaneHostUpdate": {
+      "description": "Status of a Root Agent Pane running on an outdated Agent Host generation.",
+      "properties": {
+        "canMove": {
+          "type": "boolean"
+        },
+        "compatible": {
+          "type": "boolean"
+        },
+        "generation": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "resumable": {
+          "type": "boolean"
+        },
+        "targetGeneration": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "generation",
+        "targetGeneration",
+        "compatible",
+        "canMove",
+        "resumable"
+      ],
+      "type": "object"
+    },
+    "AgentPaneNotificationsUpdate": {
+      "additionalProperties": false,
+      "description": "`POST /api/panes/{id}/notifications` and `POST /api/daemons/{id}/agent-panes/{pane_id}/notifications`:\nchanges which notifications a Root Agent Pane delivers to Desktop and Android devices.",
+      "properties": {
+        "notifications": {
+          "$ref": "#/$defs/AgentNotificationMode"
+        }
+      },
+      "required": [
+        "notifications"
+      ],
+      "type": "object"
+    },
+    "AgentPaneStatus": {
+      "properties": {
+        "backgroundTasks": {
+          "description": "Work the agent's provider keeps running after the turn and will wake the agent for.",
+          "items": {
+            "$ref": "#/$defs/AgentBackgroundTask"
+          },
+          "type": "array"
+        },
+        "completedAt": {
+          "description": "Unix milliseconds when the turn ended, if reported by the Host.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "completionKey": {
+          "description": "The key of the finished, failed or interrupted turn the Pane shows.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completionTurnId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "handled": {
+          "description": "The user is done with the finished turn; a read one that is not still waits on the user.",
+          "type": "boolean"
+        },
+        "hostUpdate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentPaneHostUpdate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Present when this Root Agent Pane runs on an outdated Agent Host generation."
+        },
+        "notificationCursor": {
+          "description": "Newest unseen receipt of the requesting person. A look acknowledges only through this ID.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "notifications": {
+          "$ref": "#/$defs/AgentNotificationMode",
+          "description": "Which notifications this Root Agent Pane delivers to Desktop and Android devices."
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "pendingQuestion": {
+          "default": false,
+          "type": "boolean"
+        },
+        "pendingQuestionSince": {
+          "description": "Unix milliseconds when the oldest pending question or approval was requested, if known.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "read": {
+          "default": false,
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/AgentTurnState"
+        }
+      },
+      "required": [
+        "paneId",
+        "state"
+      ],
+      "type": "object"
+    },
+    "AgentSearchPane": {
+      "properties": {
+        "excerpts": {
+          "description": "The stretches of the user's requests and the agent's final answers the words were found\nin, newest first.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "paneId",
+        "excerpts"
+      ],
+      "type": "object"
+    },
+    "AgentSearchRequest": {
+      "additionalProperties": false,
+      "description": "`POST /api/daemons/{id}/agent-search`: the words to look for in the Host's open Agent\nconversations.",
+      "properties": {
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "AgentSearchResult": {
+      "description": "What a Host found: each Agent Pane whose conversation holds a word of the query.",
+      "properties": {
+        "panes": {
+          "items": {
+            "$ref": "#/$defs/AgentSearchPane"
+          },
+          "type": "array"
+        },
+        "sessions": {
+          "description": "The agent sessions, open or closed, whose kept requests and final answers hold a word of\nthe query. A Daemon that keeps none sends none.",
+          "items": {
+            "$ref": "#/$defs/AgentSearchSession"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "panes"
+      ],
+      "type": "object"
+    },
+    "AgentSearchSession": {
+      "properties": {
+        "excerpts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "sessionId": {
+          "description": "The session's ID in its agent's own records.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "sessionId",
+        "excerpts"
+      ],
+      "type": "object"
+    },
+    "AgentText": {
+      "description": "A sentence of the Host's catalogs (`crates/text/resources`) beside the words an Agent Pane or\nthe person's conversation also receives in the Host's language: its full key as `kind` (such\nas `daemonAgents.recovery.reconnecting`) and its slot values. A page renders it in its own\nlanguage with `agentText()`, which reads the Host's catalogs by full key, and shows the words\nsent beside it for a key it does not know. A field holding one is named after the words it\nrenders with a `Text` suffix (`blockedReason`, `blockedReasonText`).",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "AgentTurnState": {
+      "enum": [
+        "idle",
+        "running",
+        "completed",
+        "failed",
+        "interrupted",
+        "recovering",
+        "unavailable"
+      ],
+      "type": "string"
+    },
+    "AggregateRef": {
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "workspaceIndex",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "daemon",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "workspace",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tab",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "AggregateRevision": {
+      "properties": {
+        "aggregate": {
+          "$ref": "#/$defs/AggregateRef"
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        }
+      },
+      "required": [
+        "aggregate",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "AppHandoff": {
+      "description": "`GET /api/app-handoff`: how a browser page of this Server hands a link to the apps of the\ndistribution the Server was built for, and never to another distribution's\n(`docs/security.md#handing-links-to-the-apps`).",
+      "properties": {
+        "appLinkOrigin": {
+          "description": "The origin whose links the Android app opens as verified App Links. Android receives an\ninvitation as `<appLinkOrigin>/invite#<invitation link>`.",
+          "type": "string"
+        },
+        "urlScheme": {
+          "description": "The URL scheme the Desktop and Android apps register: the Desktop receives invitations and\nboth receive Pane links as `<urlScheme>://...`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "appLinkOrigin",
+        "urlScheme"
+      ],
+      "type": "object"
+    },
+    "AuthStatus": {
+      "properties": {
+        "authenticated": {
+          "type": "boolean"
+        },
+        "device": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccessDevice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The registered device asking."
+        }
+      },
+      "required": [
+        "authenticated"
+      ],
+      "type": "object"
+    },
+    "BootstrapSnapshot": {
+      "properties": {
+        "agentStatuses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AgentPaneStatus"
+          },
+          "type": "array"
+        },
+        "daemons": {
+          "items": {
+            "$ref": "#/$defs/StoredDaemonProjection"
+          },
+          "type": "array"
+        },
+        "hostAgents": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DaemonHostAgents"
+          },
+          "type": "array"
+        },
+        "hostJobs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DaemonHostJobsSummary"
+          },
+          "type": "array"
+        },
+        "hostPreviewEmbedEnabled": {
+          "description": "Whether preview sessions can be authenticated in a frame under the Stoa origin.",
+          "type": "boolean"
+        },
+        "hostPreviewEnabled": {
+          "description": "Whether this Server has a preview base origin configured (`STOA_BROWSER_BASE`).",
+          "type": "boolean"
+        },
+        "sealedRuntime": {
+          "items": {
+            "$ref": "#/$defs/SealedRuntimeProjection"
+          },
+          "type": "array"
+        },
+        "sequence": {
+          "$ref": "#/$defs/GlobalSequence"
+        },
+        "tabs": {
+          "items": {
+            "$ref": "#/$defs/Tab"
+          },
+          "type": "array"
+        },
+        "terminalCommands": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DaemonTerminalCommands"
+          },
+          "type": "array"
+        },
+        "terminalDirectories": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DaemonTerminalDirectories"
+          },
+          "type": "array"
+        },
+        "workspaceIndex": {
+          "$ref": "#/$defs/WorkspaceIndex"
+        },
+        "workspaces": {
+          "items": {
+            "$ref": "#/$defs/Workspace"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "sequence",
+        "workspaceIndex",
+        "daemons",
+        "workspaces",
+        "tabs"
+      ],
+      "type": "object"
+    },
+    "BuildVersion": {
+      "description": "The version and commit of a running build.",
+      "properties": {
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "description": "For the Web: a hash of what the build serves. Two releases with the same fingerprint\nserve the same Web, whatever their version and commit.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "type": "object"
+    },
+    "ClientInstallationReceipt": {
+      "description": "The answer to registering or revoking a client installation.",
+      "properties": {
+        "installationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ClientInstallationStatus"
+        }
+      },
+      "required": [
+        "installationId",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ClientInstallationRequest": {
+      "description": "`POST /api/client-installations`: an installed app's push registration. Only `android`\ninstallations with the `fcm` provider register.",
+      "properties": {
+        "installationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "pushProvider": {
+          "type": "string"
+        },
+        "shellVersion": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "installationId",
+        "platform",
+        "shellVersion",
+        "pushProvider",
+        "token"
+      ],
+      "type": "object"
+    },
+    "ClientInstallationStatus": {
+      "enum": [
+        "registered",
+        "revoked"
+      ],
+      "type": "string"
+    },
+    "ClosedItemExcerpts": {
+      "properties": {
+        "excerpts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The closed item's ID.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "excerpts"
+      ],
+      "type": "object"
+    },
+    "ClosedItemKind": {
+      "enum": [
+        "workspace",
+        "tab",
+        "pane"
+      ],
+      "type": "string"
+    },
+    "ClosedItemSearchRequest": {
+      "additionalProperties": false,
+      "description": "`POST /api/closed-items/search`: the words to look for in the conversations of closed items.",
+      "properties": {
+        "daemonIds": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query",
+        "daemonIds"
+      ],
+      "type": "object"
+    },
+    "ClosedItemSearchResult": {
+      "description": "The closed items whose agent conversations hold a word of the query.",
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/ClosedItemExcerpts"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "ClosedItemSummary": {
+      "description": "A Workspace, Tab or Pane the owner closed and can restore: `GET /api/closed-items`.",
+      "properties": {
+        "closedAt": {
+          "type": "string"
+        },
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "description": {
+          "description": "The item's AI description when it was closed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hostName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ClosedItemKind"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pane": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClosedPaneSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The Pane a Pane item closed, or the only Pane of a closed Tab."
+        },
+        "paneCount": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "parts": {
+          "description": "The Tabs and Panes the item held besides itself, which a search also reads.",
+          "items": {
+            "$ref": "#/$defs/ClosedPartSummary"
+          },
+          "type": "array"
+        },
+        "paths": {
+          "description": "The working directories, repositories and files of its Panes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tabCount": {
+          "description": "How many Tabs a closed Workspace held; 1 for a Tab or a Pane.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "tabName": {
+          "description": "The Tab a closed Pane was in.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workspaceName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "daemonId",
+        "kind",
+        "name",
+        "workspaceName",
+        "tabCount",
+        "paneCount",
+        "parts",
+        "paths",
+        "closedAt"
+      ],
+      "type": "object"
+    },
+    "ClosedPaneKind": {
+      "oneOf": [
+        {
+          "enum": [
+            "agent",
+            "subagent",
+            "terminal",
+            "git",
+            "browser"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "file",
+          "description": "A file a work Pane shows.",
+          "type": "string"
+        },
+        {
+          "const": "files",
+          "description": "A work Pane's file explorer.",
+          "type": "string"
+        },
+        {
+          "const": "fork",
+          "description": "A fork draft that has not started its agent.",
+          "type": "string"
+        }
+      ]
+    },
+    "ClosedPaneSummary": {
+      "description": "What a closed Pane held, as far as a list row shows it.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ClosedPaneKind"
+        },
+        "provider": {
+          "description": "The agent of an Agent, a Subagent or a new Agent draft.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "ClosedPartSummary": {
+      "description": "A Tab or Pane inside a closed item.",
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "ConversationAction": {
+      "description": "What a device asks of the person's conversation on a Host.",
+      "oneOf": [
+        {
+          "description": "The conversation as it is now.",
+          "properties": {
+            "type": {
+              "const": "read",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A message from the person. Refused while the companion is still answering.",
+          "properties": {
+            "agent": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConversationAgent"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The agent, model and effort for a conversation that has not begun; its first entry\nfixes them. Refused for a begun conversation unless it is the one it runs on."
+            },
+            "text": {
+              "type": "string"
+            },
+            "type": {
+              "const": "send",
+              "type": "string"
+            },
+            "view": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConversationView"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "What the sending device shows, so \"this\" and \"here\" have a meaning."
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Stops the companion's current answer.",
+          "properties": {
+            "type": {
+              "const": "stop",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Starts a new conversation, keeping the previous one in the history.",
+          "properties": {
+            "type": {
+              "const": "clear",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The person's earlier conversations, in the state's `history`.",
+          "properties": {
+            "type": {
+              "const": "history",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Makes an earlier conversation the current one, to read and continue.",
+          "properties": {
+            "conversationId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "open",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "conversationId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Talks in the same conversation by voice. The device's WebRTC offer goes to the voice\nservice through the Host's Codex; the answer comes back in the state's `voice`. A voice\nsession on another of the person's devices ends first.",
+          "properties": {
+            "agent": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConversationAgent"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "As in `send`; voice needs Codex."
+            },
+            "sdp": {
+              "type": "string"
+            },
+            "sessionId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "voiceStart",
+              "type": "string"
+            },
+            "view": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConversationView"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "sessionId",
+            "sdp"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The voice device now shows something else. Only the live session's device sends it.",
+          "properties": {
+            "sessionId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "view",
+              "type": "string"
+            },
+            "view": {
+              "$ref": "#/$defs/ConversationView"
+            }
+          },
+          "required": [
+            "type",
+            "sessionId",
+            "view"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Ends this device's voice session.",
+          "properties": {
+            "sessionId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "voiceStop",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sessionId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The agents a conversation can run on this Host, in the state's `agents`.",
+          "properties": {
+            "type": {
+              "const": "agents",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ConversationAgent": {
+      "description": "The agent a conversation runs on, and the model and effort the person chose for it.",
+      "properties": {
+        "effort": {
+          "description": "The model's reasoning effort ID; `None` runs the model's default.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "The agent's model ID; `None` runs the agent's default model.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provider": {
+          "description": "The Host provider ID: `codex` or `claude`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "type": "object"
+    },
+    "ConversationEntry": {
+      "description": "One entry of the conversation.",
+      "properties": {
+        "atMs": {
+          "description": "Unix time in milliseconds.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "description": "The Pane an activity concerns.",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "$ref": "#/$defs/ConversationRole"
+        },
+        "spoken": {
+          "description": "Said aloud in a voice session rather than typed or written.",
+          "type": "boolean"
+        },
+        "text": {
+          "description": "The entry's words; for an activity, in the language of the device whose message led to it.",
+          "type": "string"
+        },
+        "textText": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The Host sentence an activity's `text` is, which each of the person's devices renders in\nits own language."
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "text",
+        "atMs"
+      ],
+      "type": "object"
+    },
+    "ConversationEvent": {
+      "description": "A change in the conversation, sent to every device of the person.",
+      "oneOf": [
+        {
+          "description": "An entry was added, or replaced the entry with the same ID. The first entry of a\nconversation carries the agent it fixed the conversation on.",
+          "properties": {
+            "agent": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConversationAgent"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "entry": {
+              "$ref": "#/$defs/ConversationEntry"
+            },
+            "type": {
+              "const": "entry",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "entry"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "More text of an assistant entry that is still being written.",
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "type": {
+              "const": "delta",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The companion started or stopped answering.",
+          "properties": {
+            "running": {
+              "type": "boolean"
+            },
+            "type": {
+              "const": "running",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "running"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The companion asks the person's current device (the voice device, or the one that sent\nthe latest message) to show a Pane.",
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "showPane",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The answer failed; the text is for the person.",
+          "properties": {
+            "message": {
+              "type": "string"
+            },
+            "messageText": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AgentText"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The Host sentence `message` is, which each device renders in its own language."
+            },
+            "type": {
+              "const": "error",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A new, empty conversation became the current one.",
+          "properties": {
+            "type": {
+              "const": "cleared",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "An earlier conversation became the current one; devices read it again.",
+          "properties": {
+            "conversationId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "opened",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "conversationId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A voice session started or ended (`None`). Never carries the WebRTC answer.",
+          "properties": {
+            "type": {
+              "const": "voice",
+              "type": "string"
+            },
+            "voice": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConversationVoice"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ConversationRequest": {
+      "additionalProperties": false,
+      "description": "The fields of a sealed `conversation` Host request: the requesting person's Stoa conversation\non that Host.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/ConversationAction"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "ConversationRole": {
+      "description": "Who wrote a conversation entry.",
+      "oneOf": [
+        {
+          "const": "user",
+          "description": "What the person typed or said.",
+          "type": "string"
+        },
+        {
+          "const": "assistant",
+          "description": "The companion's reply.",
+          "type": "string"
+        },
+        {
+          "const": "activity",
+          "description": "Something the companion did on the person's behalf, such as sending a message to a Pane.",
+          "type": "string"
+        }
+      ]
+    },
+    "ConversationState": {
+      "description": "The conversation after an action: its latest entries, oldest first.",
+      "properties": {
+        "agent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConversationAgent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The current conversation's agent: the one it began on, or for one not begun yet the one it\ninherited; none for a person's first conversation until its first message."
+        },
+        "agents": {
+          "description": "Only in the reply to `agents`: each agent a conversation can run on this Host as an Agent\nPane's provider catalog lists it (`ProviderSnapshotEntry`), in the Host's order.",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "conversationId": {
+          "description": "The current conversation.",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/ConversationEntry"
+          },
+          "type": "array"
+        },
+        "history": {
+          "description": "The person's conversations, newest first, only in the reply to `history`.",
+          "items": {
+            "$ref": "#/$defs/ConversationSummary"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "running": {
+          "description": "Whether the companion is answering.",
+          "type": "boolean"
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConversationVoice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The live voice session, if any."
+        }
+      },
+      "required": [
+        "entries",
+        "running"
+      ],
+      "type": "object"
+    },
+    "ConversationSummary": {
+      "description": "One of the person's conversations in the history.",
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "lastAtMs": {
+          "description": "Unix time in milliseconds of its latest entry.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "title": {
+          "description": "The beginning of the person's first message.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "lastAtMs"
+      ],
+      "type": "object"
+    },
+    "ConversationView": {
+      "description": "What a device shows: its Workspace, Tab and focused Pane on the conversation's Host.",
+      "properties": {
+        "paneId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tabId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workspaceId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ConversationVoice": {
+      "description": "The person's live voice session in the conversation.",
+      "properties": {
+        "answer": {
+          "description": "The voice service's WebRTC answer, only in the reply to `voiceStart`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sessionId": {
+          "description": "The device-chosen session ID; only the device that started it owns its media.",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId"
+      ],
+      "type": "object"
+    },
+    "DaemonActivity": {
+      "description": "The Host's running Root Agents and its Terminal Panes, which a maintenance confirmation names.",
+      "properties": {
+        "activeAgents": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "terminals": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "activeAgents",
+        "terminals"
+      ],
+      "type": "object"
+    },
+    "DaemonConnectionStatus": {
+      "enum": [
+        "online",
+        "reconnecting",
+        "offline"
+      ],
+      "type": "string"
+    },
+    "DaemonHostAgents": {
+      "description": "The last agents one Daemon reported.",
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "inventory": {
+          "$ref": "#/$defs/HostAgentInventory"
+        }
+      },
+      "required": [
+        "daemonId",
+        "inventory"
+      ],
+      "type": "object"
+    },
+    "DaemonHostJobsSummary": {
+      "description": "The last job summary one Daemon reported.",
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/$defs/HostJobsSummary"
+        }
+      },
+      "required": [
+        "daemonId",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "DaemonHostKind": {
+      "description": "A long-lived process the Daemon supervises. Replacing one ends the work it keeps alive.",
+      "oneOf": [
+        {
+          "enum": [
+            "other"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "agent",
+          "description": "Claude Code and ACP agent sessions.",
+          "type": "string"
+        },
+        {
+          "const": "provider",
+          "description": "Codex App Server.",
+          "type": "string"
+        },
+        {
+          "const": "terminal",
+          "description": "Terminal PTYs.",
+          "type": "string"
+        }
+      ]
+    },
+    "DaemonHostUpdate": {
+      "oneOf": [
+        {
+          "const": "current",
+          "description": "Runs the generation this Daemon ships.",
+          "type": "string"
+        },
+        {
+          "const": "automatic",
+          "description": "The Daemon replaces it by itself once its work is idle.",
+          "type": "string"
+        },
+        {
+          "const": "deferred",
+          "description": "Newer code exists, but only an explicit restart of every Host applies it.",
+          "type": "string"
+        },
+        {
+          "const": "unknown",
+          "description": "The Host did not answer, or the value came from a newer Daemon.",
+          "type": "string"
+        }
+      ]
+    },
+    "DaemonHostVersion": {
+      "properties": {
+        "compatibleGeneration": {
+          "description": "For the Agent Host, the oldest generation this Daemon keeps using until it replaces the\nHost. The Panes of an older Host stay disconnected until then.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "generation": {
+          "description": "The running Host's generation; absent while the Daemon cannot reach it.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/DaemonHostKind"
+        },
+        "targetGeneration": {
+          "description": "Generation this Daemon ships; a newer value than `generation` is an available update.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "update": {
+          "$ref": "#/$defs/DaemonHostUpdate"
+        },
+        "version": {
+          "description": "Build version of the running Host process, when it reports one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "waiting": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DaemonHostWait"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What an `Automatic` update waits for before the older Agent Host it keeps beside the\ncurrent one ends."
+        }
+      },
+      "required": [
+        "kind",
+        "targetGeneration",
+        "update"
+      ],
+      "type": "object"
+    },
+    "DaemonHostWait": {
+      "description": "Why an outdated Host is still running. Until it ends, its Panes keep running on it, or stay\nunavailable when it is older than `compatible_generation`.",
+      "properties": {
+        "paneCount": {
+          "description": "How many Panes the older Agent Host still runs, for `OpenPanes`, `HostLimit` and\n`IncompatiblePanes`.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "paneId": {
+          "description": "The Pane whose work holds the update, when one does.",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/DaemonHostWaitReason"
+        },
+        "since": {
+          "description": "Unix seconds since when the update has waited for this reason.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "reason",
+        "since"
+      ],
+      "type": "object"
+    },
+    "DaemonHostWaitReason": {
+      "oneOf": [
+        {
+          "const": "preparing",
+          "description": "The Daemon is still learning its Panes and their sessions.",
+          "type": "string"
+        },
+        {
+          "const": "turn",
+          "description": "A turn is running.",
+          "type": "string"
+        },
+        {
+          "const": "background",
+          "description": "A subagent or other background work is running.",
+          "type": "string"
+        },
+        {
+          "const": "request",
+          "description": "An approval or question waits for the user's answer.",
+          "type": "string"
+        },
+        {
+          "const": "notResumable",
+          "description": "An agent whose session cannot be resumed after a Host restart is open.",
+          "type": "string"
+        },
+        {
+          "const": "rewind",
+          "description": "A rewound conversation waits for its next prompt; a Host restart would undo the rewind.",
+          "type": "string"
+        },
+        {
+          "const": "openPanes",
+          "description": "New Panes run on the current Agent Host while the older one still runs `pane_count`\nPanes; it ends when the last of them moves to the current Host or closes.",
+          "type": "string"
+        },
+        {
+          "const": "incompatiblePanes",
+          "description": "An older Agent Host below `compatible_generation` still runs `pane_count` Panes; those\nPanes stay disconnected and do not move automatically until closed or replaced.",
+          "type": "string"
+        },
+        {
+          "const": "hostLimit",
+          "description": "Every Agent Host slot the Daemon may run holds an older Host's Panes (`pane_count` in\nall), so the new generation waits for one of them to empty.",
+          "type": "string"
+        },
+        {
+          "const": "unknown",
+          "description": "The Host did not tell whether a Pane is working, or the value came from a newer Daemon.",
+          "type": "string"
+        }
+      ]
+    },
+    "DaemonMaintenance": {
+      "description": "A Daemon's maintenance operation as clients see it: the answer to starting one, and each\nDaemon's latest in `Versions`.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/DaemonMaintenanceAction"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "errorCode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MaintenanceErrorCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "phase": {
+          "description": "`requested`, `complete`, `versionMismatch`, `reconnecting`, `timedOut`, or the phase the\nDaemon reported.",
+          "type": "string"
+        },
+        "startedAt": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "state": {
+          "$ref": "#/$defs/DaemonMaintenanceState"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "targetVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updatedAt": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "operationId",
+        "action",
+        "state",
+        "phase",
+        "summary",
+        "startedAt",
+        "updatedAt"
+      ],
+      "type": "object"
+    },
+    "DaemonMaintenanceAction": {
+      "enum": [
+        "upgrade",
+        "restartDaemon",
+        "restartAllHosts",
+        "restartAgentHosts",
+        "restartTerminalHost"
+      ],
+      "type": "string"
+    },
+    "DaemonMaintenanceRequest": {
+      "additionalProperties": false,
+      "description": "`POST /api/daemons/{id}/maintenance`; the Server picks the release an upgrade installs.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/DaemonMaintenanceAction"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "DaemonMaintenanceState": {
+      "enum": [
+        "running",
+        "succeeded",
+        "failed"
+      ],
+      "type": "string"
+    },
+    "DaemonTerminalCommands": {
+      "description": "Every Terminal command one Daemon currently reports; an empty list means none are running.",
+      "properties": {
+        "commands": {
+          "items": {
+            "$ref": "#/$defs/TerminalCommand"
+          },
+          "type": "array"
+        },
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "daemonId",
+        "commands"
+      ],
+      "type": "object"
+    },
+    "DaemonTerminalDirectories": {
+      "description": "Every Terminal working directory one Daemon currently reports.",
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "directories": {
+          "items": {
+            "$ref": "#/$defs/TerminalDirectory"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "daemonId",
+        "directories"
+      ],
+      "type": "object"
+    },
+    "DaemonUpdateState": {
+      "description": "How a Daemon's version compares with the newest release. `unknown` means a version or the\nrelease is missing or not semver.",
+      "enum": [
+        "available",
+        "current",
+        "ahead",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "DaemonVersion": {
+      "properties": {
+        "activity": {
+          "$ref": "#/$defs/DaemonActivity"
+        },
+        "hosts": {
+          "description": "Host processes as the connected Daemon reported them; empty while it is not connected.",
+          "items": {
+            "$ref": "#/$defs/DaemonHostVersion"
+          },
+          "type": "array"
+        },
+        "maintenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DaemonMaintenance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "update": {
+          "$ref": "#/$defs/DaemonUpdateState"
+        },
+        "version": {
+          "description": "The connected Daemon's version; null while it is not connected.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "update",
+        "activity",
+        "hosts"
+      ],
+      "type": "object"
+    },
+    "DeviceEncryptionKey": {
+      "properties": {
+        "encryptionKey": {
+          "type": "string"
+        },
+        "intentId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "intentId",
+        "encryptionKey"
+      ],
+      "type": "object"
+    },
+    "DeviceMessage": {
+      "description": "A message waiting for this device, with the sender the Server attaches.",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "daemonId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/DeviceMessageKind"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "kind",
+        "body"
+      ],
+      "type": "object"
+    },
+    "DeviceMessageKind": {
+      "description": "What one of a person's devices sends another directly: a sibling confirmation, or a sibling's\ndelivery of one Host (`docs/architecture/e2e.md#verified-siblings`).",
+      "oneOf": [
+        {
+          "const": "link",
+          "description": "`{link, encryptionKey, mac}` confirming the sender with an Add a device link's secret.",
+          "type": "string"
+        },
+        {
+          "const": "ring",
+          "description": "A ring of one Host sealed for the recipient with the two devices' keys.",
+          "type": "string"
+        }
+      ]
+    },
+    "DeviceMessageList": {
+      "description": "`GET /api/access/device-messages`.",
+      "properties": {
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/DeviceMessage"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "messages"
+      ],
+      "type": "object"
+    },
+    "DeviceMessageRequest": {
+      "description": "`POST /api/access/device-messages`: a message to another remembered device of the same person.",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "daemonId": {
+          "description": "The Host a ring carries.",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Made by the sender; sending the same message again is accepted once more.",
+          "format": "uuid",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/DeviceMessageKind"
+        },
+        "to": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "to",
+        "kind",
+        "body"
+      ],
+      "type": "object"
+    },
+    "EnvelopeSource": {
+      "enum": [
+        "pair",
+        "introduce",
+        "self"
+      ],
+      "type": "string"
+    },
+    "ErrorResponse": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "GitNetworkAction": {
+      "enum": [
+        "fetch",
+        "pull",
+        "push"
+      ],
+      "type": "string"
+    },
+    "GitQuery": {
+      "oneOf": [
+        {
+          "properties": {
+            "limit": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": {
+              "const": "history",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "limit"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "oid": {
+              "type": "string"
+            },
+            "type": {
+              "const": "commit",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "oid"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "changes",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "limit": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": {
+              "const": "workbench",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "limit"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "revision": {
+              "$ref": "#/$defs/GitRevision"
+            },
+            "type": {
+              "const": "files",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "revision"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "revision": {
+              "$ref": "#/$defs/GitRevision"
+            },
+            "type": {
+              "const": "fileDiff",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "revision",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "action": {
+              "$ref": "#/$defs/GitNetworkAction"
+            },
+            "expectedBranch": {
+              "type": "string"
+            },
+            "expectedHead": {
+              "type": "string"
+            },
+            "operationId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "network",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "action",
+            "operationId",
+            "expectedHead",
+            "expectedBranch"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "GitQueryRequest": {
+      "description": "The fields of a sealed `gitQuery` Host request: what the Git Pane asks of its repository.",
+      "properties": {
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "query": {
+          "$ref": "#/$defs/GitQuery"
+        }
+      },
+      "required": [
+        "paneId",
+        "path",
+        "query"
+      ],
+      "type": "object"
+    },
+    "GitRevision": {
+      "oneOf": [
+        {
+          "properties": {
+            "oid": {
+              "type": "string"
+            },
+            "type": {
+              "const": "commit",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "oid"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "staged",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "unstaged",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "GlobalSequence": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "HostAgent": {
+      "description": "One agent of a Host's provider registry.",
+      "properties": {
+        "available": {
+          "description": "Whether the agent can launch on the Host: the Host's own launch check under the Host's PATH.",
+          "type": "boolean"
+        },
+        "cli": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HostCli"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Present on an explicit version check or update."
+        },
+        "command": {
+          "description": "A user-defined agent's launch command.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "custom": {
+          "default": false,
+          "description": "A user-defined ACP agent, the only kind that can be removed.",
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "error": {
+          "description": "Why the launch check itself failed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "errorText": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The Host sentence `error` is, which each device renders in its own language: the\ninventory reaches every device of the Host."
+        },
+        "id": {
+          "description": "The Host provider ID, which an Agent Pane names as its provider.",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "enabled",
+        "available"
+      ],
+      "type": "object"
+    },
+    "HostAgentInventory": {
+      "description": "The agents a Host can run, in its the Host registry's order.",
+      "properties": {
+        "agents": {
+          "items": {
+            "$ref": "#/$defs/HostAgent"
+          },
+          "type": "array"
+        },
+        "searchPathError": {
+          "description": "Why the user's login shell PATH could not be read; agents were looked up with the Host's\ninherited PATH instead.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "titles": {
+          "$ref": "#/$defs/HostTitles",
+          "description": "How the Host names Workspaces, Tabs and Panes."
+        }
+      },
+      "required": [
+        "agents",
+        "titles"
+      ],
+      "type": "object"
+    },
+    "HostAgentsAction": {
+      "description": "A change to a Host's agents from Stoa's settings.",
+      "oneOf": [
+        {
+          "description": "Reads the Host's PATH again and checks every agent.",
+          "properties": {
+            "type": {
+              "const": "refresh",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "expected": {
+              "$ref": "#/$defs/HostCli"
+            },
+            "id": {
+              "type": "string"
+            },
+            "type": {
+              "const": "updateCli",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "expected"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "type": {
+              "const": "setEnabled",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "enabled"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Adds an ACP agent Stoa does not know: its name and launch command.",
+          "properties": {
+            "command": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "label": {
+              "type": "string"
+            },
+            "type": {
+              "const": "addCustom",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "label",
+            "command"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Removes a user-defined agent.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "type": {
+              "const": "remove",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Changes the Host's Titles setting.",
+          "properties": {
+            "titles": {
+              "$ref": "#/$defs/HostTitles"
+            },
+            "type": {
+              "const": "setTitles",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "titles"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HostAgentsRequest": {
+      "additionalProperties": false,
+      "description": "The fields of a sealed `hostAgents` Host request.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/HostAgentsAction"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "HostCli": {
+      "description": "The executable and release the person saw before choosing to update.",
+      "properties": {
+        "installed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "latest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outdated": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "string"
+        },
+        "updater": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "outdated"
+      ],
+      "type": "object"
+    },
+    "HostDeliveryRequest": {
+      "properties": {
+        "intentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sealed": {
+          "$ref": "#/$defs/Sealed"
+        }
+      },
+      "required": [
+        "intentId",
+        "sealed"
+      ],
+      "type": "object"
+    },
+    "HostInvalidJobFile": {
+      "description": "A `.md` file in `<config>/jobs/` that could not be parsed or validated.",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "error"
+      ],
+      "type": "object"
+    },
+    "HostJobDetail": {
+      "description": "Read-only inspection view of one Host job (excluding webhook URLs and secrets).",
+      "properties": {
+        "agent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body": {
+          "type": "string"
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dailyLimit": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "effort": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HostJobGateConfig"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gateState": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HostJobGateState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "isolation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "job": {
+          "$ref": "#/$defs/HostJobSummary"
+        },
+        "maxRuns": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overlap": {
+          "type": "string"
+        },
+        "recentRuns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/HostJobRun"
+          },
+          "type": "array"
+        },
+        "targetKind": {
+          "type": "string"
+        },
+        "webhookAuth": {
+          "description": "Webhook authentication mode label (`secret/hmac`, `urlOnly`, `verify`), when configured.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "job",
+        "targetKind",
+        "overlap",
+        "body"
+      ],
+      "type": "object"
+    },
+    "HostJobGateConfig": {
+      "description": "Configured pre-check shell gate on a Host job.",
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "cwd": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timeout": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "when": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "command",
+        "when"
+      ],
+      "type": "object"
+    },
+    "HostJobGateState": {
+      "description": "Last observed shell gate evaluation state.",
+      "properties": {
+        "lastCheckedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastOutcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "HostJobRun": {
+      "description": "One recorded execution of a Host job.",
+      "properties": {
+        "cwd": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "errorLocalized": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`error` as the Host's sentence, which a page shows in its own language. Absent for anyone\nelse's words (the command's, the operating system's) and for runs kept before it was\nrecorded."
+        },
+        "exitCode": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "finishedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "jobId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runNumber": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "startedAt": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summaryLocalized": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`summary` as the Host's sentence (why the run was skipped), which a page shows in its own\nlanguage. Absent for a command's output and for runs kept before it was recorded."
+        },
+        "tabId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targetKind": {
+          "type": "string"
+        },
+        "triggerDetail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "triggerKind": {
+          "type": "string"
+        },
+        "workspaceId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "worktreePath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "jobId",
+        "runNumber",
+        "triggerKind",
+        "targetKind",
+        "state",
+        "startedAt"
+      ],
+      "type": "object"
+    },
+    "HostJobSummary": {
+      "description": "Summary of one configured Host job for the status board list.",
+      "properties": {
+        "activeRuns": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "cwd": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "hasGate": {
+          "default": false,
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "lastRunAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastRunError": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastRunErrorLocalized": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`last_run_error` as the Host's sentence, which a page shows in its own language. Absent\nfor anyone else's words (the command's, the operating system's) and for runs kept before\nit was recorded."
+        },
+        "lastRunState": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastRunSummary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastRunSummaryLocalized": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`last_run_summary` as the Host's sentence (why the run was skipped), which a page shows in\nits own language. Absent for a command's output and for runs kept before it was recorded."
+        },
+        "name": {
+          "type": "string"
+        },
+        "nextRunAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "paneId": {
+          "description": "Linked or most recently used Pane for quick navigation when still open.",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "totalRuns": {
+          "default": 0,
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "triggers": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "workspace": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "enabled",
+        "path",
+        "target"
+      ],
+      "type": "object"
+    },
+    "HostJobsAction": {
+      "description": "Action sent from the Web jobs status board to a connected Host.",
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "list",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "jobId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "show",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "jobId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "jobId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "setEnabled",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "jobId",
+            "enabled"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "jobId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "skipGate": {
+              "default": false,
+              "type": "boolean"
+            },
+            "type": {
+              "const": "run",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "jobId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "jobId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "delete",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "jobId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HostJobsRequest": {
+      "additionalProperties": false,
+      "description": "The fields of a sealed `hostJobs` Host request.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/HostJobsAction"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "HostJobsResponse": {
+      "description": "Response returned by a Host for a `HostJobsAction`.",
+      "oneOf": [
+        {
+          "properties": {
+            "invalid": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/HostInvalidJobFile"
+              },
+              "type": "array"
+            },
+            "jobs": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/HostJobSummary"
+              },
+              "type": "array"
+            },
+            "jobsDir": {
+              "type": "string"
+            },
+            "type": {
+              "const": "list",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "jobsDir"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "detail": {
+              "$ref": "#/$defs/HostJobDetail"
+            },
+            "type": {
+              "const": "show",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "detail"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "job": {
+              "$ref": "#/$defs/HostJobSummary"
+            },
+            "type": {
+              "const": "setEnabled",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "job"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "run": {
+              "$ref": "#/$defs/HostJobRun"
+            },
+            "type": {
+              "const": "run",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "run"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "jobId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "delete",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "jobId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HostJobsSummary": {
+      "description": "Lightweight summary of a Host's configured jobs, pushed over control sockets to keep sidebar\nindicators current without polling or persisting job definitions on the Server.",
+      "properties": {
+        "enabled": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "failed": {
+          "description": "Enabled or one-shot jobs whose most recent run failed.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "invalid": {
+          "description": "Markdown files in `<config>/jobs/` that failed to parse or validate.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "running": {
+          "description": "Currently active or waiting job runs on the Host.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "enabled",
+        "running",
+        "failed",
+        "invalid"
+      ],
+      "type": "object"
+    },
+    "HostKeyGeneration": {
+      "properties": {
+        "commitment": {
+          "type": "string"
+        },
+        "envelope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "envelopeSource": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnvelopeSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "g": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "previousActive": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "removalRevision": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/KeyGenerationState"
+        }
+      },
+      "required": [
+        "g",
+        "removalRevision",
+        "previousActive",
+        "commitment",
+        "signature",
+        "state"
+      ],
+      "type": "object"
+    },
+    "HostKeyView": {
+      "properties": {
+        "generationFloor": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "generations": {
+          "items": {
+            "$ref": "#/$defs/HostKeyGeneration"
+          },
+          "type": "array"
+        },
+        "identityKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "keysMissing": {
+          "type": "boolean"
+        },
+        "rotationPending": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rotationPending",
+        "keysMissing",
+        "generations"
+      ],
+      "type": "object"
+    },
+    "HostPreviewOpenRequest": {
+      "additionalProperties": false,
+      "description": "`POST /api/daemons/{id}/preview`: opens a temporary authenticated browser preview origin for a\nloopback HTTP URL on that Host.",
+      "properties": {
+        "embedded": {
+          "type": "boolean"
+        },
+        "nativePane": {
+          "description": "A top-level document in a native Browser Pane owns a revocable lease.",
+          "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "type": "object"
+    },
+    "HostPreviewSession": {
+      "description": "The preview session `POST /api/daemons/{id}/preview` created. Opening `url` in a browser tab\nexchanges its one-time fragment grant for an isolated preview cookie and navigates to the Host's\nloopback path.",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "url",
+        "origin",
+        "address"
+      ],
+      "type": "object"
+    },
+    "HostRpcKind": {
+      "enum": [
+        "gitQuery",
+        "hostAgents",
+        "hostJobs",
+        "searchAgents",
+        "searchClosedItems",
+        "conversation",
+        "previewAddress",
+        "openTerminalWebRtc",
+        "preparePane",
+        "captureClosedContexts",
+        "agentServers"
+      ],
+      "type": "string"
+    },
+    "HostRpcRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/HostRpcKind"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sealed": {
+          "$ref": "#/$defs/Sealed"
+        }
+      },
+      "required": [
+        "requestId",
+        "kind",
+        "sealed"
+      ],
+      "type": "object"
+    },
+    "HostRpcResult": {
+      "additionalProperties": false,
+      "properties": {
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sealed": {
+          "$ref": "#/$defs/Sealed"
+        }
+      },
+      "required": [
+        "requestId",
+        "sealed"
+      ],
+      "type": "object"
+    },
+    "HostTitles": {
+      "description": "The Host's Titles setting: whether it generates titles and descriptions, and with which of\nits agents, model and effort. Stoa's own setting, kept in the Daemon's state.",
+      "properties": {
+        "agent": {
+          "description": "The Host provider ID: `codex` or `claude`.",
+          "type": "string"
+        },
+        "effort": {
+          "description": "The model's reasoning effort ID; `None` uses the model's default.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "model": {
+          "description": "The agent's model ID; `None` uses the agent's default model.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "enabled",
+        "agent"
+      ],
+      "type": "object"
+    },
+    "IdentityRename": {
+      "additionalProperties": false,
+      "properties": {
+        "expectedRevision": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "expectedRevision"
+      ],
+      "type": "object"
+    },
+    "IdentityRenameReceipt": {
+      "description": "`POST /api/identities`: the rename was stored.",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "type": "object"
+    },
+    "IdentityView": {
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "manualTitle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nativeTitle": {
+          "description": "An Agent Pane's title in its agent's own records: shown under `manual_title` and over the\ngenerated `title` when a person set it, otherwise only in place of a generated title.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nativeTitleNamed": {
+          "description": "Whether a person set `native_title` (a rename in Stoa or in the agent's CLI) rather than\nthe agent making it up itself. A named title shows over the generated `title`; an unnamed\none only stands in while there is no generated title.",
+          "type": "boolean"
+        },
+        "revision": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "InstallApproval": {
+      "properties": {
+        "pairing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RedeemedPairing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The pairing to confirm with the new Host, when it was approved from its link."
+        }
+      },
+      "type": "object"
+    },
+    "InstallApprovalRequest": {
+      "description": "`POST /api/install-sessions/{code}/approve` for a new Host whose install sent a verifier.",
+      "properties": {
+        "inviteId": {
+          "description": "The pairing the approving device starts; the same one again returns the same result.",
+          "format": "uuid",
+          "type": "string"
+        },
+        "redeemProof": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "redeemProof",
+        "inviteId"
+      ],
+      "type": "object"
+    },
+    "InstallPairing": {
+      "description": "The device that approved a new Host from its link, and the pairing it started.",
+      "properties": {
+        "deviceId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "deviceName": {
+          "type": "string"
+        },
+        "inviteId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "inviteId",
+        "deviceId",
+        "deviceName"
+      ],
+      "type": "object"
+    },
+    "InstallSessionPollResponse": {
+      "oneOf": [
+        {
+          "properties": {
+            "status": {
+              "const": "pending",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "credential": {
+              "type": "string"
+            },
+            "daemonId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "pairing": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/InstallPairing"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The device that approved the Host from its link, which pairs with it."
+            },
+            "status": {
+              "const": "approved",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "daemonId",
+            "credential",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "denied",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "expired",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "InstallSessionSummary": {
+      "properties": {
+        "architecture": {
+          "type": "string"
+        },
+        "daemonVersion": {
+          "type": "string"
+        },
+        "existingDaemonId": {
+          "description": "The Host a relink returns to, or null for a new Host waiting for approval.",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "hostname": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "userCode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "userCode",
+        "hostname",
+        "platform",
+        "architecture",
+        "daemonVersion",
+        "expiresAt"
+      ],
+      "type": "object"
+    },
+    "KeyGenerationState": {
+      "enum": [
+        "prepared",
+        "active",
+        "retiring",
+        "retired",
+        "abandoned"
+      ],
+      "type": "string"
+    },
+    "KeyResetState": {
+      "enum": [
+        "pending",
+        "denied",
+        "expired",
+        "superseded",
+        "completed"
+      ],
+      "type": "string"
+    },
+    "KeyResetView": {
+      "properties": {
+        "closedItemCount": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "nextGeneration": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "resetId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/KeyResetState"
+        },
+        "workspaceCount": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "resetId",
+        "state",
+        "workspaceCount",
+        "closedItemCount",
+        "nextGeneration"
+      ],
+      "type": "object"
+    },
+    "LayoutNode": {
+      "oneOf": [
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "leaf",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/SplitAxis"
+            },
+            "first": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "ratio": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "second": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "type": {
+              "const": "split",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "axis",
+            "ratio",
+            "first",
+            "second"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "LocalizedText": {
+      "additionalProperties": false,
+      "description": "A sentence the Server or a Host says to several people at once, each of whom reads it in their\nown language: its key in the Server's and Host's catalogs (`crates/text/resources`), its slot\nvalues, and the sentence in the sender's language for a reader that does not know the key.",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "text"
+      ],
+      "type": "object"
+    },
+    "MaintenanceErrorCode": {
+      "enum": [
+        "maintenance_busy",
+        "maintenance_failed"
+      ],
+      "type": "string"
+    },
+    "MutationReceipt": {
+      "oneOf": [
+        {
+          "properties": {
+            "revisions": {
+              "items": {
+                "$ref": "#/$defs/AggregateRevision"
+              },
+              "type": "array"
+            },
+            "sequence": {
+              "$ref": "#/$defs/GlobalSequence"
+            },
+            "status": {
+              "const": "applied",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "sequence",
+            "revisions"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "revisions": {
+              "items": {
+                "$ref": "#/$defs/AggregateRevision"
+              },
+              "type": "array"
+            },
+            "sequence": {
+              "$ref": "#/$defs/GlobalSequence"
+            },
+            "status": {
+              "const": "duplicate",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "sequence",
+            "revisions"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "conflicts": {
+              "items": {
+                "$ref": "#/$defs/RevisionConflict"
+              },
+              "type": "array"
+            },
+            "status": {
+              "const": "conflict",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "conflicts"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "status": {
+              "const": "rejected",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "code",
+            "message"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Name": {
+      "type": "string"
+    },
+    "PairAccept": {
+      "properties": {
+        "deviceId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "generations": {
+          "items": {
+            "$ref": "#/$defs/PairGeneration"
+          },
+          "type": "array"
+        },
+        "identityKey": {
+          "type": "string"
+        },
+        "inviteId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "macH": {
+          "type": "string"
+        },
+        "nonceH": {
+          "type": "string"
+        },
+        "removalRevision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "inviteId",
+        "deviceId",
+        "removalRevision",
+        "nonceH",
+        "identityKey",
+        "generations",
+        "macH"
+      ],
+      "type": "object"
+    },
+    "PairGeneration": {
+      "properties": {
+        "commitment": {
+          "type": "string"
+        },
+        "envelope": {
+          "type": "string"
+        },
+        "g": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "previousActive": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "removalRevision": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "g",
+        "removalRevision",
+        "previousActive",
+        "commitment",
+        "signature",
+        "envelope"
+      ],
+      "type": "object"
+    },
+    "PairHelloRequest": {
+      "properties": {
+        "deviceId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "encryptionKey": {
+          "type": "string"
+        },
+        "intentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "inviteId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "macD": {
+          "type": "string"
+        },
+        "nonceD": {
+          "type": "string"
+        },
+        "refreshAfter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "intentId",
+        "inviteId",
+        "deviceId",
+        "encryptionKey",
+        "nonceD",
+        "macD"
+      ],
+      "type": "object"
+    },
+    "Pane": {
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/StoredPaneContent"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "content"
+      ],
+      "type": "object"
+    },
+    "PaneShare": {
+      "description": "A share link that still opens. The link itself is shown only when it is made.",
+      "properties": {
+        "createdAt": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "forkedFrom": {
+          "description": "The share a guest forked this Pane from.",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "guests": {
+          "items": {
+            "$ref": "#/$defs/PaneShareGuest"
+          },
+          "type": "array"
+        },
+        "hint": {
+          "description": "The link's last characters, to tell links apart.",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/PaneShareMode"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "paneId",
+        "mode",
+        "hint",
+        "createdAt",
+        "expiresAt",
+        "guests"
+      ],
+      "type": "object"
+    },
+    "PaneShareCreateRequest": {
+      "properties": {
+        "intentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "issueProof": {
+          "type": "string"
+        },
+        "lifetime": {
+          "$ref": "#/$defs/PaneShareLifetime"
+        },
+        "mode": {
+          "$ref": "#/$defs/PaneShareMode"
+        }
+      },
+      "required": [
+        "intentId",
+        "issueProof",
+        "mode",
+        "lifetime"
+      ],
+      "type": "object"
+    },
+    "PaneShareCreated": {
+      "description": "A new share link and the only time its URL is told.",
+      "properties": {
+        "share": {
+          "$ref": "#/$defs/PaneShare"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "share",
+        "url"
+      ],
+      "type": "object"
+    },
+    "PaneShareGuest": {
+      "description": "Someone who opened a share link.",
+      "properties": {
+        "lastSeenAt": {
+          "type": "string"
+        },
+        "name": {
+          "description": "The name a guest of a `write` link gave; `read` guests give none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "openedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "openedAt",
+        "lastSeenAt"
+      ],
+      "type": "object"
+    },
+    "PaneShareLifetime": {
+      "description": "How long a share link lasts.",
+      "enum": [
+        "hour",
+        "day",
+        "week",
+        "month"
+      ],
+      "type": "string"
+    },
+    "PaneShareList": {
+      "properties": {
+        "shares": {
+          "items": {
+            "$ref": "#/$defs/PaneShare"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "shares"
+      ],
+      "type": "object"
+    },
+    "PaneShareMode": {
+      "description": "What a share link lets its guests do.",
+      "oneOf": [
+        {
+          "const": "read",
+          "description": "Read the conversation, its history and subagents, and the images sent in it.",
+          "type": "string"
+        },
+        {
+          "const": "write",
+          "description": "Everything a member does inside the Pane.",
+          "type": "string"
+        }
+      ]
+    },
+    "PaneStructure": {
+      "oneOf": [
+        {
+          "properties": {
+            "hostPreview": {
+              "type": "boolean"
+            },
+            "sourcePaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "work",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sourcePaneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "hostPreview": {
+              "type": "boolean"
+            },
+            "type": {
+              "const": "browser",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "hostPreview"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "git",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "terminal",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "sessionBound": {
+              "type": "boolean"
+            },
+            "type": {
+              "const": "rootAgent",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sessionBound"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "parentPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "subagentProjection",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "parentPaneId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "PreviewAddress": {
+      "properties": {
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "supported": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "supported"
+      ],
+      "type": "object"
+    },
+    "RedeemedPairing": {
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "inviteId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "inviteId",
+        "daemonId"
+      ],
+      "type": "object"
+    },
+    "ReleaseDownload": {
+      "description": "One downloadable release file.",
+      "properties": {
+        "manifest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SignedManifest"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "For a Daemon: the release's signed manifest of this platform, which names the file's\nversion, commit, size and SHA-256. An installed Daemon upgrades only to a file whose\nmanifest its own release key signed."
+        },
+        "name": {
+          "description": "File name, also the name a saved download gets.",
+          "type": "string"
+        },
+        "platform": {
+          "$ref": "#/$defs/ReleasePlatform"
+        },
+        "product": {
+          "$ref": "#/$defs/ReleaseProduct"
+        },
+        "sha256": {
+          "description": "Lowercase hexadecimal SHA-256 of the file.",
+          "type": "string"
+        },
+        "size": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "update": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReleaseUpdate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The signed package an installed Desktop app of this platform updates itself with, from\nthe same release; absent when that release carries none."
+        },
+        "url": {
+          "description": "Absolute URL that serves the newest file of this product and platform.",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "product",
+        "platform",
+        "version",
+        "name",
+        "size",
+        "sha256",
+        "url"
+      ],
+      "type": "object"
+    },
+    "ReleasePlatform": {
+      "enum": [
+        "macos-arm64",
+        "macos-x64",
+        "linux-arm64",
+        "linux-x64",
+        "windows-x64",
+        "android"
+      ],
+      "type": "string"
+    },
+    "ReleaseProduct": {
+      "enum": [
+        "daemon",
+        "desktop",
+        "android"
+      ],
+      "type": "string"
+    },
+    "ReleaseUpdate": {
+      "description": "A Desktop update package: the macOS `.app.tar.gz` or the Windows installer, as the Tauri\nupdater downloads it.",
+      "properties": {
+        "signature": {
+          "description": "The updater signature: the base64 `.sig` file the release carries beside the package.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Absolute URL that serves the package.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "signature"
+      ],
+      "type": "object"
+    },
+    "ReleaseVersion": {
+      "description": "The newest published release and when it was collected (Unix seconds).",
+      "properties": {
+        "checkedAt": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "checkedAt"
+      ],
+      "type": "object"
+    },
+    "Releases": {
+      "description": "`GET /api/releases`, public: the newest downloadable file of each product and platform. A\nServer without release files of its own lists those of its `STOA_RELEASES_URL` Server.",
+      "properties": {
+        "checkedAt": {
+          "description": "When the files were last compared with the published releases (Unix seconds); `None`\nwhen the Server knows of no files.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "downloads": {
+          "items": {
+            "$ref": "#/$defs/ReleaseDownload"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "downloads"
+      ],
+      "type": "object"
+    },
+    "Revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "RevisionConflict": {
+      "properties": {
+        "actual": {
+          "$ref": "#/$defs/Revision"
+        },
+        "aggregate": {
+          "$ref": "#/$defs/AggregateRef"
+        },
+        "expected": {
+          "$ref": "#/$defs/Revision"
+        }
+      },
+      "required": [
+        "aggregate",
+        "expected",
+        "actual"
+      ],
+      "type": "object"
+    },
+    "SavePreviewAddress": {
+      "properties": {
+        "address": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "type": "object"
+    },
+    "Sealed": {
+      "description": "An opaque, versioned value. Only endpoints have the key to authenticate its contents.",
+      "type": "string"
+    },
+    "SealedRuntimeProjection": {
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sealed": {
+          "$ref": "#/$defs/Sealed"
+        }
+      },
+      "required": [
+        "daemonId",
+        "sealed"
+      ],
+      "type": "object"
+    },
+    "SealedTag": {
+      "description": "An opaque, versioned equality tag.",
+      "type": "string"
+    },
+    "SelfKeyEnvelope": {
+      "properties": {
+        "envelope": {
+          "type": "string"
+        },
+        "g": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "intentId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "intentId",
+        "g",
+        "envelope"
+      ],
+      "type": "object"
+    },
+    "ShareForkOpened": {
+      "description": "The share link of a Pane the guest forked, opened in this browser.",
+      "properties": {
+        "keyShareId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "shareId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shareId",
+        "keyShareId"
+      ],
+      "type": "object"
+    },
+    "ShareOpenRequest": {
+      "description": "Opens a share link in this browser. A `write` link needs the guest's name.",
+      "properties": {
+        "guestName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "token"
+      ],
+      "type": "object"
+    },
+    "ShareOpenResult": {
+      "oneOf": [
+        {
+          "description": "This browser is the link's guest until the window closes; `/shares/{shareId}` shows it.",
+          "properties": {
+            "shareId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "status": {
+              "const": "opened",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "shareId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The link lets its guests write; it opens once they give a name.",
+          "properties": {
+            "status": {
+              "const": "nameRequired",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ShareView": {
+      "description": "What a guest's page shows of the shared Pane.",
+      "properties": {
+        "expiresAt": {
+          "type": "string"
+        },
+        "guestName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hostOnline": {
+          "description": "The Pane's Host is connected; the conversation lives only there.",
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "keyShareId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/PaneShareMode"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "paneId",
+        "mode",
+        "keyShareId",
+        "expiresAt",
+        "hostOnline"
+      ],
+      "type": "object"
+    },
+    "SignedManifest": {
+      "description": "A Daemon release manifest and its signature, as the release publishes them.",
+      "properties": {
+        "signature": {
+          "description": "The base64 Ed25519 signature: the release's `.sig` file.",
+          "type": "string"
+        },
+        "text": {
+          "description": "The manifest exactly as signed.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "signature"
+      ],
+      "type": "object"
+    },
+    "SplitAxis": {
+      "enum": [
+        "horizontal",
+        "vertical"
+      ],
+      "type": "string"
+    },
+    "StoredClosedItem": {
+      "properties": {
+        "closedAt": {
+          "type": "string"
+        },
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ClosedItemKind"
+        },
+        "paneCount": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "summary": {
+          "$ref": "#/$defs/Sealed"
+        }
+      },
+      "required": [
+        "id",
+        "daemonId",
+        "kind",
+        "paneCount",
+        "closedAt",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "StoredDaemonProjection": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "lastSeenAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "sleeping": {
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/DaemonConnectionStatus"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "status"
+      ],
+      "type": "object"
+    },
+    "StoredIdentity": {
+      "properties": {
+        "aiDescription": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aiTitle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "manualTitle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nativeTitle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nativeTitleNamed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "nativeTitleNamed"
+      ],
+      "type": "object"
+    },
+    "StoredIdentityView": {
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "fields": {
+          "$ref": "#/$defs/StoredIdentity"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "revision": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "daemonId",
+        "fields",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "StoredPaneContent": {
+      "properties": {
+        "sealed": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sessionTag": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SealedTag"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "structure": {
+          "$ref": "#/$defs/PaneStructure"
+        },
+        "subagentTag": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SealedTag"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "structure"
+      ],
+      "type": "object"
+    },
+    "Tab": {
+      "properties": {
+        "forked": {
+          "description": "Whether to use the fork label when the device opens an unnamed item.",
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "layout": {
+          "$ref": "#/$defs/LayoutNode"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "panes": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Pane"
+          },
+          "type": "object"
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "workspaceId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "workspaceId",
+        "revision",
+        "panes",
+        "layout"
+      ],
+      "type": "object"
+    },
+    "TerminalCommand": {
+      "description": "The executable a Terminal Pane runs in its foreground instead of its shell. Only the name is\nshared, never arguments or environment.",
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "paneId",
+        "command"
+      ],
+      "type": "object"
+    },
+    "TerminalDirectory": {
+      "description": "The working directory of a Terminal Pane's shell, with the Host user's home directory written\nas `~`, the way shell prompts show it.",
+      "properties": {
+        "directory": {
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "paneId",
+        "directory"
+      ],
+      "type": "object"
+    },
+    "TerminalLoopbackRoute": {
+      "properties": {
+        "expiresAt": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ticket": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "ticket",
+        "expiresAt"
+      ],
+      "type": "object"
+    },
+    "TerminalRouteDescriptor": {
+      "description": "The direct routes a Terminal attachment may try besides the `/ws/terminals` relay.",
+      "properties": {
+        "loopback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TerminalLoopbackRoute"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "TerminalRouteRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attachmentId"
+      ],
+      "type": "object"
+    },
+    "Versions": {
+      "description": "`GET /api/versions`: the running builds, the newest releases and every Host's Daemon.",
+      "properties": {
+        "daemons": {
+          "additionalProperties": {
+            "$ref": "#/$defs/DaemonVersion"
+          },
+          "type": "object"
+        },
+        "latestAndroid": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReleaseVersion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Newest published Android app release. Clients compare apps with `Releases` instead."
+        },
+        "latestDaemon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReleaseVersion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "server": {
+          "$ref": "#/$defs/BuildVersion"
+        },
+        "web": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildVersion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "server",
+        "daemons"
+      ],
+      "type": "object"
+    },
+    "Workspace": {
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "forked": {
+          "description": "Whether to use the fork label when the device opens an unnamed item.",
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "tabIds": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "daemonId",
+        "revision",
+        "tabIds"
+      ],
+      "type": "object"
+    },
+    "WorkspaceIndex": {
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "workspaceIds": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "revision",
+        "workspaceIds"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://stoa.invalid/schema/v3-http-api.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/HostKeyView"
+    },
+    {
+      "$ref": "#/$defs/KeyResetView"
+    },
+    {
+      "$ref": "#/$defs/HostRpcRequest"
+    },
+    {
+      "$ref": "#/$defs/HostRpcResult"
+    },
+    {
+      "$ref": "#/$defs/DeviceEncryptionKey"
+    },
+    {
+      "$ref": "#/$defs/SelfKeyEnvelope"
+    },
+    {
+      "$ref": "#/$defs/PairHelloRequest"
+    },
+    {
+      "$ref": "#/$defs/PairAccept"
+    },
+    {
+      "$ref": "#/$defs/HostDeliveryRequest"
+    },
+    {
+      "$ref": "#/$defs/AccessActivity"
+    },
+    {
+      "$ref": "#/$defs/AccessDeviceList"
+    },
+    {
+      "$ref": "#/$defs/AccessDeviceUpdate"
+    },
+    {
+      "$ref": "#/$defs/AccessInvite"
+    },
+    {
+      "$ref": "#/$defs/AccessInviteRequest"
+    },
+    {
+      "$ref": "#/$defs/AccessRedeemRequest"
+    },
+    {
+      "$ref": "#/$defs/AccessRedeemResult"
+    },
+    {
+      "$ref": "#/$defs/AgentOutcomeHandle"
+    },
+    {
+      "$ref": "#/$defs/AgentOutcomeRead"
+    },
+    {
+      "$ref": "#/$defs/AgentPaneNotificationsUpdate"
+    },
+    {
+      "$ref": "#/$defs/AgentSearchRequest"
+    },
+    {
+      "$ref": "#/$defs/AgentSearchResult"
+    },
+    {
+      "$ref": "#/$defs/AppHandoff"
+    },
+    {
+      "$ref": "#/$defs/AuthStatus"
+    },
+    {
+      "$ref": "#/$defs/ClientInstallationReceipt"
+    },
+    {
+      "$ref": "#/$defs/ClientInstallationRequest"
+    },
+    {
+      "$ref": "#/$defs/ClosedItemSearchRequest"
+    },
+    {
+      "$ref": "#/$defs/ClosedItemSearchResult"
+    },
+    {
+      "$ref": "#/$defs/ClosedItemSummary"
+    },
+    {
+      "$ref": "#/$defs/StoredClosedItem"
+    },
+    {
+      "$ref": "#/$defs/DaemonMaintenance"
+    },
+    {
+      "$ref": "#/$defs/DaemonMaintenanceRequest"
+    },
+    {
+      "$ref": "#/$defs/ErrorResponse"
+    },
+    {
+      "$ref": "#/$defs/HostAgentInventory"
+    },
+    {
+      "$ref": "#/$defs/HostAgentsRequest"
+    },
+    {
+      "$ref": "#/$defs/HostJobsRequest"
+    },
+    {
+      "$ref": "#/$defs/GitQueryRequest"
+    },
+    {
+      "$ref": "#/$defs/ConversationRequest"
+    },
+    {
+      "$ref": "#/$defs/ConversationState"
+    },
+    {
+      "$ref": "#/$defs/ConversationEvent"
+    },
+    {
+      "$ref": "#/$defs/HostJobsResponse"
+    },
+    {
+      "$ref": "#/$defs/HostPreviewOpenRequest"
+    },
+    {
+      "$ref": "#/$defs/HostPreviewSession"
+    },
+    {
+      "$ref": "#/$defs/PreviewAddress"
+    },
+    {
+      "$ref": "#/$defs/SavePreviewAddress"
+    },
+    {
+      "$ref": "#/$defs/IdentityRename"
+    },
+    {
+      "$ref": "#/$defs/IdentityRenameReceipt"
+    },
+    {
+      "$ref": "#/$defs/IdentityView"
+    },
+    {
+      "$ref": "#/$defs/StoredIdentityView"
+    },
+    {
+      "$ref": "#/$defs/BootstrapSnapshot"
+    },
+    {
+      "$ref": "#/$defs/InstallSessionPollResponse"
+    },
+    {
+      "$ref": "#/$defs/InstallSessionSummary"
+    },
+    {
+      "$ref": "#/$defs/InstallApprovalRequest"
+    },
+    {
+      "$ref": "#/$defs/AccessInvitePreviewRequest"
+    },
+    {
+      "$ref": "#/$defs/AccessInvitePreview"
+    },
+    {
+      "$ref": "#/$defs/InstallApproval"
+    },
+    {
+      "$ref": "#/$defs/DeviceMessageRequest"
+    },
+    {
+      "$ref": "#/$defs/DeviceMessageList"
+    },
+    {
+      "$ref": "#/$defs/MutationReceipt"
+    },
+    {
+      "$ref": "#/$defs/PaneShareCreateRequest"
+    },
+    {
+      "$ref": "#/$defs/PaneShareCreated"
+    },
+    {
+      "$ref": "#/$defs/PaneShareList"
+    },
+    {
+      "$ref": "#/$defs/Releases"
+    },
+    {
+      "$ref": "#/$defs/ShareForkOpened"
+    },
+    {
+      "$ref": "#/$defs/ShareOpenRequest"
+    },
+    {
+      "$ref": "#/$defs/ShareOpenResult"
+    },
+    {
+      "$ref": "#/$defs/ShareView"
+    },
+    {
+      "$ref": "#/$defs/TerminalRouteDescriptor"
+    },
+    {
+      "$ref": "#/$defs/TerminalRouteRequest"
+    },
+    {
+      "$ref": "#/$defs/Versions"
+    }
+  ],
+  "description": "Every other HTTP request and response body Web sends or reads. Web casts them without a\nvalidator; bodies with a root of their own (bootstrap, mutation, Agent route, Git result) are\nnot repeated.",
+  "title": "HttpApiBody"
+}

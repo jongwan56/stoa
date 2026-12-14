@@ -1,0 +1,27 @@
+{
+  "actions": {
+    "newWorkspace": "New Workspace",
+    "newTab": "New Terminal Tab",
+    "reopenClosed": "Reopen closed item",
+    "closePane": "Close Pane",
+    "splitHorizontal": "Split left and right",
+    "splitVertical": "Split top and bottom",
+    "settings": "Settings",
+    "handleAndNext": "Handle and go to next agent",
+    "nextAttention": "Next agent to check",
+    "previousTab": "Previous Tab",
+    "nextTab": "Next Tab"
+  },
+  "groups": {
+    "workspace": "Workspaces and Tabs",
+    "pane": "Panes",
+    "agent": "Agents",
+    "agentPane": "Agent Pane"
+  },
+  "unassigned": "None",
+  "prefix": {
+    "label": "Shortcut keys",
+    "title": "Press the next key",
+    "footer": "Esc to cancel · Closes in 3 seconds"
+  }
+}

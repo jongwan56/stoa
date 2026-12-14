@@ -1,0 +1,41 @@
+{
+  "$id": "https://stoa.invalid/schema/v3-agent-direct-auth.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "properties": {
+        "ticket": {
+          "type": "string"
+        },
+        "type": {
+          "const": "authorize",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "ticket"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "expiresAt": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "const": "authorized",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "expiresAt"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "AgentDirectAuth"
+}

@@ -1,0 +1,32 @@
+{
+  "agentHost": {
+    "generation": 113,
+    "inputs": {
+      "apps/daemon/src/agent_host/acp_terminals.rs": "f75f6533850c09a0ce2b7645f85ea224b11c251456fb2840577c00189ad7e4ba",
+      "apps/daemon/src/agent_host/server.rs": "a0cb996be9a6c44b8f8c20cda91b65d74e5ffe1cc30770ae5be8a2ef78a80928",
+      "apps/daemon/src/agent_host/wire.rs": "4e0d913d64132ee392d24116a280dad2f03329b6e581de85075ce822cb6ba4ff",
+      "apps/daemon/src/error.rs": "695a98077d5b7767a27a835633b747928dced96513b73bfa853acc4260d8c12b",
+      "apps/daemon/src/local_wire.rs": "ff8deb9219ab5d69f9cf7e267afbb502649cce5046b0e4d8d3d12ff09b0a54a9",
+      "apps/daemon/src/native_stdio.rs": "931e35ceeab8ff4e0579782fa4d842dc4ee02c2cb15abb6c66eec2fe1687d1b0",
+      "apps/daemon/src/process.rs": "c303bc8ead7815d4556a368d3c0b2b61818d4c113fecb0bb68a66ba6abf8aa9e",
+      "apps/daemon/src/telemetry/exporter.rs": "3e7cf13e4b7e6c3f4481e50301246821bf01f7cef11998d3d59c24b9aa52cd6a",
+      "crates/telemetry/export-attributes.json": "a68e9c60fff74e30e4d3069ade7b3c1d94f5dd2e089f8f9c5283357313b78b41",
+      "crates/telemetry/src/export_policy.rs": "d1e9df02ff6dd12206b0a30a55101294398ea677ece2fa0f05ac68b21db4b5d1",
+      "crates/telemetry/src/lib.rs": "0981e6fef67e0bc08a3873ebb18b7d5c674e9c91ae1b2783f90d6578e396a607"
+    }
+  },
+  "terminalHost": {
+    "generation": 7,
+    "inputs": {
+      "apps/daemon/src/error.rs": "695a98077d5b7767a27a835633b747928dced96513b73bfa853acc4260d8c12b",
+      "apps/daemon/src/local_wire.rs": "ff8deb9219ab5d69f9cf7e267afbb502649cce5046b0e4d8d3d12ff09b0a54a9",
+      "apps/daemon/src/process.rs": "c303bc8ead7815d4556a368d3c0b2b61818d4c113fecb0bb68a66ba6abf8aa9e",
+      "apps/daemon/src/resources.rs": "ff7c5a5cbc84769d69c51c0ee541ab3d1cf0f66be250bd9c9e637f40ccb9c8cc",
+      "apps/daemon/src/terminal_host/server.rs": "ddb18527017457b31126214938a0f8fe506abddd20252571cc432f4bf75049d4",
+      "apps/daemon/src/terminal_host/shell.rs": "8fc181da755be4b6987782e02e2b48b5923e3433ca569b60dc66ebdfc95c56ed",
+      "apps/daemon/src/terminal_host/wire.rs": "8db44392bcf441900307d0cc67dcf0e3388dc800fb2c8a9bd37d6ecb40a67ff8",
+      "apps/daemon/src/terminal_host/workloads.rs": "1a1fb5f39b231bfa8072d6a5933670c5f5b9f608c8f81244e7aa9791727d447e",
+      "stoa_protocol::TERMINAL_COMMAND_MAX_CHARS": 64
+    }
+  }
+}

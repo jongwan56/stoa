@@ -1,0 +1,29 @@
+[package]
+name = "stoa-protocol"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = []
+schema = ["dep:schemars", "stoa-domain/schema"]
+
+[dependencies]
+base64.workspace = true
+schemars = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+stoa-domain = { path = "../domain" }
+stoa-text = { path = "../text" }
+url.workspace = true
+uuid.workspace = true
+
+[[bin]]
+name = "export-schema"
+path = "src/bin/export-schema.rs"
+required-features = ["schema"]
+
+[lints]
+workspace = true

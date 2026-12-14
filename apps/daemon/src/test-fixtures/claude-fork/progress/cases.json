@@ -1,0 +1,27 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-before-cycle",
+    "upToMessageId": "00000003-0000-4000-8000-000000000007",
+    "title": "Before the progress cycle"
+  },
+  {
+    "name": "up-to-progress-entry",
+    "upToMessageId": "00000003-0000-4000-8000-000000000005",
+    "title": "At a progress entry"
+  },
+  {
+    "name": "up-to-after-cycle",
+    "upToMessageId": "00000003-0000-4000-8000-00000000000b",
+    "title": "After the progress cycle"
+  },
+  {
+    "name": "up-to-leading-progress",
+    "upToMessageId": "00000003-0000-4000-8000-000000000001",
+    "title": "Only a progress entry"
+  }
+]

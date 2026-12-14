@@ -1,0 +1,246 @@
+{
+  "search": {
+    "queryTooLong": "The search text is too long."
+  },
+  "closedItems": {
+    "loadFailed": "Couldn't load closed items."
+  },
+  "preview": {
+    "fileNotAllowed": "This file isn't allowed in a preview.",
+    "checkAddress": "Check the preview address.",
+    "wrongPane": "This isn't the preview's Pane.",
+    "enterLocalhost": "Enter a localhost address.",
+    "loopbackOnly": "Only Host-local addresses like http://localhost:port can be opened.",
+    "portRequired": "A valid port is required.",
+    "addressTooLong": "The address is too long."
+  },
+  "pane": {
+    "directoryNotFound": "Couldn't find the working directory.",
+    "directoryUnchecked": "Couldn't check the working directory",
+    "gitRepositoryNotFound": "Couldn't find a Git repository in {{path}}.",
+    "unknownProvider": "Unknown agent provider.",
+    "kind": {
+      "browser": "Web preview"
+    }
+  },
+  "maintenance": {
+    "busy": "Another Host maintenance operation is already in progress.",
+    "running": {
+      "upgrade": "Checking the signed release and preparing to install it.",
+      "restartDaemon": "Restarting Stoa on the Host while agents and Terminals keep running.",
+      "restartAllHosts": "Force restarting Stoa on the Host. Running agents and Terminals will stop.",
+      "restartAgentHosts": "Restarting Stoa on the Host and replacing the agent process while Terminals keep running.",
+      "restartTerminalHost": "Restarting Stoa on the Host and replacing the Terminal process while agents keep running."
+    },
+    "complete": "Host maintenance is complete.",
+    "applying": "Switching to the new version.",
+    "startFailed": {
+      "upgrade": "Couldn't start the Host update: {{error}}",
+      "restartDaemon": "Couldn't start the Host restart: {{error}}",
+      "restartAllHosts": "Couldn't start the force restart of all processes: {{error}}",
+      "restartAgentHosts": "Couldn't start replacing the agent process: {{error}}",
+      "restartTerminalHost": "Couldn't start replacing the Terminal process: {{error}}"
+    },
+    "failed": {
+      "upgrade": {
+        "exitCode": "The Host update failed (exit code {{code}}){{detail}}",
+        "noExitCode": "The Host update failed (no exit code){{detail}}"
+      },
+      "restartDaemon": {
+        "exitCode": "The Host restart failed (exit code {{code}}){{detail}}",
+        "noExitCode": "The Host restart failed (no exit code){{detail}}"
+      },
+      "restartAllHosts": {
+        "exitCode": "The force restart of all processes failed (exit code {{code}}){{detail}}",
+        "noExitCode": "The force restart of all processes failed (no exit code){{detail}}"
+      },
+      "restartAgentHosts": {
+        "exitCode": "Replacing the agent process failed (exit code {{code}}){{detail}}",
+        "noExitCode": "Replacing the agent process failed (no exit code){{detail}}"
+      },
+      "restartTerminalHost": {
+        "exitCode": "Replacing the Terminal process failed (exit code {{code}}){{detail}}",
+        "noExitCode": "Replacing the Terminal process failed (no exit code){{detail}}"
+      }
+    }
+  },
+  "notice": {
+    "label": {
+      "background": "In progress",
+      "finished": "Done",
+      "response": "New response",
+      "permission": "Question",
+      "error": "Error"
+    },
+    "body": {
+      "background": "The agent will continue when its background work finishes.",
+      "finished": "The work is done. Check the result.",
+      "response": "Check the new response.",
+      "permission": "A question has arrived. Take a look.",
+      "error": "An error occurred. Take a look."
+    }
+  },
+  "git": {
+    "outputTooLarge": "Git output is too large. Narrow what you're looking at.",
+    "timedOut": "The Git lookup timed out.",
+    "busy": "A Git lookup is in progress. Try again in a moment.",
+    "newFilesListedOnly": "New files are only listed.",
+    "fileChanged": "The file's status changed. Refresh.",
+    "fileTypeUnsupported": "Preview isn't supported for this file type.",
+    "fileTooLargeOrOutside": "The file is too large or outside the repository.",
+    "fileTooLarge": "The file is too large.",
+    "binaryFile": "Binary file",
+    "commitInvalid": "This isn't a valid commit ID.",
+    "historyInvalid": "Couldn't read the Git history.",
+    "networkBusy": "Another Git transfer is in progress.",
+    "operationMismatch": "This request reuses the ID of another Git operation. Refresh and try again.",
+    "headChanged": "The current branch or HEAD changed. Refresh and try again.",
+    "fetched": "Fetched",
+    "branchRequired": "A current local branch is required.",
+    "upstreamInvalid": "Check this branch's upstream settings.",
+    "pullLocalChanges": "There are local changes. Clean them up before pulling.",
+    "pulled": "Pulled (fast-forward)",
+    "pushed": "Pushed"
+  },
+  "agent": {
+    "processEnded": "The agent process has ended.",
+    "exitCode": "The agent process ended with exit code {{code}}.",
+    "endedBySignal": "The agent process was ended by signal {{signal}}.",
+    "requestNotDelivered": "Couldn't pass the request to the agent.",
+    "alreadyOpen": "This agent connection is already open.",
+    "claudeResponseTooLarge": "Claude Code's response is too large.",
+    "claudeControlUnanswered": "Claude Code didn't answer the {{request}} request.",
+    "inputNotDelivered": "Couldn't pass input to the agent process.",
+    "claudeInputClosed": "Claude Code's input is closed.",
+    "claudeInputTimedOut": "Sending input to Claude Code timed out.",
+    "disconnected": "The agent closed the connection before answering.",
+    "inputTimedOut": "Sending input to the agent timed out.",
+    "responseTimedOut": "The agent's {{request}} response timed out.",
+    "itemTooLarge": "An item in this conversation is larger than the Host can send, so it isn't shown.",
+    "paneNotFound": "Couldn't find this Pane's agent on this Host.",
+    "directoryUnknown": "The agent's working directory isn't known yet. Try again in a moment.",
+    "sessionClosed": "This Pane's agent session has closed.",
+    "responseTooLarge": "The agent's response is too large.",
+    "unsupportedRequest": "This Host doesn't support {{method}} requests"
+  },
+  "agentHost": {
+    "sessionNotRunning": "This Pane's session isn't running in the Agent Host. Wait until it reconnects.",
+    "inputClosed": "The agent's input is closed.",
+    "inputTaskEnded": "The agent's input task has ended.",
+    "terminalNotFound": "Couldn't find the ACP terminal.",
+    "terminalEnded": "The ACP terminal has ended.",
+    "updateRequired": "The Agent Host needs an update. After your work is done, replace the Agent Host to resume from the saved conversation.",
+    "unreachable": "Couldn't connect to the Agent Host",
+    "noAnswer": "Didn't get an answer from the Agent Host"
+  },
+  "errors": {
+    "agentRecovering": "Reconnecting to the agent session. Try again in a moment.",
+    "serverRequest": "Couldn't complete the Server request.",
+    "connection": "Couldn't complete the connection.",
+    "data": "Couldn't read the data.",
+    "url": "That isn't a valid URL.",
+    "localData": "Couldn't process local data."
+  },
+  "attachment": {
+    "missing": "The attached file is missing or has changed. Attach it again.",
+    "changed": "The attached file's contents have changed. Attach it again.",
+    "unreadable": "Couldn't read the attached file",
+    "unsaved": "Couldn't save the attached file on the Host"
+  },
+  "download": {
+    "expired": "The download request expired. Try again.",
+    "filesOnly": "Only files can be downloaded."
+  },
+  "jobs": {
+    "upgradeWaitsForShellWork_one": "Waiting for {{count}} running shell job or gate to finish. The upgrade will run again after it ends.",
+    "upgradeWaitsForShellWork_other": "Waiting for {{count}} running shell jobs or gates to finish. The upgrade will run again after they end.",
+    "notFound": "Couldn't find the automation.",
+    "webhookUnencrypted": "Webhook requests pass through the Server without encryption.",
+    "run": {
+      "paneUnavailable": "The agent's Pane became unavailable.",
+      "paneClosed": "The agent's Pane closed before its turn finished.",
+      "turnFailed": "The agent's turn failed.",
+      "turnInterrupted": "The agent's turn was interrupted.",
+      "agentEventsEnded": "The Host stopped following the agent before its turn finished.",
+      "targetPaneMissing": "The automation doesn't name a Pane to send to.",
+      "targetPaneChanged": "The target Pane changed before the run started. No prompt was sent.",
+      "targetPaneClosed": "Pane {{pane}} is closed, and there's no saved session to resume.",
+      "commandTimedOut": "The command timed out after {{seconds}} seconds.",
+      "commandExited": "The command exited with code {{code}}.",
+      "commandSignaled": "The command was ended by a signal.",
+      "definitionRemoved": "The automation's file was removed before the run started.",
+      "hostRestarted": "The Host restarted before the run finished.",
+      "shellStartFailed": "Couldn't start the shell command: {{error}}",
+      "worktreeFailed": "Couldn't create the Git worktree: {{error}}"
+    },
+    "skip": {
+      "gateTimedOut": "The gate timed out after {{seconds}} seconds.",
+      "gateExited": "The gate exited with code {{code}}.",
+      "gateExitedWith": "The gate exited with code {{code}}: {{detail}}",
+      "gateSignaled": "The gate was ended by a signal.",
+      "gateSignaledWith": "The gate was ended by a signal: {{detail}}",
+      "gateNoOutput": "The gate printed nothing.",
+      "gateUnchanged": "The gate's output hasn't changed.",
+      "gateNoNewLines": "The gate's output has no new lines.",
+      "gateError": "The gate couldn't run: {{error}}",
+      "expired": "The automation has expired.",
+      "maxRuns": "The automation reached its maxRuns ({{limit}}).",
+      "dailyLimit": "The automation reached today's dailyLimit ({{limit}}).",
+      "overlap": "The previous run is still going, and overlap is `skip`.",
+      "chainTooDeep": "The chain of automations is deeper than {{limit}}."
+    },
+    "definition": {
+      "fileUnreadable": "Couldn't read the file's details: {{error}}",
+      "fileNotText": "Couldn't read the file as UTF-8 text: {{error}}",
+      "fileTooLarge": "The job file is larger than {{limit}} KiB.",
+      "duplicateId": "Another job file already uses the ID `{{id}}`.",
+      "duplicateName": "Another job file already uses the name `{{name}}`.",
+      "frontMatterMissing": "A job file must begin with YAML front matter (`---`).",
+      "frontMatterUnterminated": "The YAML front matter isn't closed with `---`.",
+      "frontMatterInvalid": "The job front matter is invalid: {{error}}",
+      "frontMatterUnwritable": "Couldn't write the job front matter: {{error}}",
+      "nameLength": "The job name must be 1 to {{max}} characters.",
+      "nameControl": "The job name can't contain control characters.",
+      "bodyTooLarge": "The prompt body is larger than {{limit}} KiB.",
+      "everyRange": "schedule.every must be between 1m and 31d (got `{{value}}`).",
+      "everyWhole": "schedule.every must be whole minutes, hours or days (got `{{value}}`).",
+      "scheduleBoth": "schedule can't set both `cron` and `every`.",
+      "scheduleNeither": "schedule needs either `cron` or `every`.",
+      "filePathEmpty": "file.path can't be empty.",
+      "fileGlobInvalid": "file.glob `{{pattern}}` is invalid: {{error}}",
+      "fileEventsEmpty": "file.events must list at least one event (create, modify, delete).",
+      "fileDebounceRange": "file.debounce must be between 500ms and 5m (got `{{value}}`).",
+      "jobTriggerEmpty": "jobTrigger.job can't be empty.",
+      "webhookVerifyEmpty": "webhook.verify can't be empty when it's set.",
+      "gateCommandEmpty": "gate.command can't be empty.",
+      "gateTimeoutRange": "gate.timeout must be between 1s and {{max}}s (got `{{value}}`).",
+      "openNeedsAgent": "target `open` needs `agent` (such as `claude`, `codex` or `antigravity`).",
+      "openNeedsCwd": "target `open` needs `cwd`.",
+      "openNeedsBody": "target `open` needs a prompt body.",
+      "paneNeedsPane": "target `pane` needs `pane` (the target Pane's ID).",
+      "paneNeedsBody": "target `pane` needs a prompt body.",
+      "paneWorktree": "isolation `worktree` doesn't work with target `pane`.",
+      "notificationsOpenOnly": "`notifications` works only with target `open`.",
+      "commandNeedsCommand": "target `command` needs `command`.",
+      "commandNeedsCwd": "target `command` needs `cwd`.",
+      "dailyLimitZero": "dailyLimit must be at least 1.",
+      "maxRunsRange": "maxRuns must be between 1 and {{max}}.",
+      "durationUnit": "The duration `{{value}}` needs a unit: ms, s, m, h or d.",
+      "durationNumber": "The duration `{{value}}` has an invalid number.",
+      "durationZero": "The duration `{{value}}` must be greater than zero.",
+      "durationOverflow": "The duration `{{value}}` is too long.",
+      "timezoneInvalid": "The timezone `{{name}}` is invalid: {{error}}",
+      "cronInvalid": "The cron expression `{{expression}}` is invalid: {{error}}",
+      "timestampInvalid": "`{{value}}` isn't an RFC 3339 timestamp.",
+      "relativeTimeTooFar": "The relative time is too far away.",
+      "timeOutOfRange": "The time is out of range: {{error}}"
+    }
+  },
+  "install": {
+    "setupCodeNeeded": "This Server has no Hosts yet, so it registers its first one with the setup code it wrote to its log.",
+    "setupCodeWrong": "That setup code is wrong or was already used. Enter the latest code from the Server's log.",
+    "setupCodePrompt": "Setup code: ",
+    "setupCodeMissing": "This Server has no Hosts yet, so it registers its first one with the setup code it wrote to its log. Run this again with --setup-code <code>.",
+    "setupCodeRejected": "The setup code is wrong or was already used. Run this again with --setup-code and the latest code from the Server's log."
+  }
+}

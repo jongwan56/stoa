@@ -1,0 +1,47 @@
+{
+  "status": {
+    "connecting": "Connecting to the Terminal…",
+    "reconnecting": "Reconnecting to the Terminal…",
+    "hostKeyRotating": "The Host is changing its key",
+    "hostKeyChecking": "Checking the Host key again",
+    "unavailable": "Couldn't open the Terminal connection.",
+    "restoringState": "Restoring Terminal state…",
+    "resyncing": "Resyncing output order…",
+    "restoringScreen": "Restoring the Terminal screen…",
+    "exited": "The Terminal process exited.",
+    "exitedWithCode": "The Terminal process exited (code {{code}}).",
+    "unrecoverable": "This Terminal's screen can no longer be recovered.",
+    "invalidData": "The Terminal data has an invalid format.",
+    "starting": "Starting a new Terminal…"
+  },
+  "restart": "Start new Terminal",
+  "clipboard": {
+    "denied": "Can't access the clipboard. Check the browser's permissions and try again.",
+    "copy": "Copy",
+    "paste": "Paste",
+    "remoteCopy": "You can copy the text the Terminal sent.",
+    "dismissRequest": "Dismiss clipboard request"
+  },
+  "search": {
+    "field": "Search Terminal output",
+    "previous": "Previous match",
+    "next": "Next match",
+    "close": "Close search"
+  },
+  "keyboard": {
+    "open": "Terminal keyboard",
+    "label": "Terminal on-screen keyboard",
+    "moreKeys": "More Terminal keys",
+    "systemKeyboard": "Switch to system keyboard",
+    "hide": "Hide keyboard",
+    "navigationKeys": "Terminal helper keys",
+    "symbolsLayout": "More symbols",
+    "numbersLayout": "Numbers",
+    "capsLock": "Shift, caps lock",
+    "lettersLayout": "Letters",
+    "numbersAndSymbolsLayout": "Numbers and symbols"
+  },
+  "links": {
+    "remoteHostFile": "Terminal links can't open files on a Host on another computer. Right-click to copy the path."
+  }
+}

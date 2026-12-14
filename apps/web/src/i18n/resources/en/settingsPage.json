@@ -1,0 +1,103 @@
+{
+  "page": {
+    "title": "Settings",
+    "backToSettings": "Back to Settings",
+    "backToAbout": "Back to About",
+    "close": "Close settings",
+    "hostMissing": "This Host was deleted or can't be accessed.",
+    "manage": "Manage settings",
+    "hosts": "Hosts"
+  },
+  "destinations": {
+    "device": {
+      "label": "You and this device",
+      "description": "Set your name, this device, its notifications and its registration."
+    },
+    "display": {
+      "label": "Display and input",
+      "description": "Set how Stoa looks and takes input on this device."
+    },
+    "about": {
+      "label": "About",
+      "description": "See Stoa's version and updates, apps for other devices and keyboard shortcuts."
+    },
+    "shortcuts": {
+      "label": "Keyboard shortcuts",
+      "description": "Stoa's keyboard shortcuts, written the way this device shows keys."
+    }
+  },
+  "save": {
+    "saved": "Settings saved.",
+    "failed": "Couldn't save settings."
+  },
+  "display": {
+    "appearance": "Appearance",
+    "theme": {
+      "label": "Theme",
+      "description": "System follows this device's light or dark setting.",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "terminal": {
+      "title": "Terminal",
+      "themeDescription": "App theme follows Stoa's current light or dark look.",
+      "appTheme": "App theme",
+      "font": "Font",
+      "fontDescription": "Enter the name of a font installed on this device.",
+      "size": "Size"
+    },
+    "links": {
+      "title": "Links",
+      "webLinks": "Open web links in",
+      "webLinksDescription": "Where web links in agents and Terminals open when clicked. Right-click or long-press a link to open it elsewhere.",
+      "pane": "Stoa browser Pane",
+      "external": "External browser"
+    },
+    "language": {
+      "label": "Language",
+      "description": "Automatic follows this device's language. The page opens again in the new language.",
+      "automatic": "Automatic"
+    }
+  },
+  "device": {
+    "title": "This device",
+    "temporary": "Temporary access. It ends when you close the browser or after 2 hours without use.",
+    "registered": "This device is unregistered after 14 days without use.",
+    "saveFailed": "Couldn't save device settings.",
+    "personName": {
+      "label": "Your name",
+      "description": "The name your devices share. Devices appear as 'your name's device name'.",
+      "placeholder": "Name"
+    },
+    "name": {
+      "label": "Device name",
+      "description": "Appears as '{{name}}' in the device list of Host settings."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "notifyAll": "Get notifications from all agents",
+    "notifyAllDescription": "When off, you're notified only of work you asked for. When on, this device is notified of every task that finishes on any of its Hosts.",
+    "agentDefault": "Notifications for new agent Panes",
+    "agentDefaultDescription": "The default completion notification for newly opened agent Panes, shared by all your devices. You can change it in each Pane.",
+    "all": "Every completion",
+    "questions": "Questions and approvals only"
+  },
+  "deviceManagement": {
+    "title": "Device management",
+    "addDevice": "Add a device",
+    "addDeviceDescription": "Register a phone or another computer to the same Hosts as this device.",
+    "createInvite": "Create invite",
+    "inviteFailed": "Couldn't create the invite.",
+    "unregisterLabel": "Unregister device",
+    "unregisterDescription": "Unregistering erases this device's Stoa access and activity history. You'll need a new invite to use it again.",
+    "unregister": "Unregister",
+    "unregistering": "Unregistering…",
+    "unregisterFailed": "Couldn't unregister.",
+    "confirmTitle": "Unregister this device?",
+    "confirmTemporary": "Your temporary access ends right away.",
+    "confirmRegistered": "This device disconnects right away. To use it again, get a new invite from another registered device or with stoa daemon pair on the Host.",
+    "cancel": "Cancel"
+  }
+}

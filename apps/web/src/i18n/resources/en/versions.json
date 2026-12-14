@@ -1,0 +1,217 @@
+{
+  "state": {
+    "available": "Upgrade available",
+    "current": "Up to date",
+    "ahead": "Ahead of the latest release",
+    "unknown": "Unknown"
+  },
+  "reloadRequired": "Reload required.",
+  "products": {
+    "desktop": "Desktop app",
+    "android": "Android app"
+  },
+  "hostActivity": {
+    "restarting": "Restarting",
+    "recovering": "Recovering sessions",
+    "updating": "Updating"
+  },
+  "hostNote": {
+    "upgrading": "Stoa on the Host is updating ({{current}} → {{target}}). Try again when it's done.",
+    "upgradingToNew": "Stoa on the Host is updating ({{current}} → new version). Try again when it's done.",
+    "outdatedWithLatest": "Stoa on the Host is out of date ({{current}}, latest {{latest}}). It will update automatically soon.",
+    "outdated": "Stoa on the Host is out of date ({{current}}). It will update automatically soon."
+  },
+  "count": {
+    "runningAgents_one": "{{count}} running agent",
+    "runningAgents_other": "{{count}} running agents",
+    "terminals_one": "{{count}} Terminal",
+    "terminals_other": "{{count}} Terminals",
+    "openTerminals_one": "{{count}} open Terminal",
+    "openTerminals_other": "{{count}} open Terminals"
+  },
+  "webUpdate": {
+    "title": "Update now?",
+    "description": "Stoa reopens to apply the new version. Unsent messages and unsaved input may be lost. Running agents and Terminal work continue on the Host.",
+    "later": "Later",
+    "update": "Update"
+  },
+  "badge": {
+    "unknown": "Version unknown"
+  },
+  "agentWait": {
+    "preparingUpdate": "Preparing to update the agent process.",
+    "openPanes_one": "The {{count}} open Pane moves to the new process when it's idle; a Pane that can't be reopened stays on the old process until it's closed.",
+    "openPanes_other": "The {{count}} open Panes move to the new process when they're idle; Panes that can't be reopened stay on the old process until they're closed.",
+    "incompatiblePanes_one": "The {{count}} open Pane stays disconnected until the process is replaced or the Pane is closed.",
+    "incompatiblePanes_other": "The {{count}} open Panes stay disconnected until the process is replaced or they're closed.",
+    "hostLimit_one": "{{count}} open Pane leaves no room to start a new process, so this waits until every Pane of one process has moved or closed.",
+    "hostLimit_other": "{{count}} open Panes leave no room to start a new process, so this waits until every Pane of one process has moved or closed.",
+    "preparing": "Checking Panes and sessions.",
+    "unknown": "Waiting for the agent process to report what it's doing.",
+    "inPane": {
+      "turn": "Waiting for the task running in the ‘{{pane}}’ Pane to finish.",
+      "background": "Waiting for the background task running in the ‘{{pane}}’ Pane to finish.",
+      "request": "Waiting for an answer to an approval or question in the ‘{{pane}}’ Pane.",
+      "rewind": "Waiting for the next message in the ‘{{pane}}’ Pane to keep its rewind.",
+      "notResumable": "The agent in the ‘{{pane}}’ Pane can't resume its session, so this waits until the Pane is closed."
+    },
+    "inSomePane": {
+      "turn": "Waiting for a task running in a Pane to finish.",
+      "background": "Waiting for a background task running in a Pane to finish.",
+      "request": "Waiting for an answer to an approval or question in a Pane.",
+      "rewind": "Waiting for the next message in a Pane to keep its rewind.",
+      "notResumable": "The agent in a Pane can't resume its session, so this waits until the Pane is closed."
+    },
+    "titleIncompatible": "Keeping an incompatible older agent process",
+    "titleHandover": "Keeping the older agent process",
+    "titleWaiting": "Agent process update waiting",
+    "since": "Since {{time}}",
+    "copyReplaceCommand": "Copy the command to replace the agent process",
+    "connected": "Until it's replaced, open Panes keep working on the existing process.",
+    "disconnected": "Until it's replaced, open Panes stay disconnected."
+  },
+  "process": {
+    "generation": "Compatibility version {{generation}}",
+    "generationTarget": "Compatibility version {{generation}} → {{target}}",
+    "generationMinimum": "Compatibility version {{generation}} (minimum {{minimum}})",
+    "generationTargetMinimum": "Compatibility version {{generation}} → {{target}} (minimum {{minimum}})"
+  },
+  "host": {
+    "title": "Updates",
+    "version": "Stoa version",
+    "newVersion": "New version {{version}}",
+    "cannotCheck": "Can't check",
+    "update": "Update",
+    "requestFailed": "Couldn't start the request.",
+    "manualUpgrade": "To manage it from the app, first update Stoa on the Host.",
+    "copyUpgradeCommand": "Copy update command",
+    "advanced": "Advanced",
+    "restartDescription": "Work running in agents and Terminals continues.",
+    "restart": "Restart",
+    "agentProcess": "Agent process",
+    "agentProcessDescription": "Running agent work stops; Terminals keep running.",
+    "replace": "Replace",
+    "terminalKept": "Keeping the older Terminal process",
+    "terminalKeptDescription": "The Terminal process isn't replaced automatically, so existing shells keep running.",
+    "terminalProcess": "Terminal process",
+    "terminalProcessDescription": "Open Terminal shells end; agent work continues.",
+    "allProcesses": "All processes",
+    "allProcessesDescription": "Running agent work and open Terminal shells all end.",
+    "forceRestartAll": "Force restart all processes",
+    "forceRestart": "Force restart",
+    "cancel": "Cancel",
+    "versionInfo": "{{name}} version info",
+    "versionTitle": "{{name}} version"
+  },
+  "maintenance": {
+    "running": "In progress",
+    "succeeded": "Done",
+    "failed": "Failed",
+    "confirm": {
+      "restartAllHosts": "Stop and force restart",
+      "restartAgentHosts": "Replace agent process",
+      "restartTerminalHost": "Replace Terminal process",
+      "other": "Continue"
+    },
+    "title": {
+      "upgrade": "Update Stoa?",
+      "restartDaemon": "Restart Stoa?",
+      "restartAllHosts": "Force restart all processes?",
+      "restartAgentHosts": "Replace the agent process?",
+      "restartTerminalHost": "Replace the Terminal process?",
+      "other": "Manage Host"
+    },
+    "description": {
+      "restartAllHosts": "This can't be undone. {{agents}} will stop and the shell processes of {{terminals}} will end. Unsaved Terminal state can't be recovered.",
+      "restartAgentHosts": "{{agents}} will stop, and saved conversations will reopen in a new agent process. The shell processes of {{openTerminals}} won't be affected.",
+      "restartTerminalHost": "This can't be undone. The shell processes of {{terminals}} will end, and unsaved Terminal state can't be recovered. {{agents}} won't be affected.",
+      "upgrade": "Downloading and installing the signed Stoa update on this Host may take a few minutes. {{agents}} and {{terminals}} will keep running; the screen only waits for the connection briefly while Stoa reconnects.",
+      "restartDaemon": "{{agents}} and {{terminals}} will keep running. The screen briefly waits for the connection until Stoa reconnects."
+    }
+  },
+  "app": {
+    "title": "Version and updates",
+    "otherDevices": "Apps for other devices",
+    "loading": "Loading…",
+    "releasesFailed": "Couldn't load release information.",
+    "noDownloads": "No apps available to download.",
+    "downloadFailed": "Couldn't download the app. Try again in a moment.",
+    "reload": "Reload",
+    "checking": "Checking…",
+    "updateTo": "Update to {{version}}",
+    "update": "Update",
+    "later": "Later",
+    "dialogTitle": "Update the Stoa app?",
+    "dialogDescriptionAndroid": "Updates from {{from}} to {{to}}. Installing closes the app; tap the update notification to open it again. Unsent messages and unsaved input may be lost. Running agents and Terminal work continue on the Host.",
+    "dialogDescription": "Updates from {{from}} to {{to}}. The app restarts after installing. Unsent messages and unsaved input may be lost. Running agents and Terminal work continue on the Host.",
+    "downloadStarted": "Started downloading {{name}}. Check its progress in your notifications and tap it to open when it's done."
+  },
+  "diagnostics": {
+    "title": "Diagnostics",
+    "app": "App",
+    "currentWeb": "Current Web",
+    "deployedWeb": "Deployed Web",
+    "server": "Server",
+    "latestHost": "Latest Stoa for Hosts",
+    "copy": "Copy",
+    "copied": "Diagnostics copied.",
+    "copyFailed": "Couldn't copy. Select the diagnostics and copy them yourself."
+  },
+  "progress": {
+    "checking": "Checking for updates…",
+    "permission": "Turn on ‘Allow from this source’ in Settings, then come back",
+    "downloading": "Downloading…",
+    "downloadingPercent": "Downloading {{percent}}%",
+    "installingWindows": "Updating with the installer…",
+    "installingAndroid": "Installing… The app will close soon",
+    "installing": "Installing…",
+    "confirming": "Tap Update in the Android prompt",
+    "restarting": "Restarting…"
+  },
+  "failure": {
+    "unavailable": "This Server has no update available. You can get the installer from Apps for other devices.",
+    "network": "Couldn't download the update. Check your connection and try again.",
+    "checksum": "The downloaded file didn't match the SHA-256 the Server announced, so it wasn't installed. Try again.",
+    "signatureAndroid": "Android rejected the update because its signature differs from the installed app. You can get the installer from Apps for other devices.",
+    "signature": "Couldn't verify the update file's signature, so it wasn't installed. You can get the installer from Apps for other devices.",
+    "permissionAndroid": "Couldn't update because ‘Install unknown apps’ is off for Stoa. Tap Update again to open the setting. On Samsung devices, this setting can't be changed while Auto Blocker is on.",
+    "permission": "Couldn't update because Stoa isn't allowed to replace the app. You can get the installer from Apps for other devices.",
+    "blocked": "A device policy or security feature (such as Samsung Auto Blocker or Google Play Protect) blocked the installation.",
+    "verification": "Android developer verification blocked the installation.",
+    "aborted": "The update installation was canceled.",
+    "storage": "Not enough storage to install the update.",
+    "busy": "The update is already being installed.",
+    "other": "Couldn't install the update. You can get the installer from Apps for other devices."
+  },
+  "stoaUpdate": {
+    "reloadTooltip": "A new version is out. Reload to keep using Stoa",
+    "reload": "Reload",
+    "appReady": "App update ready · {{version}}",
+    "webReady": "Update ready · {{version}}",
+    "webReadyUnknown": "Update ready · new version"
+  },
+  "paneUpdate": {
+    "failed": "Couldn't request the Host replacement.",
+    "cancel": "Cancel",
+    "badgeOlder": "Older Host",
+    "badgeIncompatible": "Host needs replacing",
+    "agent": {
+      "tooltipMove": "Older agent process (compatibility version {{generation}} → {{target}}) · Click to replace only this Pane",
+      "tooltipMoveIncompatible": "Incompatible older agent process (compatibility version {{generation}} → {{target}}) · Click to replace only this Pane",
+      "moveTitle": "Move only this agent Pane to a new Host?",
+      "moveRunningResumable": "This Pane runs on an older agent process (compatibility version {{generation}} → {{target}}). The current turn in progress will stop. The saved conversation history reopens in the new agent process. Other agent Panes and open Terminals aren't affected.",
+      "moveRunningNotResumable": "This Pane runs on an older agent process (compatibility version {{generation}} → {{target}}). The current turn in progress will stop. This agent can't reopen its session, so it starts a new conversation. Other agent Panes and open Terminals aren't affected.",
+      "moveResumable": "This Pane runs on an older agent process (compatibility version {{generation}} → {{target}}). The conversation history continues in the new agent process. Other agent Panes and open Terminals aren't affected.",
+      "moveNotResumable": "This Pane runs on an older agent process (compatibility version {{generation}} → {{target}}). This agent can't reopen its session, so it starts a new conversation. Other agent Panes and open Terminals aren't affected.",
+      "moveStopAndReplace": "Stop and replace this Pane",
+      "moveReplace": "Replace this Pane",
+      "tooltipRestart": "Older agent process (compatibility version {{generation}} → {{target}}) · Click to replace the agent process",
+      "tooltipRestartIncompatible": "Incompatible older agent process (compatibility version {{generation}} → {{target}}) · Click to replace the agent process",
+      "restartDescription": "This Pane is on an older agent process (compatibility version {{generation}} → {{target}}), and with no free slot it can't be moved on its own. Replacing the agent process stops {{agents}} and reopens their saved conversations. {{openTerminals}} won't be affected."
+    },
+    "terminal": {
+      "tooltipRestart": "Older Terminal process (compatibility version {{generation}} → {{target}}) · Click to replace the Terminal process",
+      "restartDescription": "Running on an older Terminal process (compatibility version {{generation}} → {{target}}). Replacing it ends the shell processes of {{openTerminals}}, and unsaved Terminal state can't be recovered. {{agents}} won't be affected."
+    }
+  }
+}

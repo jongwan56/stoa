@@ -1,0 +1,11 @@
+# Centralize environment variable declarations in `crate::config`.
+# Blocking work keeps the asking device's language through stoa_text::spawn_blocking.
+disallowed-methods = [
+  { path = "std::env::var", reason = "declare and read environment variables in crate::config" },
+  { path = "std::env::var_os", reason = "declare and read environment variables in crate::config" },
+  { path = "tokio::task::spawn_blocking", reason = "use stoa_text::spawn_blocking, which keeps the language of the work in progress" },
+  { path = "tokio::runtime::Handle::spawn_blocking", reason = "use stoa_text::spawn_blocking, which keeps the language of the work in progress" },
+  { path = "tokio::runtime::Runtime::spawn_blocking", reason = "use stoa_text::spawn_blocking, which keeps the language of the work in progress" },
+  { path = "tokio::task::JoinSet::spawn_blocking", reason = "use stoa_text::spawn_blocking, which keeps the language of the work in progress" },
+  { path = "tokio::task::JoinSet::spawn_blocking_on", reason = "use stoa_text::spawn_blocking, which keeps the language of the work in progress" },
+]

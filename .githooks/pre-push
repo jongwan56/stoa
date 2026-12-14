@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Confirms that pushed branch commits passed `mise run verify`.
+# Tag-only and delete-only pushes skip this hook; release scripts verify their target commit directly.
+set -euo pipefail
+
+zero="0000000000000000000000000000000000000000"
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+# Git points hooks in a worktree at its git directory; tests that run Git in their own
+# repositories must not inherit that.
+unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
+  GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX
+
+run_verify() {
+  if command -v bun >/dev/null 2>&1; then
+    bun tooling/verify/index.ts "$@"
+  else
+    mise exec -- bun tooling/verify/index.ts "$@"
+  fi
+}
+
+if [ -t 0 ]; then
+  run_verify
+  exit $?
+fi
+
+head_oid=$(git rev-parse --verify HEAD 2>/dev/null || true)
+worktree_dirty=0
+if [ -n "$(git status --porcelain --untracked-files=normal)" ]; then
+  worktree_dirty=1
+fi
+
+saw_ref=0
+while read -r local_ref local_oid remote_ref remote_oid; do
+  [ -n "${local_ref:-}" ] || continue
+  saw_ref=1
+  if [ "$local_oid" = "$zero" ]; then
+    continue
+  fi
+  case "$remote_ref" in
+    refs/tags/*)
+      continue
+      ;;
+  esac
+
+  base="origin/main"
+  if [ -n "${remote_oid:-}" ] && [ "$remote_oid" != "$zero" ] && git cat-file -e "${remote_oid}^{commit}" 2>/dev/null; then
+    base="$remote_oid"
+  fi
+
+  if git merge-base --is-ancestor "$local_oid" "$base" 2>/dev/null; then
+    continue
+  fi
+
+  if [ "$local_oid" = "$head_oid" ] && [ "$worktree_dirty" -eq 0 ]; then
+    if ! run_verify --confirm "$local_oid" --base "$base" 2>/dev/null; then
+      run_verify --base "$base"
+    fi
+  else
+    if ! run_verify --confirm "$local_oid" --base "$base"; then
+      if [ "$worktree_dirty" -ne 0 ]; then
+        echo "pre-push: worktree has uncommitted changes; commit or stash them so \`mise run verify\` checks the exact pushed commit." >&2
+      fi
+      exit 1
+    fi
+  fi
+done
+
+if [ "$saw_ref" -eq 0 ]; then
+  run_verify
+fi

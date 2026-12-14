@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-agent-close"
+description = "Enables the agent_close command without any pre-configured scope."
+commands.allow = ["agent_close"]
+
+[[permission]]
+identifier = "deny-agent-close"
+description = "Denies the agent_close command without any pre-configured scope."
+commands.deny = ["agent_close"]

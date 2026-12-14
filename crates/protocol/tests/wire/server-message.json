@@ -1,0 +1,396 @@
+{
+  "agentStatus": {
+    "status": {
+      "backgroundTasks": [
+        {
+          "description": "Run the tests",
+          "id": "b1",
+          "kind": "local_bash"
+        }
+      ],
+      "completionKey": "turn-1",
+      "completionTurnId": "turn-1",
+      "paneId": "01900000-0000-7000-8000-000000001002",
+      "pendingQuestion": true,
+      "read": true,
+      "state": "completed"
+    },
+    "type": "agentStatus"
+  },
+  "agentStatus/hostUpdate": {
+    "status": {
+      "hostUpdate": {
+        "canMove": true,
+        "compatible": true,
+        "generation": 98,
+        "resumable": true,
+        "targetGeneration": 99
+      },
+      "paneId": "01900000-0000-7000-8000-000000001002",
+      "pendingQuestion": false,
+      "read": false,
+      "state": "idle"
+    },
+    "type": "agentStatus"
+  },
+  "agentStatus/minimal": {
+    "status": {
+      "paneId": "01900000-0000-7000-8000-000000001002",
+      "pendingQuestion": false,
+      "read": false,
+      "state": "running"
+    },
+    "type": "agentStatus"
+  },
+  "agentStatus/questionsOnly": {
+    "status": {
+      "notifications": "questions",
+      "paneId": "01900000-0000-7000-8000-000000001002",
+      "pendingQuestion": false,
+      "read": false,
+      "state": "idle"
+    },
+    "type": "agentStatus"
+  },
+  "agentStatuses": {
+    "statuses": [
+      {
+        "paneId": "01900000-0000-7000-8000-00000000100a",
+        "pendingQuestion": false,
+        "read": false,
+        "state": "idle"
+      },
+      {
+        "paneId": "01900000-0000-7000-8000-00000000100b",
+        "pendingQuestion": false,
+        "read": false,
+        "state": "failed"
+      },
+      {
+        "paneId": "01900000-0000-7000-8000-00000000100c",
+        "pendingQuestion": false,
+        "read": false,
+        "state": "interrupted"
+      },
+      {
+        "paneId": "01900000-0000-7000-8000-00000000100d",
+        "pendingQuestion": false,
+        "read": false,
+        "state": "recovering"
+      },
+      {
+        "paneId": "01900000-0000-7000-8000-00000000100e",
+        "pendingQuestion": false,
+        "read": false,
+        "state": "unavailable"
+      }
+    ],
+    "type": "agentStatuses"
+  },
+  "changeBatch": {
+    "batch": {
+      "changes": [
+        {
+          "aggregate": {
+            "type": "workspaceIndex"
+          },
+          "operation": "replace",
+          "revision": 3,
+          "value": {
+            "type": "workspaceIndex",
+            "value": {
+              "revision": 3,
+              "workspaceIds": [
+                "01900000-0000-7000-8000-000000000064"
+              ]
+            }
+          }
+        },
+        {
+          "aggregate": {
+            "id": "01900000-0000-7000-8000-000000002001",
+            "type": "daemon"
+          },
+          "operation": "replace",
+          "revision": 4,
+          "value": {
+            "type": "daemon",
+            "value": {
+              "id": "01900000-0000-7000-8000-000000002001",
+              "lastSeenAt": "2026-10-27T09:00:00Z",
+              "name": "Studio",
+              "revision": 4,
+              "sleeping": true,
+              "status": "online"
+            }
+          }
+        },
+        {
+          "aggregate": {
+            "id": "01900000-0000-7000-8000-000000000064",
+            "type": "workspace"
+          },
+          "operation": "replace",
+          "revision": 6,
+          "value": {
+            "type": "workspace",
+            "value": {
+              "daemonId": "01900000-0000-7000-8000-000000002001",
+              "id": "01900000-0000-7000-8000-000000000064",
+              "name": "Stoa",
+              "revision": 6,
+              "tabIds": [
+                "01900000-0000-7000-8000-000000000065"
+              ]
+            }
+          }
+        },
+        {
+          "aggregate": {
+            "id": "01900000-0000-7000-8000-000000000065",
+            "type": "tab"
+          },
+          "operation": "replace",
+          "revision": 9,
+          "value": {
+            "type": "tab",
+            "value": {
+              "id": "01900000-0000-7000-8000-000000000065",
+              "layout": {
+                "axis": "horizontal",
+                "first": {
+                  "paneId": "01900000-0000-7000-8000-000000001001",
+                  "type": "leaf"
+                },
+                "ratio": 7000,
+                "second": {
+                  "axis": "vertical",
+                  "first": {
+                    "paneId": "01900000-0000-7000-8000-000000001002",
+                    "type": "leaf"
+                  },
+                  "ratio": 6000,
+                  "second": {
+                    "axis": "horizontal",
+                    "first": {
+                      "paneId": "01900000-0000-7000-8000-000000001003",
+                      "type": "leaf"
+                    },
+                    "ratio": 5000,
+                    "second": {
+                      "axis": "vertical",
+                      "first": {
+                        "paneId": "01900000-0000-7000-8000-000000001004",
+                        "type": "leaf"
+                      },
+                      "ratio": 4000,
+                      "second": {
+                        "axis": "horizontal",
+                        "first": {
+                          "paneId": "01900000-0000-7000-8000-000000001005",
+                          "type": "leaf"
+                        },
+                        "ratio": 3000,
+                        "second": {
+                          "axis": "vertical",
+                          "first": {
+                            "paneId": "01900000-0000-7000-8000-000000001006",
+                            "type": "leaf"
+                          },
+                          "ratio": 2000,
+                          "second": {
+                            "paneId": "01900000-0000-7000-8000-000000001007",
+                            "type": "leaf"
+                          },
+                          "type": "split"
+                        },
+                        "type": "split"
+                      },
+                      "type": "split"
+                    },
+                    "type": "split"
+                  },
+                  "type": "split"
+                },
+                "type": "split"
+              },
+              "name": "Main",
+              "panes": {
+                "01900000-0000-7000-8000-000000001001": {
+                  "content": {
+                    "type": "terminal"
+                  },
+                  "id": "01900000-0000-7000-8000-000000001001"
+                },
+                "01900000-0000-7000-8000-000000001002": {
+                  "content": {
+                    "path": "/work",
+                    "type": "git"
+                  },
+                  "id": "01900000-0000-7000-8000-000000001002"
+                },
+                "01900000-0000-7000-8000-000000001003": {
+                  "content": {
+                    "provider": "codex",
+                    "providerSessionId": "thread",
+                    "type": "rootAgent"
+                  },
+                  "id": "01900000-0000-7000-8000-000000001003"
+                },
+                "01900000-0000-7000-8000-000000001004": {
+                  "content": {
+                    "parentPaneId": "01900000-0000-7000-8000-000000001003",
+                    "provider": "codex",
+                    "providerSubagentId": "child",
+                    "type": "subagentProjection"
+                  },
+                  "id": "01900000-0000-7000-8000-000000001004"
+                },
+                "01900000-0000-7000-8000-000000001005": {
+                  "content": {
+                    "cwd": "/work",
+                    "provider": "codex",
+                    "sourcePaneId": "01900000-0000-7000-8000-000000001003",
+                    "target": {
+                      "kind": "file",
+                      "path": "/work/README.md"
+                    },
+                    "type": "work"
+                  },
+                  "id": "01900000-0000-7000-8000-000000001005"
+                },
+                "01900000-0000-7000-8000-000000001006": {
+                  "content": {
+                    "hostPreview": true,
+                    "type": "browser",
+                    "url": "http://localhost:3000"
+                  },
+                  "id": "01900000-0000-7000-8000-000000001006"
+                },
+                "01900000-0000-7000-8000-000000001007": {
+                  "content": {
+                    "provider": "claude",
+                    "providerSessionId": null,
+                    "type": "rootAgent"
+                  },
+                  "id": "01900000-0000-7000-8000-000000001007"
+                }
+              },
+              "revision": 9,
+              "workspaceId": "01900000-0000-7000-8000-000000000064"
+            }
+          }
+        },
+        {
+          "aggregate": {
+            "id": "01900000-0000-7000-8000-000000000067",
+            "type": "tab"
+          },
+          "operation": "delete",
+          "revision": 12
+        }
+      ],
+      "mutationId": "01900000-0000-7000-8000-000000000066",
+      "sequence": 42
+    },
+    "type": "changeBatch"
+  },
+  "changeBatch/withoutMutation": {
+    "batch": {
+      "changes": [
+        {
+          "aggregate": {
+            "id": "01900000-0000-7000-8000-000000002001",
+            "type": "daemon"
+          },
+          "operation": "replace",
+          "revision": 5,
+          "value": {
+            "type": "daemon",
+            "value": {
+              "id": "01900000-0000-7000-8000-000000002001",
+              "lastSeenAt": null,
+              "name": "Studio",
+              "revision": 5,
+              "status": "offline"
+            }
+          }
+        }
+      ],
+      "mutationId": null,
+      "sequence": 43
+    },
+    "type": "changeBatch"
+  },
+  "daemonStatus": {
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "lastSeenAt": "2026-10-27T09:00:00Z",
+    "sleeping": true,
+    "status": "reconnecting",
+    "type": "daemonStatus"
+  },
+  "daemonStatus/minimal": {
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "lastSeenAt": null,
+    "status": "reconnecting",
+    "type": "daemonStatus"
+  },
+  "error": {
+    "code": "unauthorized",
+    "message": "Sign in again",
+    "type": "error"
+  },
+  "hostJobsSummary": {
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "summary": {
+      "enabled": 1,
+      "failed": 0,
+      "invalid": 1,
+      "running": 1,
+      "total": 2
+    },
+    "type": "hostJobsSummary"
+  },
+  "hostKeysChanged": {
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "type": "hostKeysChanged"
+  },
+  "identitiesChanged": {
+    "type": "identitiesChanged"
+  },
+  "pendingInstallsChanged": {
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "type": "pendingInstallsChanged"
+  },
+  "pendingInstallsChanged/newHost": {
+    "daemonId": null,
+    "type": "pendingInstallsChanged"
+  },
+  "versionsChanged": {
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "type": "versionsChanged"
+  },
+  "versionsChanged/releases": {
+    "daemonId": null,
+    "type": "versionsChanged"
+  },
+  "pong": {
+    "nonce": "n1",
+    "type": "pong"
+  },
+  "sealedRuntime": {
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "sealed": "e1.1.runtime.backgroundTasks.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "type": "sealedRuntime"
+  },
+  "snapshotRequired": {
+    "sequence": 44,
+    "type": "snapshotRequired"
+  },
+  "welcome": {
+    "oldestReplaySequence": 3,
+    "protocolMajor": 4,
+    "sequence": 42,
+    "type": "welcome"
+  }
+}

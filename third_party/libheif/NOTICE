@@ -1,0 +1,17 @@
+Stoa's Web app includes libheif v1.23.5 (https://github.com/strukturag/libheif) and the libde265
+v1.0.15 HEVC decoder it is built with (https://github.com/strukturag/libde265), as distributed
+unmodified by libheif-js 1.23.5 (https://github.com/catdad-experiments/libheif-js, npm package
+libheif-js), under the GNU Lesser General Public License version 3 or later; the license, with the
+GNU General Public License version 3 it refers to, is distributed alongside this notice as
+libheif-LICENSE.txt.
+
+The Web app loads it as a separate file only when the browser cannot decode a HEIC or HEIF image
+the user attaches, to convert that image for an agent that does not take the format. Replacing
+that file with another build of the same libheif-js interface replaces the library.
+
+Corresponding source: libheif-js-1.23.5-sources.tar.gz holds the exact sources this build was
+made from, as their upstream projects publish them: libheif at tag v1.23.5, libde265 release
+v1.0.15, and the build scripts of libheif-emscripten v1.23.5 (which compiled both with Emscripten
+3.1.61) and of libheif-js 1.23.5, with a README on how they fit together. It is published at
+https://github.com/{releaseRepository}/releases/tag/sources/libheif-js-1.23.5
+The same sources are available from the projects above at the tags named here.

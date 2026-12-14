@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-webview-process-metrics"
+description = "Enables the webview_process_metrics command without any pre-configured scope."
+commands.allow = ["webview_process_metrics"]
+
+[[permission]]
+identifier = "deny-webview-process-metrics"
+description = "Denies the webview_process_metrics command without any pre-configured scope."
+commands.deny = ["webview_process_metrics"]

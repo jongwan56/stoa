@@ -1,0 +1,37 @@
+/target/
+/node_modules/
+**/node_modules/
+**/dist/
+/apps/web/dist-demo/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+/data/
+*.db
+*.db-shm
+*.db-wal
+playwright-report/
+test-results/
+
+# Local QA and visual comparison captures (retained after cleanup, never committed).
+.qa/
+
+# Python bytecode from release script tests.
+__pycache__/
+
+# Signing keys, keystores and service credentials belong outside the checkout
+# (docs/operations/building-apps.md).
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.p8
+*.key
+*private*.pem
+*-key.pem
+!*public-key.pem
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+service-account*.json

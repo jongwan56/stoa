@@ -1,0 +1,94 @@
+{
+  "connectingHost": "Connecting to the Host…",
+  "launching": "Starting {{agent}}",
+  "openSubagentFromParent": "Open subagent conversations from their parent conversation.",
+  "workScreenUnavailable": "Couldn't open the work view. Check the Host connection.",
+  "agentNotShared": "This agent isn't shared.",
+  "unavailable": {
+    "hostUpdateRequired": "The process running this conversation needs to be replaced",
+    "recovering": "Reconnecting to the agent session",
+    "failed": "Couldn't open the agent session"
+  },
+  "files": {
+    "updateHostToDownload": "Update Stoa on the Host to download files.",
+    "downloadNotPrepared": "The Host couldn't prepare the download.",
+    "locationUnknown": "The file's location is unknown.",
+    "pdfFailed": "Couldn't prepare the PDF.",
+    "noSealedPreview": "No sealed image preview is available.",
+    "openingImagePreview": "Opening image preview…"
+  },
+  "errors": {
+    "hostLostDraftKept": "The Host connection was lost. Your draft was kept.",
+    "invalidConversationResponse": "Invalid conversation response",
+    "paneHostUnknown": "This Pane's Host is unknown.",
+    "invalidAgentEvent": "The agent event has an invalid format.",
+    "updateHost": "Update Stoa on the Host.",
+    "uploadCanceled": "Upload canceled. Your draft was kept.",
+    "waitForHost": "Wait for the Host to connect, then try again.",
+    "uploadHostLost": "The Host connection was lost before the upload finished.",
+    "timeout": "The request timed out.",
+    "workScreenTimeout": "Waiting for the Host's work view to respond. Reconnecting.",
+    "paneClosed": "The Pane was closed.",
+    "requestCanceled": "The request was canceled.",
+    "uploadNoHost": "Couldn't upload the file because the Host isn't connected.",
+    "hostKeyRequired": "This device needs the target Host's active key."
+  },
+  "receipt": {
+    "agentRecovering": "Reconnecting to the agent session. Try again in a moment.",
+    "agentHostUpdateRequired": "This conversation needs an update. Once the work is done, replace the process to continue from the saved conversation.",
+    "agentHistoryUnavailable": "Couldn't read this conversation's history, so the request can't be handled.",
+    "unknownAgentPane": "This Host couldn't find this Pane's agent.",
+    "outOfOrderCommand": "This view's requests arrived out of order and weren't handled. Try again.",
+    "operationOutcomeUnknown": "Couldn't confirm whether the request was handled. Check the result in the conversation and try again if needed.",
+    "operationReceiptUnavailable": "The Host couldn't record the request. Try again in a moment.",
+    "rejected": "The request was rejected.",
+    "sendFailed": "Couldn't send the message",
+    "canceled": "Stopped waiting for the message to be received. Your draft was kept."
+  },
+  "agentStatus": {
+    "states": {
+      "running": "Running",
+      "completed": "Done",
+      "failed": "Failed",
+      "interrupted": "Interrupted",
+      "recovering": "Reconnecting",
+      "idle": "Idle",
+      "unavailable": "Unavailable"
+    },
+    "question": "Question pending",
+    "agent": "Agent: {{status}}",
+    "background": {
+      "plain": "Working in background",
+      "unread": "Working in background · Unread",
+      "task": "Working in background · {{task}}",
+      "unreadTask": "Working in background · Unread · {{task}}",
+      "tasks_one": "Working in background · {{task}} and 1 more",
+      "tasks_other": "Working in background · {{task}} and {{count}} more",
+      "unreadTasks_one": "Working in background · Unread · {{task}} and 1 more",
+      "unreadTasks_other": "Working in background · Unread · {{task}} and {{count}} more"
+    },
+    "outcome": {
+      "unreadHandled": "{{status}} · Unread · Handled",
+      "unread": "{{status}} · Unread",
+      "handled": "{{status}} · Handled",
+      "awaiting": "{{status}} · Needs action"
+    },
+    "completion": {
+      "unreadHandled": "Done · Unread · Handled",
+      "unread": "Done · Unread",
+      "handled": "Done · Handled",
+      "awaiting": "Done · Needs action"
+    },
+    "cluster": {
+      "questions_one": "1 question pending",
+      "questions_other": "{{count}} questions pending",
+      "background_one": "1 working in background",
+      "background_other": "{{count}} working in background",
+      "state_other": "{{status}}: {{count}}",
+      "label_one": "1 agent · {{summary}} · {{unread}} unread",
+      "label_other": "{{count}} agents · {{summary}} · {{unread}} unread",
+      "labelAwaiting_one": "1 agent · {{summary}} · {{unread}} unread · {{waiting}} need action",
+      "labelAwaiting_other": "{{count}} agents · {{summary}} · {{unread}} unread · {{waiting}} need action"
+    }
+  }
+}

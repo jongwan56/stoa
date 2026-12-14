@@ -1,0 +1,40 @@
+[package]
+name = "stoa-telemetry"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# Records emitted events in memory for other crates' tests (`stoa_telemetry::testing`).
+testing = []
+
+[dependencies]
+async-trait = "0.1"
+flate2 = "1"
+http.workspace = true
+opentelemetry-http = { version = "0.33.1", features = ["reqwest-blocking"] }
+opentelemetry-proto = { version = "0.33.1", default-features = false, features = ["gen-tonic-messages", "trace", "metrics", "logs"] }
+prost = "0.14"
+regex = "1"
+serde.workspace = true
+serde_json.workspace = true
+opentelemetry = { version = "0.33.1", default-features = false, features = ["trace", "metrics", "logs"] }
+opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace", "metrics", "logs"] }
+opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["http-proto", "reqwest-blocking-client", "trace", "metrics", "logs", "gzip-http"] }
+opentelemetry-appender-tracing = "0.33.1"
+# The exporter's blocking client is the workspace reqwest; this keeps it on rustls.
+reqwest = { workspace = true, features = ["blocking"] }
+sysinfo = { version = "0.40.4", default-features = false, features = ["system"] }
+tracing.workspace = true
+tracing-opentelemetry = "0.34.0"
+tracing-subscriber.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

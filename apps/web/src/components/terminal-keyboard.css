@@ -1,0 +1,56 @@
+.terminal-keyboard {
+  --keyboard-key-height: var(--size-touch-target);
+  flex: none;
+  container-type: inline-size;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.terminal-keyboard-trigger,
+.terminal-keyboard-actions {
+  display: flex;
+  gap: var(--spacing-1);
+  align-items: center;
+  padding-inline: max(var(--spacing-1), env(safe-area-inset-left))
+    max(var(--spacing-1), env(safe-area-inset-right));
+}
+.terminal-keyboard-toolbar {
+  display: flex;
+  gap: var(--spacing-1);
+  align-items: center;
+  padding: var(--spacing-1) max(var(--spacing-1), env(safe-area-inset-right)) var(--spacing-1)
+    max(var(--spacing-1), env(safe-area-inset-left));
+}
+.terminal-keyboard-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  padding: 0 max(var(--spacing-1), env(safe-area-inset-right)) var(--spacing-2)
+    max(var(--spacing-1), env(safe-area-inset-left));
+}
+.terminal-keyboard-row {
+  display: flex;
+  gap: var(--spacing-1);
+}
+.terminal-keyboard-home-row {
+  /* Half a letter key on each side, as on a phone's QWERTY keyboard. */
+  padding-inline: calc((100% + var(--spacing-1)) / 20);
+}
+.terminal-keyboard-extra {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--spacing-1);
+  min-height: calc(var(--keyboard-key-height) * 3 + 2 * var(--spacing-1));
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .terminal-keyboard {
+    --keyboard-key-height: 30px;
+  }
+  .terminal-keyboard-rows {
+    gap: var(--spacing-1);
+  }
+}

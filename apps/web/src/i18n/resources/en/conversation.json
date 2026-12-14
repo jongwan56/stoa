@@ -1,0 +1,53 @@
+{
+  "assistantName": "Assistant",
+  "suggestions": {
+    "openPanes": "What's the status of my open Panes?",
+    "waitingPanes": "Is any Pane waiting for approval or an answer?",
+    "currentPane": "What is the Pane I'm looking at doing?"
+  },
+  "noHost": "No Host",
+  "history": "Conversation history",
+  "newConversation": "New conversation",
+  "hide": "Hide assistant",
+  "agentsFailed": "Couldn't load agents: {{message}}",
+  "noAgent": "This Host has no Codex or Claude Code for the assistant to use. Install one on the Host and turn it on under Agents in Host settings.",
+  "openHostSettings": "Open Host settings",
+  "emptyHint": "Ask about this Host's Panes, or say what to send to which Pane.",
+  "answering": "Answering",
+  "voice": {
+    "connecting": "Connecting voice",
+    "liveMuted": "Voice chat on · Mic off",
+    "live": "Voice chat on",
+    "unmute": "Turn on mic",
+    "mute": "Turn off mic",
+    "end": "End voice chat",
+    "elsewhere": "Voice chat on another device",
+    "continueHere": "Continue here",
+    "start": "Talk by voice",
+    "errors": {
+      "noMicrophone": "This device can't use a microphone. Use an up-to-date browser or app.",
+      "playbackBlocked": "Voice playback was blocked. Start again.",
+      "disconnected": "The voice connection was lost.",
+      "conversationChanged": "The conversation changed, so voice didn't start.",
+      "ended": "The voice connection ended.",
+      "noAnswer": "The Host didn't return a voice connection."
+    }
+  },
+  "placeholder": {
+    "offline": "The Host is offline",
+    "loadFailed": "Couldn't load the conversation",
+    "loading": "Loading conversation…",
+    "loadingAgents": "Loading agents…",
+    "message": "Message assistant"
+  },
+  "messageField": "Conversation message",
+  "stop": "Stop answering",
+  "send": "Send",
+  "noHistory": "No past conversations.",
+  "open": "Open assistant",
+  "openInVoice": "Open assistant · Voice chat on",
+  "spoken": "Spoken",
+  "errors": {
+    "noAgentList": "The Host didn't send its agent list."
+  }
+}

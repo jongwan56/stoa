@@ -1,0 +1,84 @@
+{
+  "about": "The corresponding source of the copyleft components the Web build ships. scripts/third_party_sources.py packs each set into <id>-sources.tar.gz, the same bytes every time, and publishes it once as the release tagged sources/<id> of the release repository; the notices point there, and every release path that ships the Web build checks it first.",
+  "sets": [
+    {
+      "id": "libheif-js-1.23.5",
+      "component": "libheif-js",
+      "version": "1.23.5",
+      "emscripten": "3.1.61",
+      "archiveSha256": "14206dcaf39933502e8084953bf4d540e076d20f32e3729371b7711294684a0f",
+      "summary": [
+        "Stoa's Web app loads libheif-js 1.23.5's libheif-wasm/libheif-bundle.mjs, unmodified, to convert",
+        "HEIC and HEIF images. It holds libheif and libde265, both under the GNU Lesser General Public",
+        "License version 3 or later. This archive holds the exact upstream sources that build came",
+        "from, as their projects publish them, each checked against the SHA-256 below."
+      ],
+      "rebuild": [
+        "To rebuild: run libheif-emscripten's workflow steps (.github/workflows/emscripten.yml) in a",
+        "checkout of it with the libheif source in its libheif/ directory, with libde265's archive",
+        "placed in libheif/ so build-emscripten.sh uses it instead of downloading it, then run",
+        "libheif-js's `npm run fetch -- <path to the resulting libheif.tar.gz>`."
+      ],
+      "sources": [
+        {
+          "name": "libheif",
+          "version": "v1.23.5",
+          "file": "libheif-v1.23.5.tar.gz",
+          "url": "https://codeload.github.com/strukturag/libheif/tar.gz/413e2a87e6a70b3eccc3a3adc5801179dd2d9e00",
+          "sha256": "ef8e86a4e5670b7338a58b17553e306b8be88e506587b265dfdfe44495896999",
+          "about": "libheif at tag v1.23.5 (commit 413e2a87e6a70b3eccc3a3adc5801179dd2d9e00 of https://github.com/strukturag/libheif), the submodule libheif-emscripten v1.23.5 builds. Its build-emscripten.sh fetches libde265 and runs the Emscripten build."
+        },
+        {
+          "name": "libde265",
+          "version": "v1.0.15",
+          "file": "libde265-1.0.15.tar.gz",
+          "url": "https://github.com/strukturag/libde265/releases/download/v1.0.15/libde265-1.0.15.tar.gz",
+          "sha256": "00251986c29d34d3af7117ed05874950c875dd9292d016be29d3b3762666511d",
+          "about": "libde265 release v1.0.15 (https://github.com/strukturag/libde265), the exact archive libheif's build-emscripten.sh downloads (LIBDE265_VERSION 1.0.15) and compiles into the same WebAssembly module."
+        },
+        {
+          "name": "libheif-emscripten",
+          "version": "v1.23.5",
+          "file": "libheif-emscripten-v1.23.5.tar.gz",
+          "url": "https://codeload.github.com/catdad-experiments/libheif-emscripten/tar.gz/5c8968a44e9c68ae677e24790d77d001ed7fe7cc",
+          "sha256": "5e524ec5746bb0676c5865c9ce76d40cee871def4a9d437d0a96595830cd235a",
+          "about": "libheif-emscripten at tag v1.23.5 (commit 5c8968a44e9c68ae677e24790d77d001ed7fe7cc of https://github.com/catdad-experiments/libheif-emscripten): the workflow (.github/workflows/emscripten.yml, Emscripten 3.1.61) and dist-prep.sh that compiled libheif.js and libheif.wasm from the libheif submodule without changes, and packed them as libheif.tar.gz."
+        },
+        {
+          "name": "libheif-js",
+          "version": "1.23.5",
+          "file": "libheif-js-1.23.5.tar.gz",
+          "url": "https://codeload.github.com/catdad-experiments/libheif-js/tar.gz/d8ec4bc3bc5bf8055975577bccbbc7e1d7313c2d",
+          "sha256": "db9c0c25b15c5c351ac5b045b01009cc446f5712091300656902f9e40a2934db",
+          "about": "libheif-js at tag 1.23.5 (commit d8ec4bc3bc5bf8055975577bccbbc7e1d7313c2d of https://github.com/catdad-experiments/libheif-js): scripts/install.js downloads libheif-emscripten v1.23.5's libheif.tar.gz, minifies its JavaScript with esbuild and bundles libheif-wasm/libheif-bundle.mjs, the file Stoa's Web app loads."
+        }
+      ]
+    },
+    {
+      "id": "liberation-fonts-1.07.4",
+      "component": "Liberation Sans",
+      "version": "1.07.4",
+      "archiveSha256": "fa3c0747ef0d0533d1b4e7a11c706f30c683d3808c6623eec2fa7b69f562eada",
+      "summary": [
+        "Stoa's Web app serves pdf.js's standard fonts, which include the Liberation Sans TTFs of",
+        "Liberation fonts 1.07.4, unmodified, under the GNU General Public License version 2 with the",
+        "Liberation font exception. This archive holds that release's source, as published, checked",
+        "against the SHA-256 below."
+      ],
+      "rebuild": [
+        "To rebuild: unpack it and run `make` in liberation-fonts-1.07.4 (FontForge converts the",
+        "src/*.sfd sources with scripts/sfd2ttf.pe)."
+      ],
+      "sources": [
+        {
+          "name": "liberation-fonts",
+          "version": "1.07.4",
+          "file": "liberation-fonts-1.07.4.tar.gz",
+          "url": "https://deb.debian.org/debian/pool/main/f/fonts-liberation/fonts-liberation_1.07.4.orig.tar.gz",
+          "sha256": "ad98b7498dc2992f7f0868f79b65ce4a720a3acdb63ab3f1f1cb6881117a5406",
+          "about": "The liberation-fonts 1.07.4 source release (FontForge sources, build scripts, License.txt and COPYING), as Debian keeps it unchanged as fonts-liberation_1.07.4.orig.tar.gz; the upstream project (https://github.com/liberationfonts/liberation-fonts) no longer hosts 1.x releases."
+        }
+      ]
+    }
+  ]
+}

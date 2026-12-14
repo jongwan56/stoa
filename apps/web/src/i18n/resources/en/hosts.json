@@ -1,0 +1,112 @@
+{
+  "status": {
+    "sleeping": "Sleeping",
+    "online": "Online",
+    "reconnecting": "Reconnecting",
+    "offline": "Offline"
+  },
+  "onlineRequired": "You can change this while the Host is online.",
+  "cancel": "Cancel",
+  "list": {
+    "add": "Add Host",
+    "empty": "No Hosts connected yet.",
+    "manage": "Manage {{name}}",
+    "servers": "Servers",
+    "serversFailed": "Couldn't open connection management."
+  },
+  "overview": {
+    "title": "Overview",
+    "name": "Name",
+    "nameDescription": "Everyone who uses this Host sees this name."
+  },
+  "danger": {
+    "title": "Danger zone"
+  },
+  "removal": {
+    "failed": "Couldn't remove the Host from your devices.",
+    "temporary": "You can't remove a Host with temporary access. Remove it from a registered device, or run {{command}} on the Host computer.",
+    "label": "Host on your devices",
+    "description": "Removes this Host from your devices only. The Host and its Workspaces stay on the Server, and you'll need a new invite to use it again.",
+    "remove": "Remove from my devices",
+    "removing": "Removing…",
+    "purge": "To also delete this Host and all its Workspaces from the Server, run {{command}} on that computer. An offline Host with no connected devices is deleted from the Server automatically after 14 days.",
+    "confirmTitle": "Remove the Host {{name}} from your devices?",
+    "confirmDescription": "This Host and its Workspaces disappear from your devices. The Host on the Server and other people's devices stay as they are, and you'll need a new invite to use it again."
+  },
+  "agents": {
+    "title": "Agents",
+    "cli": {
+      "hint": "Check again compares installed built-in CLIs with their latest releases.",
+      "installedUnknown": "Installed version unavailable",
+      "latestUnknown": "Latest version unavailable",
+      "latest": "Latest {{version}}",
+      "recommended": "Update recommended",
+      "manual": "Update with the original installer.",
+      "update": "Update",
+      "label": "Update {{name}}",
+      "title": "Update {{name}} to {{version}}?",
+      "description": "This updates the CLI on this Host using {{method}}. Running sessions will not restart automatically. You may need to reopen them to use the new version.",
+      "start": "Start update",
+      "busy": "Updating…",
+      "done": "Updated {{name}} to {{version}}"
+    },
+    "unclosedQuote": "The command has an unclosed quote.",
+    "changeFailed": "Couldn't change the agent settings.",
+    "delete": "Delete {{name}}",
+    "notInstalled": "Not installed",
+    "checking": "Checking…",
+    "recheck": "Check again",
+    "description": "Choose which agents installed on this Host to use in Stoa. If you just installed one, click Check again. This applies to everyone who uses this Host.",
+    "searchPathFailed": "Couldn't read the login shell's PATH, so agents were found with the Host service's PATH. {{error}}",
+    "notReported": "The Host hasn't sent its agent list yet. Run the latest Stoa on the Host.",
+    "none": "No agents that can run on this Host were found.",
+    "list": "Agent list",
+    "add": {
+      "title": "Add ACP agent",
+      "description": "Add an unlisted ACP agent by its name and command. Put quotes around paths with spaces.",
+      "name": "Name",
+      "command": "Command",
+      "submit": "Add",
+      "adding": "Adding…"
+    },
+    "remove": {
+      "title": "Delete the {{name}} agent?",
+      "description": "Removes it from this Host's agent list. Conversations already open continue, but new ones can't be started.",
+      "confirm": "Delete",
+      "deleting": "Deleting…"
+    }
+  },
+  "titles": {
+    "title": "Titles",
+    "changeFailed": "Couldn't change the title setting.",
+    "description": "An agent on this Host writes titles and descriptions for Workspaces, Tabs and Panes. Turning it off clears them: Panes show the agent's own title or the default one, and Workspaces and Tabs show their default names. This applies to everyone who uses this Host.",
+    "listFailed": "Couldn't read the agent list: {{error}}",
+    "reload": "Try again",
+    "notReported": "The Host hasn't sent its agent list yet.",
+    "automatic": "Automatic titles",
+    "agentModel": "Agent and model",
+    "noAgent": "This Host has neither Codex nor Claude Code.",
+    "missingAgent": "{{agent}} isn't on this Host, so it can't write titles. Choose an agent to use."
+  },
+  "keyReset": {
+    "label": "Key reset request",
+    "description": "Approving it erases all Workspaces of this Host.",
+    "request": "Send request",
+    "review": "Review",
+    "title": "Reset Host keys",
+    "confirmDescription": "This Host's {{workspaces}} with their Tabs and Panes, and {{closedItems}}, will be erased from the Server. Every device using this Host must reconnect with {{command}} on the Host. The Host's agent sessions and files stay.",
+    "workspaces_one": "{{count}} Workspace",
+    "workspaces_other": "{{count}} Workspaces",
+    "closedItems_one": "{{count}} closed item",
+    "closedItems_other": "{{count}} closed items",
+    "reject": "Reject",
+    "approve": "Approve"
+  },
+  "install": {
+    "title": "Install a Host",
+    "platform": "Platform",
+    "choosePlatform": "Choose the Host's platform",
+    "copyInstall": "Copy install command",
+    "copyPair": "Copy pair command"
+  }
+}

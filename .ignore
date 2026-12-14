@@ -1,0 +1,8 @@
+# Generated output, vendored patches and lockfiles stay tracked in git but out of text search.
+/patches/
+/apps/web/src/generated/
+/apps/web/src/agent-provider-icons.generated.ts
+/schemas/protocol/
+/crates/protocol/tests/wire/
+/Cargo.lock
+/bun.lock

@@ -1,0 +1,29 @@
+{
+  "hello": {
+    "capabilities": [
+      "agentStatus",
+      "identityChanges"
+    ],
+    "clientId": "01900000-0000-7000-8000-000000000001",
+    "resumeAfter": 41,
+    "type": "hello",
+    "versions": {
+      "maximum": 4,
+      "minimum": 4
+    }
+  },
+  "hello/minimal": {
+    "capabilities": [],
+    "clientId": "01900000-0000-7000-8000-000000000001",
+    "resumeAfter": 0,
+    "type": "hello",
+    "versions": {
+      "maximum": 4,
+      "minimum": 4
+    }
+  },
+  "ping": {
+    "nonce": "n1",
+    "type": "ping"
+  }
+}

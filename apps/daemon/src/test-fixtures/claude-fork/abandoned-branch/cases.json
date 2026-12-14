@@ -1,0 +1,32 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-active-tip",
+    "upToMessageId": "0000000c-0000-4000-8000-00000000000d",
+    "title": "Active branch"
+  },
+  {
+    "name": "up-to-after-chain-end",
+    "upToMessageId": "0000000c-0000-4000-8000-00000000000e",
+    "title": "Entry after the active chain"
+  },
+  {
+    "name": "up-to-abandoned",
+    "upToMessageId": "0000000c-0000-4000-8000-000000000004",
+    "title": "Abandoned branch"
+  },
+  {
+    "name": "up-to-abandoned-rewind",
+    "upToMessageId": "0000000c-0000-4000-8000-000000000009",
+    "title": "Rewind boundary on an abandoned branch"
+  },
+  {
+    "name": "up-to-abandoned-after-rewind",
+    "upToMessageId": "0000000c-0000-4000-8000-00000000000b",
+    "title": "After the abandoned rewind"
+  }
+]

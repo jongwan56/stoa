@@ -1,0 +1,76 @@
+[workspace]
+members = ["apps/server", "apps/daemon", "apps/desktop/src-tauri", "crates/distribution", "crates/domain", "crates/protocol", "crates/releases", "crates/telemetry", "crates/text", "crates/transport", "tests/integration"]
+resolver = "2"
+
+[workspace.package]
+# Releases take their version from STOA_RELEASE_VERSION at build time; local builds report 0.0.0.
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT"
+
+[workspace.lints.rust]
+unfulfilled_lint_expectations = "warn"
+
+[workspace.lints.clippy]
+allow_attributes = "warn"
+dbg_macro = "warn"
+
+[workspace.dependencies]
+async-trait = "0.1.89"
+axum = { version = "0.8.9", features = ["json", "macros", "ws"] }
+aws-lc-rs = "1.18.0"
+base64 = "0.22.1"
+bytes = "1.11.1"
+chacha20poly1305 = "0.10.1"
+clap = { version = "4.6.6", features = ["derive", "env"] }
+cookie = "0.18.2"
+directories = "6.0.0"
+futures-util = "0.3.31"
+http = "1.3.1"
+jsonwebtoken = { version = "10.2.0", default-features = false, features = ["aws_lc_rs", "use_pem"] }
+libc = "0.2.189"
+open = "5.4.2"
+portable-pty = "0.9.0"
+rand = "0.10.2"
+reqwest = { version = "0.13.4", default-features = false, features = ["form", "json", "rustls"] }
+rustls = { version = "0.23.43", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+schemars = { version = "1.2.2", features = ["uuid1"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.145"
+sha2 = "0.11.0"
+sqlx = { version = "0.9.0", default-features = false, features = ["derive", "macros", "migrate", "runtime-tokio", "sqlite", "uuid"] }
+thiserror = "2.0.20"
+tokio = { version = "1.53.1", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
+tower = { version = "0.5.2", features = ["util"] }
+tower-http = { version = "0.7.0", features = ["catch-panic", "compression-br", "compression-gzip", "cors", "fs", "request-id", "trace"] }
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
+uuid = { version = "1.26.0", features = ["serde", "v7"] }
+url = { version = "2.5.8", features = ["serde"] }
+vt100 = "0.16.2"
+webrtc = "0.20.3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.release.build-override]
+# macOS 27 rejects stripped proc-macro dylibs with a misaligned LINKEDIT string pool.
+# Keep compiler-loaded libraries intact; the shipped binaries still strip symbols.
+strip = "none"
+
+# Desktop minidumps need matching function/line symbols from a requested release build.
+[profile.release.package.stoa-desktop]
+debug = 1
+strip = "none"
+
+# Debug builds keep only line tables, so several worktrees fit on disk and backtraces keep file and
+# line numbers.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package.sqlx-macros]
+opt-level = 3

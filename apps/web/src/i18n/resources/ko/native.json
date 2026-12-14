@@ -1,0 +1,21 @@
+{
+  "errors": {
+    "updateApp": "설치된 Stoa 앱을 업데이트해야 합니다.",
+    "minimizeFailed": "앱을 최소화하지 못했습니다."
+  },
+  "fileManager": "파일 탐색기",
+  "browserPane": {
+    "noId": "브라우저 패널 ID가 없습니다."
+  },
+  "notifications": {
+    "connectFailed": "알림을 연결할 수 없습니다.",
+    "invalidData": "알림 데이터 형식이 올바르지 않습니다.",
+    "invalidSeal": "알림의 봉인 형식이 올바르지 않습니다.",
+    "invalidId": "알림 식별자가 올바르지 않습니다."
+  },
+  "push": {
+    "channelName": "에이전트 알림",
+    "channelDescription": "에이전트의 질문과 작업 완료를 알립니다.",
+    "registrationTimeout": "알림 기기 등록 응답 시간이 초과되었습니다."
+  }
+}

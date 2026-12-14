@@ -1,0 +1,960 @@
+{
+  "$defs": {
+    "AggregateRef": {
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "workspaceIndex",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "daemon",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "workspace",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tab",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "LayoutNode": {
+      "oneOf": [
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "leaf",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/SplitAxis"
+            },
+            "first": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "ratio": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "second": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "type": {
+              "const": "split",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "axis",
+            "ratio",
+            "first",
+            "second"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "PaneStructure": {
+      "oneOf": [
+        {
+          "properties": {
+            "hostPreview": {
+              "type": "boolean"
+            },
+            "sourcePaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "work",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sourcePaneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "hostPreview": {
+              "type": "boolean"
+            },
+            "type": {
+              "const": "browser",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "hostPreview"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "git",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "terminal",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "sessionBound": {
+              "type": "boolean"
+            },
+            "type": {
+              "const": "rootAgent",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sessionBound"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "parentPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "subagentProjection",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "parentPaneId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "RevisionPrecondition": {
+      "properties": {
+        "aggregate": {
+          "$ref": "#/$defs/AggregateRef"
+        },
+        "expectedRevision": {
+          "$ref": "#/$defs/Revision"
+        }
+      },
+      "required": [
+        "aggregate",
+        "expectedRevision"
+      ],
+      "type": "object"
+    },
+    "Sealed": {
+      "description": "An opaque, versioned value. Only endpoints have the key to authenticate its contents.",
+      "type": "string"
+    },
+    "SealedTag": {
+      "description": "An opaque, versioned equality tag.",
+      "type": "string"
+    },
+    "SplitAxis": {
+      "enum": [
+        "horizontal",
+        "vertical"
+      ],
+      "type": "string"
+    },
+    "StoredNameCommand": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "position": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": {
+              "const": "workspaceReorder",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "position"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "position": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabReorder",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "tabId",
+            "position"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/SplitAxis"
+            },
+            "before": {
+              "type": "boolean"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "sourceTabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "targetPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "targetTabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabMovePane",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "sourceTabId",
+            "targetTabId",
+            "paneId",
+            "targetPaneId",
+            "axis",
+            "before"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Sealed"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "sourceTabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabMovePaneToNewTab",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "sourceTabId",
+            "tabId",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "position": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "targetWorkspaceId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabMoveToWorkspace",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "tabId",
+            "targetWorkspaceId",
+            "position"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Sealed"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "newWorkspaceId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabMoveToNewWorkspace",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "tabId",
+            "newWorkspaceId"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "layout": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabResizeSplit",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "layout"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "besidePaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "content": {
+              "$ref": "#/$defs/StoredPaneContent"
+            },
+            "newTabId": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "newWorkspaceId": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "sourcePaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabOpenWorkPane",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "sourcePaneId",
+            "besidePaneId",
+            "paneId",
+            "content"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "content": {
+              "$ref": "#/$defs/StoredPaneContent"
+            },
+            "contexts": {
+              "additionalProperties": {
+                "$ref": "#/$defs/Sealed"
+              },
+              "type": "object"
+            },
+            "newPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "summary": {
+              "$ref": "#/$defs/Sealed"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabReplaceRootAgentWithDraft",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "paneId",
+            "newPaneId",
+            "content",
+            "summary",
+            "contexts"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/SplitAxis"
+            },
+            "content": {
+              "$ref": "#/$defs/StoredPaneContent"
+            },
+            "newPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "ratio": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabSplitPane",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "paneId",
+            "newPaneId",
+            "axis",
+            "ratio",
+            "content"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "contexts": {
+              "additionalProperties": {
+                "$ref": "#/$defs/Sealed"
+              },
+              "type": "object"
+            },
+            "summary": {
+              "$ref": "#/$defs/Sealed"
+            },
+            "type": {
+              "const": "workspaceDelete",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "summary",
+            "contexts"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "contexts": {
+              "additionalProperties": {
+                "$ref": "#/$defs/Sealed"
+              },
+              "type": "object"
+            },
+            "summary": {
+              "$ref": "#/$defs/Sealed"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabDelete",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "summary",
+            "contexts"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "contexts": {
+              "additionalProperties": {
+                "$ref": "#/$defs/Sealed"
+              },
+              "type": "object"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "summary": {
+              "$ref": "#/$defs/Sealed"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabClosePane",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId",
+            "paneId",
+            "summary",
+            "contexts"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "closedItemId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "closedItemRestore",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "closedItemId"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "daemonId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Sealed"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "workspaceCreate",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "daemonId",
+            "workspaceId",
+            "tabId",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Sealed"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "const": "workspaceRename",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "content": {
+              "$ref": "#/$defs/StoredPaneContent"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Sealed"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "sourcePaneId": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabCreate",
+              "type": "string"
+            },
+            "workspaceId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "workspaceId",
+            "tabId",
+            "paneId",
+            "content"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Sealed"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tabId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "tabRename",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tabId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "StoredPaneContent": {
+      "properties": {
+        "sealed": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sessionTag": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SealedTag"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "structure": {
+          "$ref": "#/$defs/PaneStructure"
+        },
+        "subagentTag": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SealedTag"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "structure"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://stoa.invalid/schema/v3-stored-mutation.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "clientId": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "command": {
+      "$ref": "#/$defs/StoredNameCommand"
+    },
+    "mutationId": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "preconditions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RevisionPrecondition"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "clientId",
+    "mutationId",
+    "command"
+  ],
+  "title": "StoredMutationRequest",
+  "type": "object"
+}

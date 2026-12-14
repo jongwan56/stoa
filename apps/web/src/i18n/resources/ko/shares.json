@@ -1,0 +1,89 @@
+{
+  "guest": {
+    "uploadUnavailable": "이 화면에서는 파일을 올릴 수 없습니다.",
+    "subagentUnavailable": "하위 대화는 원래 대화에서 열어 주세요.",
+    "connecting": "Host 연결 중…"
+  },
+  "entry": {
+    "unavailableTitle": "열 수 없는 링크",
+    "unavailable": "링크가 만료되었거나 공유가 해제되었습니다. 대화를 공유한 사람에게 새 링크를 받아 주세요.",
+    "openLinkAction": "링크 열기",
+    "opening": "공유된 대화를 여는 중",
+    "nameIntro": "이 링크로는 대화를 이어서 할 수 있습니다. 공유한 사람이 누가 들어왔는지 알 수 있도록 이름을 알려 주세요.",
+    "name": "이름",
+    "submitting": "여는 중…",
+    "submit": "대화 열기"
+  },
+  "handoff": {
+    "opening": "공유 화면을 여는 중",
+    "reopenTitle": "공유된 대화에서 다시 여세요",
+    "reopenFromConversation": "이 화면을 여는 요청이 끝났으니, 공유된 대화로 돌아가 다시 열어 주세요.",
+    "reopenFromLink": "이 화면을 여는 요청이 끝났으니, 처음 받은 공유 링크를 열어 다시 시도해 주세요.",
+    "openConversation": "공유된 대화 열기"
+  },
+  "page": {
+    "sharedConversation": "공유된 대화",
+    "keyMissing": "공유 키를 찾을 수 없습니다.",
+    "keyMismatch": "공유 키가 일치하지 않습니다.",
+    "forkOpenFailed": "fork한 대화를 열지 못했습니다. {{reason}}",
+    "readOnlyFiles": "읽기 전용 공유에서는 파일을 열 수 없습니다.",
+    "noNewConversation": "공유된 대화에서는 새 대화를 열 수 없습니다.",
+    "subagent": "하위 대화",
+    "files": "파일",
+    "hostOffline": "Host 오프라인",
+    "expiresAt": "{{time}}까지"
+  },
+  "mode": {
+    "read": "읽기 전용",
+    "write": "입력 가능"
+  },
+  "lifetime": {
+    "hour": "1시간",
+    "day": "1일",
+    "week": "7일",
+    "month": "30일"
+  },
+  "list": {
+    "label": "공유 중인 링크",
+    "noGuests": "아직 연 사람이 없습니다",
+    "guestCount_other": "{{count}}명",
+    "lastSeen": "{{who}} · {{time}}에 마지막 접근",
+    "guestFork": "게스트 fork",
+    "expiry": "{{time}}까지 · {{guests}}",
+    "loadFailed": "공유 목록을 불러오지 못했습니다."
+  },
+  "revoke": {
+    "failed": "공유를 해제하지 못했습니다.",
+    "labelNamed": "…{{hint}} 공유 해제",
+    "title": "…{{hint}} 링크의 공유를 해제할까요?",
+    "description": "이 링크로 보고 있는 사람은 바로 연결이 끊기고, 링크는 다시 열리지 않습니다.",
+    "cancel": "취소",
+    "revoking": "해제 중…",
+    "confirm": "공유 해제"
+  },
+  "created": {
+    "copied": "링크를 복사했습니다.",
+    "copyFailed": "복사하지 못했습니다. 링크를 직접 선택해 복사하세요.",
+    "copy": "공유 링크 복사",
+    "copyOnce": "링크는 지금만 복사할 수 있습니다. 링크를 가진 사람은 누구나 이 대화를 열 수 있습니다."
+  },
+  "dialog": {
+    "title": "대화 공유",
+    "description": "링크를 가진 사람은 기기를 등록하지 않아도 브라우저에서 이 대화만 볼 수 있습니다.",
+    "temporaryAccess": "임시 접속에서는 공유 링크를 만들 수 없습니다. 이 브라우저를 기억하도록 등록한 기기에서 공유하세요.",
+    "mode": "권한",
+    "lifetime": "만료",
+    "writeDescription": "링크를 연 사람의 입력은 이 Host에서 내 권한으로 실행됩니다. 메시지 전송, 승인, 모델 변경, 파일 보기까지 이 대화 안에서는 나와 같게 할 수 있습니다.",
+    "readDescription": "링크를 연 사람은 대화와 하위 대화를 읽기만 합니다.",
+    "createFailed": "공유 링크를 만들지 못했습니다.",
+    "creating": "만드는 중…",
+    "create": "링크 만들기"
+  },
+  "host": {
+    "title": "공유 링크",
+    "description": "대화 메뉴에서 공유 링크를 만들고 여기서 해제할 수 있습니다. 만료되거나 대화를 닫으면 링크도 끝납니다.",
+    "reload": "다시 불러오기",
+    "loading": "불러오는 중…",
+    "empty": "공유 중인 대화가 없습니다."
+  }
+}

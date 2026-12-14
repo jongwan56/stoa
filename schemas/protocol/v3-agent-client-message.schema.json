@@ -1,0 +1,391 @@
+{
+  "$defs": {
+    "AgentAttachment": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "mime": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "size": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mime",
+        "size",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "AgentForkPlacement": {
+      "description": "Where a forked Root Agent opens: beside its source, or in a new `Fork` Workspace.",
+      "enum": [
+        "beside",
+        "workspace"
+      ],
+      "type": "string"
+    },
+    "AgentProviderAction": {
+      "oneOf": [
+        {
+          "description": "A public the Host engine method on the Pane's runtime.",
+          "properties": {
+            "args": true,
+            "method": {
+              "type": "string"
+            },
+            "type": {
+              "const": "provider",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "method",
+            "args"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$id": "https://stoa.invalid/schema/v3-agent-client-message.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "properties": {
+        "afterSequence": {
+          "default": null,
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "snapshotBase": {
+          "description": "The complete provider snapshot this client can still reconstruct from.",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "streamEpoch": {
+          "default": null,
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "attach",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachment": {
+          "$ref": "#/$defs/AgentAttachment"
+        },
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "const": "uploadStart",
+          "type": "string"
+        },
+        "uploadAttemptId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "operationId",
+        "sequence",
+        "uploadAttemptId",
+        "attachment"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "data": {
+          "type": "string"
+        },
+        "fileId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "offset": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "const": "uploadChunk",
+          "type": "string"
+        },
+        "uploadAttemptId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "operationId",
+        "sequence",
+        "uploadAttemptId",
+        "fileId",
+        "offset",
+        "data"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "fileId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "const": "uploadComplete",
+          "type": "string"
+        },
+        "uploadAttemptId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "operationId",
+        "sequence",
+        "uploadAttemptId",
+        "fileId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "subagentId": {
+          "type": "string"
+        },
+        "type": {
+          "const": "openSubagent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "operationId",
+        "sequence",
+        "subagentId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Forks the Root Agent's native session through the turn `boundary` names, the original\nFork menu's `boundaryCursor`/`boundaryMessageId`, into a new Root Agent Pane.",
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "boundary": true,
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "placement": {
+          "$ref": "#/$defs/AgentForkPlacement"
+        },
+        "sequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "const": "forkAgent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "operationId",
+        "sequence",
+        "boundary",
+        "placement"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/AgentProviderAction"
+        },
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "const": "providerAction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "operationId",
+        "sequence",
+        "action"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "detach",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "AgentClientMessage"
+}

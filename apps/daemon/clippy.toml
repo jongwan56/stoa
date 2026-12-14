@@ -1,0 +1,17 @@
+# A console program started by the console-less Windows Daemon or Hosts opens a visible window
+# unless crate::process creates it. See src/process.rs.
+# Direct environment reads go through crate::env so runtime configuration stays declared in one place.
+# Blocking work keeps the asking device's language through stoa_text::spawn_blocking.
+disallowed-methods = [
+  { path = "std::process::Command::new", reason = "use crate::process::command" },
+  { path = "tokio::process::Command::new", reason = "use crate::process::async_command" },
+  { path = "std::os::windows::process::CommandExt::creation_flags", reason = "crate::process owns Windows creation flags", allow-invalid = true },
+  { path = "tokio::process::Command::creation_flags", reason = "crate::process owns Windows creation flags", allow-invalid = true },
+  { path = "std::env::var", reason = "declare and read environment variables in crate::env" },
+  { path = "std::env::var_os", reason = "declare and read environment variables in crate::env" },
+  { path = "tokio::task::spawn_blocking", reason = "use stoa_text::spawn_blocking, which keeps the language of the work in progress" },
+  { path = "tokio::runtime::Handle::spawn_blocking", reason = "use stoa_text::spawn_blocking, which keeps the language of the work in progress" },
+  { path = "tokio::runtime::Runtime::spawn_blocking", reason = "use stoa_text::spawn_blocking, which keeps the language of the work in progress" },
+  { path = "tokio::task::JoinSet::spawn_blocking", reason = "use stoa_text::spawn_blocking, which keeps the language of the work in progress" },
+  { path = "tokio::task::JoinSet::spawn_blocking_on", reason = "use stoa_text::spawn_blocking, which keeps the language of the work in progress" },
+]

@@ -1,0 +1,12 @@
+{
+  "notice": {
+    "hostRequired": "This is a demo, so no Host is here to do that. Install Stoa on your own computer to try it."
+  },
+  "agent": {
+    "reply": "This is a demo, so no agent read your message. With Stoa on your own Host, the agent answers here just as it does in its CLI.",
+    "answered": "Thanks for answering. In this demo the agent stops here; on your own Host it carries on with your answer."
+  },
+  "terminal": {
+    "notice": "This is a demo, so commands don't run here."
+  }
+}

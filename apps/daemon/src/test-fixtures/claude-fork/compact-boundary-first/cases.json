@@ -1,0 +1,32 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-boundary",
+    "upToMessageId": "00000009-0000-4000-8000-000000000002",
+    "title": "Boundary only"
+  },
+  {
+    "name": "up-to-queued",
+    "upToMessageId": "00000009-0000-4000-8000-000000000004",
+    "title": "Boundary and queued prompt"
+  },
+  {
+    "name": "up-to-queued-source",
+    "upToMessageId": "00000009-0000-4000-8000-000000000003",
+    "title": "By the queued source_uuid"
+  },
+  {
+    "name": "up-to-summary",
+    "upToMessageId": "00000009-0000-4000-8000-000000000005",
+    "title": "Up to the summary"
+  },
+  {
+    "name": "up-to-last",
+    "upToMessageId": "00000009-0000-4000-8000-000000000007",
+    "title": "Whole conversation"
+  }
+]

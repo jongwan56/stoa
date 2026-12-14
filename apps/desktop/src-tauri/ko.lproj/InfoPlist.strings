@@ -1,0 +1,4 @@
+/* Korean for the app bundle: AppKit and WebKit show their own menus, panels and context menus in
+   Korean when the person's preferred languages put Korean before English. */
+"NSCameraUsageDescription" = "브라우저 패널에서 허용한 사이트가 카메라를 쓸 수 있도록 Stoa가 카메라를 사용합니다.";
+"NSMicrophoneUsageDescription" = "음성으로 프롬프트 초안을 작성하고, 브라우저 패널에서 허용한 사이트가 마이크를 쓸 수 있도록 Stoa가 마이크를 사용합니다.";

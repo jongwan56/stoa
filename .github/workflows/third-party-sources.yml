@@ -1,0 +1,48 @@
+name: Third-party sources
+
+# Publishes the corresponding source of each copyleft component the Web build ships, once per
+# component version, as the release `sources/<id>` (third_party/sources.json). The notices point to
+# those releases, and the Server image, Daemon and Android releases stop until they exist. A rerun
+# adds a missing archive and stops at one that differs from the pinned bytes.
+# Every push to main runs it, without a path filter: GitHub matches path filters against at most the
+# first 300 changed files, which a repository's first push exceeds, and a run that finds every set
+# published builds and uploads nothing.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: third-party-sources
+  cancel-in-progress: false
+
+permissions: {}
+
+# A fork releases its own distribution: the repository variable STOA_DISTRIBUTION names its config
+# (distribution/README.md). Unset, the official config applies.
+env:
+  STOA_DISTRIBUTION: ${{ vars.STOA_DISTRIBUTION }}
+
+jobs:
+  publish:
+    # A private copy publishes nothing; its notices name the release repository's sources. Nor does
+    # a fork that releases no distribution of its own (no STOA_DISTRIBUTION variable).
+    if: >-
+      github.event_name == 'workflow_dispatch' || (!github.event.repository.private
+      && (!github.event.repository.fork || vars.STOA_DISTRIBUTION != ''))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Publish only from the release repository
+        run: python3 -B scripts/release_inputs.py repository "$GITHUB_REPOSITORY"
+      - name: Publish each source set and check what was published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/third_party_sources.py publish --target "$GITHUB_SHA"

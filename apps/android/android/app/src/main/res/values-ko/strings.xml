@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- Browser Panes -->
+    <string name="browser_pane_unavailable">브라우저 패널을 열 수 없습니다.</string>
+    <string name="browser_pane_unsupported">분리된 브라우저 패널을 사용할 수 없습니다.</string>
+    <string name="browser_command_failed">브라우저 명령을 처리하지 못했습니다.</string>
+    <string name="browser_profile_unsupported">분리된 브라우저 프로필을 사용할 수 없습니다.</string>
+    <string name="browser_too_many_panes">열려 있는 브라우저 패널이 너무 많습니다.</string>
+    <string name="browser_stopped">브라우저가 종료됐습니다. 새로고침해 주세요.</string>
+    <string name="browser_unknown_action">알 수 없는 브라우저 동작입니다.</string>
+    <string name="browser_popup_needs_external_browser">이 페이지의 팝업을 열려면 외부 브라우저를 사용해 주세요.</string>
+    <string name="browser_address_blocked">이 주소를 브라우저 패널에서 열 수 없습니다.</string>
+    <string name="browser_page_failed">페이지를 불러오지 못했습니다.</string>
+    <string name="browser_invalid_address">올바른 웹 주소를 입력해 주세요.</string>
+    <string name="browser_html_too_large">HTML 미리보기 크기 제한을 초과했습니다.</string>
+    <string name="browser_invalid_bounds">브라우저 영역이 올바르지 않습니다.</string>
+    <string name="browser_invalid_corners">브라우저 모서리가 올바르지 않습니다.</string>
+    <string name="browser_uneven_corners">브라우저 모서리의 반경이 서로 다릅니다.</string>
+    <string name="browser_corners_unsupported">브라우저 모서리를 표시할 수 없습니다.</string>
+
+    <!-- A site's permission request in a browser Pane -->
+    <string name="permission_camera">카메라</string>
+    <string name="permission_microphone">마이크</string>
+    <string name="permission_location">위치</string>
+    <string name="permission_midi">MIDI 기기</string>
+    <string name="permission_protected_media">보호된 콘텐츠 재생</string>
+    <string name="permission_request_title">%1$s에서 권한을 요청합니다</string>
+    <string name="permission_request_scope">선택은 Stoa를 종료할 때까지 이 사이트에 적용됩니다.</string>
+    <string name="permission_allow">허용</string>
+    <string name="permission_block">차단</string>
+
+    <!-- Servers and Hosts -->
+    <string name="servers_invitation_or_address">초대 링크나 https Server 주소를 넣어 주세요.</string>
+    <string name="servers_limit_reached">더 등록할 수 없습니다. 쓰지 않는 Server를 먼저 지우세요.</string>
+    <string name="servers_unregistered">등록하지 않은 Server입니다.</string>
+    <string name="host_picker_title">Host 전환</string>
+    <string name="host_picker_loading">Host 목록을 불러오는 중…</string>
+    <string name="host_picker_close">닫기</string>
+    <string name="host_picker_reload">목록 다시 불러오기</string>
+    <string name="host_picker_failed">Host 목록을 불러오지 못했습니다.</string>
+    <string name="host_picker_empty">등록된 Host가 없습니다.</string>
+    <string name="host_status_sleeping">절전 중</string>
+    <string name="host_status_reconnecting">재연결 중</string>
+    <string name="host_status_update_required">업데이트 필요</string>
+    <string name="host_status_offline">오프라인</string>
+
+    <!-- Notifications -->
+    <string name="notification_sealed_fallback">새 알림이 있습니다. 눌러서 확인하세요.</string>
+    <string name="notification_channel_agent">에이전트 알림</string>
+    <string name="notification_channel_agent_description">에이전트의 질문과 작업 완료를 알립니다.</string>
+    <string name="notification_channel_progress">에이전트 진행 중 알림</string>
+    <string name="notification_channel_progress_description">백그라운드 작업이 끝나면 이어서 진행할 에이전트를 소리 없이 알립니다.</string>
+    <string name="app_update_channel">앱 업데이트</string>
+    <string name="app_update_channel_description">일반 설정에서 시작한 업데이트가 끝나면 알립니다.</string>
+    <string name="app_update_done">Stoa를 %1$s(으)로 업데이트했습니다</string>
+    <string name="app_update_open">눌러서 Stoa를 엽니다.</string>
+</resources>

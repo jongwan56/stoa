@@ -1,0 +1,239 @@
+{
+  "conversationRequest/agents": {
+    "action": {
+      "type": "agents"
+    }
+  },
+  "conversationRequest/clear": {
+    "action": {
+      "type": "clear"
+    }
+  },
+  "conversationRequest/history": {
+    "action": {
+      "type": "history"
+    }
+  },
+  "conversationRequest/open": {
+    "action": {
+      "conversationId": "01900000-0000-7000-8000-000000000057",
+      "type": "open"
+    }
+  },
+  "conversationRequest/read": {
+    "action": {
+      "type": "read"
+    }
+  },
+  "conversationRequest/send": {
+    "action": {
+      "agent": {
+        "effort": "low",
+        "model": "gpt-5.6-luna",
+        "provider": "codex"
+      },
+      "text": "지금 뭐 돌고 있어?",
+      "type": "send",
+      "view": {
+        "paneId": "01900000-0000-7000-8000-000000001007",
+        "tabId": "01900000-0000-7000-8000-000000000056",
+        "workspaceId": "01900000-0000-7000-8000-000000000055"
+      }
+    }
+  },
+  "conversationRequest/stop": {
+    "action": {
+      "type": "stop"
+    }
+  },
+  "conversationRequest/view": {
+    "action": {
+      "sessionId": "01900000-0000-7000-8000-00000000004f",
+      "type": "view",
+      "view": {
+        "paneId": "01900000-0000-7000-8000-000000001007",
+        "tabId": "01900000-0000-7000-8000-000000000056",
+        "workspaceId": "01900000-0000-7000-8000-000000000055"
+      }
+    }
+  },
+  "conversationRequest/voiceStart": {
+    "action": {
+      "sdp": "v=0\r\n",
+      "sessionId": "01900000-0000-7000-8000-00000000004f",
+      "type": "voiceStart"
+    }
+  },
+  "conversationRequest/voiceStop": {
+    "action": {
+      "sessionId": "01900000-0000-7000-8000-00000000004f",
+      "type": "voiceStop"
+    }
+  },
+  "gitQuery/commit": {
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "path": "/work",
+    "query": {
+      "oid": "a1b2c3d",
+      "type": "commit"
+    }
+  },
+  "gitQuery/fileDiff": {
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "path": "/work",
+    "query": {
+      "path": "README.md",
+      "revision": {
+        "oid": "a1b2c3d",
+        "type": "commit"
+      },
+      "type": "fileDiff"
+    }
+  },
+  "gitQuery/files/staged": {
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "path": "/work",
+    "query": {
+      "revision": {
+        "type": "staged"
+      },
+      "type": "files"
+    }
+  },
+  "gitQuery/files/unstaged": {
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "path": "/work",
+    "query": {
+      "revision": {
+        "type": "unstaged"
+      },
+      "type": "files"
+    }
+  },
+  "gitQuery/network/fetch": {
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "path": "/work",
+    "query": {
+      "action": "fetch",
+      "expectedBranch": "main",
+      "expectedHead": "a1b2c3d",
+      "operationId": "01900000-0000-7000-8000-0000000000d6",
+      "type": "network"
+    }
+  },
+  "gitQueryRequest/changes": {
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "path": "/work",
+    "query": {
+      "type": "changes"
+    }
+  },
+  "gitQueryRequest/history": {
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "path": "/work",
+    "query": {
+      "limit": 50,
+      "type": "history"
+    }
+  },
+  "gitQueryRequest/network/pull": {
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "path": "/work",
+    "query": {
+      "action": "pull",
+      "expectedBranch": "main",
+      "expectedHead": "a1b2c3d",
+      "operationId": "01900000-0000-7000-8000-0000000000d6",
+      "type": "network"
+    }
+  },
+  "gitQueryRequest/network/push": {
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "path": "/work",
+    "query": {
+      "action": "push",
+      "expectedBranch": "main",
+      "expectedHead": "a1b2c3d",
+      "operationId": "01900000-0000-7000-8000-0000000000d6",
+      "type": "network"
+    }
+  },
+  "gitQueryRequest/workbench": {
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "path": "/work",
+    "query": {
+      "limit": 100,
+      "type": "workbench"
+    }
+  },
+  "hostAgentsRequest/addCustom": {
+    "action": {
+      "command": [
+        "gemini",
+        "--acp"
+      ],
+      "label": "Gemini",
+      "type": "addCustom"
+    }
+  },
+  "hostAgentsRequest/refresh": {
+    "action": {
+      "type": "refresh"
+    }
+  },
+  "hostAgentsRequest/remove": {
+    "action": {
+      "id": "acp-gemini",
+      "type": "remove"
+    }
+  },
+  "hostAgentsRequest/setEnabled": {
+    "action": {
+      "enabled": false,
+      "id": "codex",
+      "type": "setEnabled"
+    }
+  },
+  "hostAgentsRequest/setTitles": {
+    "action": {
+      "titles": {
+        "agent": "claude",
+        "effort": "low",
+        "enabled": true,
+        "model": "haiku"
+      },
+      "type": "setTitles"
+    }
+  },
+  "hostJobsRequest/delete": {
+    "action": {
+      "jobId": "01900000-0000-7000-8000-00000000003c",
+      "type": "delete"
+    }
+  },
+  "hostJobsRequest/list": {
+    "action": {
+      "type": "list"
+    }
+  },
+  "hostJobsRequest/run": {
+    "action": {
+      "jobId": "01900000-0000-7000-8000-00000000003c",
+      "skipGate": false,
+      "type": "run"
+    }
+  },
+  "hostJobsRequest/setEnabled": {
+    "action": {
+      "enabled": true,
+      "jobId": "01900000-0000-7000-8000-00000000003c",
+      "type": "setEnabled"
+    }
+  },
+  "hostJobsRequest/show": {
+    "action": {
+      "jobId": "01900000-0000-7000-8000-00000000003c",
+      "type": "show"
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "GlobalSequence": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "VersionRange": {
+      "properties": {
+        "maximum": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minimum": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minimum",
+        "maximum"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://stoa.invalid/schema/v3-client-message.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "properties": {
+        "capabilities": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "clientId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "resumeAfter": {
+          "$ref": "#/$defs/GlobalSequence"
+        },
+        "type": {
+          "const": "hello",
+          "type": "string"
+        },
+        "versions": {
+          "$ref": "#/$defs/VersionRange"
+        }
+      },
+      "required": [
+        "type",
+        "clientId",
+        "versions",
+        "resumeAfter"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "afterSequence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GlobalSequence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "On foreground return, check grants and replay changes after this cursor."
+        },
+        "nonce": {
+          "type": "string"
+        },
+        "type": {
+          "const": "ping",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "nonce"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "ClientMessage"
+}

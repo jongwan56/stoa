@@ -1,0 +1,22 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-progress",
+    "upToMessageId": "0000000d-0000-4000-8000-000000000004",
+    "title": "Progress target after a dead leaf"
+  },
+  {
+    "name": "up-to-fork-briefing",
+    "upToMessageId": "0000000d-0000-4000-8000-000000000005",
+    "title": "Fork briefing target after a dead leaf"
+  },
+  {
+    "name": "up-to-last",
+    "upToMessageId": "0000000d-0000-4000-8000-000000000007",
+    "title": "Whole conversation"
+  }
+]

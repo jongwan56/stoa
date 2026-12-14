@@ -1,0 +1,57 @@
+{
+  "$id": "https://stoa.invalid/schema/v3-agent-relay-message.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Server-to-Web routing on the shared `/ws/agents` connection. The client sends\nordinary AgentClientMessage frames, including Attach and Detach.",
+  "oneOf": [
+    {
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "text": {
+          "description": "Unchanged AgentDaemonMessage JSON. Keep additive fields from newer\nDaemons and avoid re-encoding the full runtime payload in the relay.",
+          "type": "string"
+        },
+        "type": {
+          "const": "event",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "text"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "closed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "AgentRelayMessage"
+}

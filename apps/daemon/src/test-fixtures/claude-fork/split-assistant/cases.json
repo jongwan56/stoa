@@ -1,0 +1,37 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-first-sibling-fragment",
+    "upToMessageId": "00000005-0000-4000-8000-000000000002",
+    "title": "First sibling fragment"
+  },
+  {
+    "name": "up-to-second-sibling-fragment",
+    "upToMessageId": "00000005-0000-4000-8000-000000000003",
+    "title": "Second sibling fragment"
+  },
+  {
+    "name": "up-to-first-sibling-result",
+    "upToMessageId": "00000005-0000-4000-8000-000000000004",
+    "title": "First sibling result"
+  },
+  {
+    "name": "up-to-after-siblings",
+    "upToMessageId": "00000005-0000-4000-8000-000000000006",
+    "title": "After sibling fragments"
+  },
+  {
+    "name": "up-to-indirect-result",
+    "upToMessageId": "00000005-0000-4000-8000-00000000000d",
+    "title": "Indirect tool result"
+  },
+  {
+    "name": "up-to-last",
+    "upToMessageId": "00000005-0000-4000-8000-00000000000e",
+    "title": "After parallel tools"
+  }
+]

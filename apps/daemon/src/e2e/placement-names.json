@@ -1,0 +1,102 @@
+[
+  {
+    "forked": true,
+    "position": 4,
+    "first": { "type": "rootAgent", "provider": "codex" },
+    "workspace": "Fork",
+    "tab": "Fork"
+  },
+  { "forked": false, "position": 0, "first": null, "workspace": "Workspace 1", "tab": "Terminal" },
+  {
+    "forked": false,
+    "position": 3,
+    "first": { "type": "terminal" },
+    "workspace": "Workspace 4",
+    "tab": "Terminal"
+  },
+  {
+    "forked": false,
+    "position": 0,
+    "first": { "type": "rootAgent", "provider": "grok" },
+    "workspace": "Workspace 1",
+    "tab": "grok"
+  },
+  {
+    "forked": false,
+    "position": 0,
+    "first": { "type": "git", "path": "/repo" },
+    "workspace": "Workspace 1",
+    "tab": "Git"
+  },
+  {
+    "forked": false,
+    "position": 0,
+    "first": { "type": "browser", "url": "https://example.com" },
+    "workspace": "Workspace 1",
+    "tab": "웹 미리보기"
+  },
+  {
+    "forked": false,
+    "position": 0,
+    "first": {
+      "type": "subagentProjection",
+      "parentPaneId": "00000000-0000-7000-8000-000000000001",
+      "provider": "codex",
+      "providerSubagentId": "child"
+    },
+    "workspace": "Workspace 1",
+    "tab": "Subagent"
+  },
+  {
+    "forked": false,
+    "position": 0,
+    "first": {
+      "type": "work",
+      "sourcePaneId": "00000000-0000-7000-8000-000000000001",
+      "provider": "codex",
+      "cwd": "/repo",
+      "target": { "kind": "draft" }
+    },
+    "workspace": "Workspace 1",
+    "tab": "Fork"
+  },
+  {
+    "forked": false,
+    "position": 0,
+    "first": {
+      "type": "work",
+      "sourcePaneId": "00000000-0000-7000-8000-000000000001",
+      "provider": "grok",
+      "cwd": "/repo",
+      "target": { "kind": "draft", "newAgent": true }
+    },
+    "workspace": "Workspace 1",
+    "tab": "grok"
+  },
+  {
+    "forked": false,
+    "position": 0,
+    "first": {
+      "type": "work",
+      "sourcePaneId": "00000000-0000-7000-8000-000000000001",
+      "provider": "codex",
+      "cwd": "/repo",
+      "target": { "kind": "file", "path": "src\\notes.md" }
+    },
+    "workspace": "Workspace 1",
+    "tab": "notes.md"
+  },
+  {
+    "forked": false,
+    "position": 0,
+    "first": {
+      "type": "work",
+      "sourcePaneId": "00000000-0000-7000-8000-000000000001",
+      "provider": "codex",
+      "cwd": "/repo",
+      "target": { "kind": "files" }
+    },
+    "workspace": "Workspace 1",
+    "tab": "Files"
+  }
+]

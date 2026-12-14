@@ -1,0 +1,22 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-duplicated",
+    "upToMessageId": "00000006-0000-4000-8000-000000000004",
+    "title": "Duplicated entry"
+  },
+  {
+    "name": "up-to-after-first-copy",
+    "upToMessageId": "00000006-0000-4000-8000-000000000005",
+    "title": "Between the copies"
+  },
+  {
+    "name": "up-to-last",
+    "upToMessageId": "00000006-0000-4000-8000-000000000006",
+    "title": "Both copies"
+  }
+]

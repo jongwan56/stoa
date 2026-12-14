@@ -1,0 +1,7 @@
+{
+  "bundle": {
+    "windows": {
+      "minimumWebview2Version": "123.0.0.0"
+    }
+  }
+}

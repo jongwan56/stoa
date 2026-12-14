@@ -1,0 +1,76 @@
+{
+  "kind": {
+    "workspace": "워크스페이스",
+    "tab": "탭"
+  },
+  "numbered": "워크스페이스 {{number}}",
+  "count": {
+    "tabs_other": "탭 {{count}}개",
+    "panes_other": "패널 {{count}}개",
+    "agents_other": "상태가 있는 에이전트 {{count}}개",
+    "questions_other": "질문 대기 {{count}}개",
+    "commands_other": "실행 중인 명령 {{count}}개"
+  },
+  "commands": {
+    "browser": "브라우저",
+    "noAgents": "사용할 수 있는 에이전트 없음",
+    "loadingAgents": "에이전트 목록을 받는 중",
+    "otherAgents": "다른 에이전트",
+    "closeWorkspace": "워크스페이스 닫기",
+    "reopenClosed": "닫은 항목 다시 열기",
+    "moveLeft": "왼쪽으로 이동",
+    "moveUp": "위로 이동",
+    "moveRight": "오른쪽으로 이동",
+    "moveDown": "아래로 이동",
+    "moveToWorkspace": "워크스페이스로 이동",
+    "closeTab": "탭 닫기",
+    "closeTabPanes_other": "탭 닫기 · 패널 {{count}}개",
+    "newPaneBeside": "옆에 새 패널",
+    "share": "공유…",
+    "copyCwd": "작업 경로 복사",
+    "copySessionId": "세션 ID 복사"
+  },
+  "close": {
+    "unconfirmed": "닫기 요청의 처리 결과를 확인할 수 없습니다. 현재 작업을 확인한 뒤 다시 닫아 주세요.",
+    "workChanged": "닫을 항목의 작업이 바뀌었습니다. 확인한 뒤 다시 닫아 주세요.",
+    "confirmTitle": "{{name}} 닫기",
+    "confirmDescription": "닫으면 다음 작업이 종료됩니다.\n{{work}}",
+    "terminalRunning": "터미널에서 실행 중인 {{command}}",
+    "agentWorking": "에이전트의 진행 중인 작업",
+    "unsavedTitle": "{{name}} 닫기 전에 변경사항을 저장할까요?",
+    "unsavedDescription": "저장하지 않은 변경사항이 있는 파일:\n{{files}}",
+    "saveAndClose": "저장 후 닫기",
+    "discardAndClose": "저장 안 하고 닫기"
+  },
+  "tab": {
+    "openTabs": "열린 탭",
+    "close": "{{title}} 탭 닫기",
+    "closeWithPanes_other": "{{title}} 탭 닫기 · 패널 {{count}}개 포함",
+    "open_other": "{{title}} 탭 열기, 패널 {{count}}개"
+  },
+  "tree": {
+    "questionWaiting": "질문 대기",
+    "commandRunning": "{{command}} 실행 중",
+    "closeWorkspace": "{{title}} 워크스페이스 닫기",
+    "noOpenTabs": "열린 탭 없음",
+    "panesOf": "{{title}}의 패널",
+    "paneName": "{{tab}} 탭의 {{position}}번 {{kind}} 패널",
+    "paneNameTitled": "{{tab}} 탭의 {{position}}번 {{kind}} 패널 {{title}}"
+  },
+  "closed": {
+    "title": "최근 닫은 항목",
+    "hint": "{{title}} ({{shortcut}} · 다시 열기)",
+    "loadFailed": "목록을 불러오지 못했습니다.",
+    "restoreFailed": "복구하지 못했습니다.",
+    "search": "닫은 항목 검색",
+    "searchPlaceholder": "이름, 워크스페이스, Host 검색",
+    "empty": "최근 닫은 항목이 없습니다.",
+    "showMore": "더 보기",
+    "restore": "{{name}} 복구"
+  },
+  "identity": {
+    "title": "제목 수정",
+    "description": "비우면 에이전트가 붙인 제목이나 자동 제목을 사용합니다. 설명은 계속 자동으로 갱신됩니다.",
+    "field": "제목"
+  }
+}

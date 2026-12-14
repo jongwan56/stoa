@@ -1,0 +1,62 @@
+name: Bug report
+description: Something in Stoa does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report security vulnerabilities privately as SECURITY.md describes, not here.
+        Remove secrets, tokens, invitation and share links, and anything private from what you paste.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open an Agent Pane with Codex on a macOS Host
+        2. …
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - Web in a browser
+        - Desktop app (macOS)
+        - Desktop app (Windows)
+        - Android app
+        - Daemon or the stoa CLI
+        - Server
+        - stoa try
+        - Static demo
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: |
+        From **Diagnostics** in Settings › General (**Copy**) and `stoa --version` on the Host:
+        Web, Server, Daemon and app versions, the Host's operating system, and the agent and its version if it is about an Agent Pane.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: Relevant output of `stoa daemon status`, Daemon or Server logs, the browser console, or a screenshot.
+  - type: checkboxes
+    id: agent
+    attributes:
+      label: Agent behavior
+      options:
+        - label: The agent behaves the same when I run its CLI directly on the Host (if this is about an Agent Pane).

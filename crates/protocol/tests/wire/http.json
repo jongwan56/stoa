@@ -1,0 +1,807 @@
+{
+  "accessDeviceList": {
+    "devices": [
+      {
+        "createdAt": "2026-11-08T14:00:00.000Z",
+        "current": true,
+        "id": "01900000-0000-7000-8000-000000000003",
+        "kind": "temporary",
+        "lastActiveAt": "2026-11-08T14:30:00.000Z",
+        "name": "Pixel",
+        "notifyAll": false,
+        "own": true
+      }
+    ]
+  },
+  "accessDeviceUpdate": {
+    "name": "Work phone",
+    "notifyAll": true,
+    "personName": "지훈"
+  },
+  "accessInvite": {
+    "code": "ABCDE-FGHJK",
+    "expiresAt": "2026-11-08T15:00:00.000Z",
+    "inviteId": "01900000-0000-7000-8000-00000000000f",
+    "url": "https://stoa.example.com/pair/ABCDE-FGHJK"
+  },
+  "accessInvitePreview": {
+    "kind": "device",
+    "personName": "Jamie"
+  },
+  "accessInvitePreviewRequest": {
+    "code": "ABCDE-FGHJK",
+    "verifier": "dmVyaWZpZXItb2YtdGhlLWludml0YXRpb24tc2VjcmV0"
+  },
+  "accessInviteRequest": {
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "intentId": "01900000-0000-7000-8000-00000000000f",
+    "issueToken": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "kind": "daemon",
+    "verifier": "RHyk1W8AD7di94tSG89wiR-kYVRqaGUlideLfJnBHRw"
+  },
+  "accessInviteRequest/device": {
+    "kind": "device",
+    "ring": "LExPTVzwZL9v34s6WW6tPoPfKe3lV2qgnGmGOmKozghCHVg2dSQ",
+    "ringHostIds": [],
+    "verifier": "RHyk1W8AD7di94tSG89wiR-kYVRqaGUlideLfJnBHRw"
+  },
+  "accessRedeemRequest": {
+    "code": "ABCDE-FGHJK",
+    "deviceName": "Pixel",
+    "encryptionKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEOtOGGpViE5JRa7WT7wVYPtLlhm9ctiYKMBcjf9ibkK_Qlhx-NwdaZ5GjnGH1YpWwK20mVnthXmCqQe4cjoM4jQ",
+    "intentId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "personName": "지훈",
+    "redeemProof": "A-qqAQ0Rp9NNLlVbxr2LNtHqrSWLBFFQPfWeA_2OxMU",
+    "remember": true
+  },
+  "accessRedeemResult": {
+    "daemonIds": [
+      "01900000-0000-7000-8000-000000002001"
+    ],
+    "deviceId": "01900000-0000-7000-8000-000000000003",
+    "joined": true,
+    "personName": "지훈"
+  },
+  "agentDirectRoute": {
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "expiresAt": 1793000090,
+    "port": 57325,
+    "ticket": "agent-ticket"
+  },
+  "agentPaneNotificationsUpdate": {
+    "notifications": "questions"
+  },
+  "agentSearchRequest": {
+    "query": "ingress 전환"
+  },
+  "agentSearchResult": {
+    "panes": [
+      {
+        "excerpts": [
+          "…ingress-nginx를 Gateway로 전환…"
+        ],
+        "paneId": "01900000-0000-7000-8000-000000001003"
+      }
+    ],
+    "sessions": [
+      {
+        "excerpts": [
+          "무선 게임 컨트롤러를 추천해줘"
+        ],
+        "provider": "codex",
+        "sessionId": "01a203fe-ed12-7e42-a924-9696d2dae631"
+      }
+    ]
+  },
+  "agentSearchResult/panesOnly": {
+    "panes": [
+      {
+        "excerpts": [
+          "…ingress-nginx를 Gateway로 전환…"
+        ],
+        "paneId": "01900000-0000-7000-8000-000000001003"
+      }
+    ]
+  },
+  "authStatus": {
+    "authenticated": false
+  },
+  "authStatus/devices": {
+    "authenticated": true,
+    "device": {
+      "createdAt": "2026-11-08T14:00:00.000Z",
+      "current": true,
+      "id": "01900000-0000-7000-8000-000000000003",
+      "kind": "device",
+      "lastActiveAt": "2026-11-08T14:30:00.000Z",
+      "name": "Pixel",
+      "notifyAll": true,
+      "own": true,
+      "personName": "지훈"
+    }
+  },
+  "clientInstallationReceipt": {
+    "installationId": "01900000-0000-7000-8000-00000000000a",
+    "status": "registered"
+  },
+  "clientInstallationReceipt/revoked": {
+    "installationId": "01900000-0000-7000-8000-00000000000a",
+    "status": "revoked"
+  },
+  "clientInstallationRequest": {
+    "installationId": "01900000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "pushProvider": "fcm",
+    "shellVersion": "0.2.14",
+    "token": "tttttttttttttttttttttttttttttttt"
+  },
+  "closedItemSearchRequest": {
+    "daemonIds": [
+      "01900000-0000-7000-8000-000000002001"
+    ],
+    "query": "게임 컨트롤러"
+  },
+  "closedItemSearchResult": {
+    "items": [
+      {
+        "excerpts": [
+          "무선 게임 컨트롤러를 추천해줘"
+        ],
+        "id": "closed-1"
+      }
+    ]
+  },
+  "closedItemSummary": {
+    "closedAt": "2026-10-27T09:00:00.000Z",
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "description": "배포 전 점검",
+    "hostName": "Studio",
+    "id": "closed-1",
+    "kind": "tab",
+    "name": "Main",
+    "pane": null,
+    "paneCount": 2,
+    "parts": [
+      {
+        "description": null,
+        "name": "Terminal"
+      }
+    ],
+    "paths": [
+      "/repo"
+    ],
+    "tabCount": 1,
+    "tabName": null,
+    "workspaceName": "Stoa"
+  },
+  "closedItemSummary/pane": {
+    "closedAt": "2026-10-27T09:00:00.000Z",
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "description": null,
+    "hostName": "Studio",
+    "id": "closed-3",
+    "kind": "pane",
+    "name": "Terminal",
+    "pane": {
+      "kind": "agent",
+      "provider": "claude"
+    },
+    "paneCount": 1,
+    "parts": [],
+    "paths": [],
+    "tabCount": 1,
+    "tabName": "Main",
+    "workspaceName": "Stoa"
+  },
+  "closedItemSummary/unassigned": {
+    "closedAt": "2026-10-27T09:00:00.000Z",
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "description": null,
+    "hostName": null,
+    "id": "closed-2",
+    "kind": "workspace",
+    "name": "Stoa",
+    "pane": null,
+    "paneCount": 0,
+    "parts": [],
+    "paths": [],
+    "tabCount": 0,
+    "tabName": null,
+    "workspaceName": "Stoa"
+  },
+  "conversationActivity": {
+    "entry": {
+      "atMs": 1,
+      "id": "01900000-0000-7000-8000-000000000007",
+      "paneId": "01900000-0000-7000-8000-000000001001",
+      "role": "activity",
+      "text": "Stopped ‘araso’",
+      "textText": {
+        "kind": "daemonAgents.assistant.activity.stopped",
+        "params": {
+          "title": "araso"
+        }
+      }
+    },
+    "type": "entry"
+  },
+  "conversationError": {
+    "message": "Didn't get an answer.",
+    "messageText": {
+      "kind": "daemonAgents.assistant.noAnswer"
+    },
+    "type": "error"
+  },
+  "conversationEvent": {
+    "running": true,
+    "type": "running"
+  },
+  "daemonAgentPaneCreateRequest": {
+    "operationId": "01900000-0000-7000-8000-000000000001",
+    "provider": "codex",
+    "providerSessionId": "thread",
+    "sourcePaneId": "01900000-0000-7000-8000-000000001001"
+  },
+  "daemonAgentPaneCreateResponse": {
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "paneId": "01900000-0000-7000-8000-000000001001"
+  },
+  "daemonAgentSessionBindRequest": {
+    "provider": "claude",
+    "providerSessionId": "session"
+  },
+  "daemonMaintenance": {
+    "action": "upgrade",
+    "detail": "e1.1.maintenance.detail.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "operationId": "01900000-0000-7000-8000-00000000000c",
+    "phase": "building",
+    "startedAt": 1793000000,
+    "state": "running",
+    "summary": "서명된 릴리스를 확인하고 설치를 준비하고 있습니다.",
+    "targetVersion": "0.2.130",
+    "updatedAt": 1793000060
+  },
+  "daemonMaintenanceRequest": {
+    "action": "restartDaemon"
+  },
+  "daemonSubagentProjectionCreateRequest": {
+    "operationId": "01900000-0000-7000-8000-000000000002",
+    "paneId": "01900000-0000-7000-8000-000000001002",
+    "parentPaneId": "01900000-0000-7000-8000-000000001001",
+    "provider": "codex",
+    "providerSubagentId": "child"
+  },
+  "daemonSubagentProjectionCreateResponse": {
+    "paneId": "01900000-0000-7000-8000-000000001002"
+  },
+  "daemonUpdateState/ahead": "ahead",
+  "daemonUpdateState/available": "available",
+  "daemonUpdateState/current": "current",
+  "daemonUpdateState/unknown": "unknown",
+  "deviceMessageList": {
+    "messages": [
+      {
+        "body": "{\"link\":\"bGluaw\"}",
+        "from": "01900000-0000-7000-8000-000000000009",
+        "id": "01900000-0000-7000-8000-00000000000b",
+        "kind": "link"
+      }
+    ]
+  },
+  "deviceMessageRequest/ring": {
+    "body": "c2FsdC1hbmQtc2VhbGVkLXJpbmc",
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "id": "01900000-0000-7000-8000-00000000000a",
+    "kind": "ring",
+    "to": "01900000-0000-7000-8000-000000000009"
+  },
+  "errorResponse": {
+    "code": "conflict",
+    "message": "Host 연결이 끊어졌습니다."
+  },
+  "fileDownloadHeader/preview": {
+    "end": 124,
+    "partial": false,
+    "size": 125,
+    "start": 0,
+    "type": "readySealed"
+  },
+  "gitPaneCreateRequest": {
+    "operationId": "01900000-0000-7000-8000-000000000003",
+    "path": "/work",
+    "sourcePaneId": "01900000-0000-7000-8000-000000001001"
+  },
+  "hostAgentInventory": {
+    "agents": [
+      {
+        "available": true,
+        "custom": false,
+        "enabled": true,
+        "id": "codex",
+        "label": "Codex"
+      },
+      {
+        "available": false,
+        "command": [
+          "gemini",
+          "--acp"
+        ],
+        "custom": true,
+        "enabled": false,
+        "error": "gemini was not found on PATH",
+        "id": "acp-gemini",
+        "label": "Gemini"
+      },
+      {
+        "available": false,
+        "custom": true,
+        "enabled": true,
+        "error": "Work extends missing, which this Host doesn't know.",
+        "errorText": {
+          "kind": "daemonAgents.agents.baseMissingEntry",
+          "params": {
+            "base": "missing",
+            "label": "Work"
+          }
+        },
+        "id": "work",
+        "label": "Work"
+      }
+    ],
+    "searchPathError": "login shell timed out",
+    "titles": {
+      "agent": "claude",
+      "effort": "low",
+      "enabled": true,
+      "model": "haiku"
+    }
+  },
+  "hostAgentsRequest": {
+    "action": {
+      "enabled": false,
+      "id": "codex",
+      "type": "setEnabled"
+    }
+  },
+  "hostJobsRequest/delete": {
+    "action": {
+      "jobId": "01900000-0000-7000-8000-00000000003c",
+      "type": "delete"
+    }
+  },
+  "hostJobsRequest/list": {
+    "action": {
+      "type": "list"
+    }
+  },
+  "hostJobsRequest/setEnabled": {
+    "action": {
+      "enabled": false,
+      "jobId": "01900000-0000-7000-8000-00000000003c",
+      "type": "setEnabled"
+    }
+  },
+  "hostJobsResponse/delete": {
+    "jobId": "01900000-0000-7000-8000-00000000003c",
+    "type": "delete"
+  },
+  "hostJobsResponse/list": {
+    "invalid": [
+      {
+        "error": "missing closing `---`",
+        "path": "/Users/dev/.config/stoa/jobs/broken.md"
+      }
+    ],
+    "jobs": [
+      {
+        "activeRuns": 0,
+        "cwd": "/work/repo",
+        "enabled": true,
+        "hasGate": true,
+        "id": "01900000-0000-7000-8000-00000000003c",
+        "lastRunAt": "2026-10-27T09:00:00+09:00",
+        "lastRunState": "skipped",
+        "lastRunSummary": "The gate's output hasn't changed.",
+        "lastRunSummaryLocalized": {
+          "key": "daemon.jobs.skip.gateUnchanged",
+          "text": "The gate's output hasn't changed."
+        },
+        "name": "Daily PR Review",
+        "nextRunAt": "2026-10-28T09:00:00+09:00",
+        "paneId": "01900000-0000-7000-8000-000000001002",
+        "path": "/Users/dev/.config/stoa/jobs/daily-pr-review.md",
+        "target": "open:claude",
+        "totalRuns": 4,
+        "triggers": [
+          "cron: 0 9 * * 1-5 (Asia/Seoul)"
+        ],
+        "workspace": "Reviews"
+      }
+    ],
+    "jobsDir": "/Users/dev/.config/stoa/jobs",
+    "type": "list"
+  },
+  "hostJobsResponse/show": {
+    "detail": {
+      "agent": "claude",
+      "body": "열린 PR 중 새 코멘트가 달린 것만 요약해줘.",
+      "dailyLimit": 20,
+      "gate": {
+        "command": "gh pr list --json number --jq 'length'",
+        "when": "changed"
+      },
+      "gateState": {
+        "lastCheckedAt": "2026-10-27T09:00:00+09:00",
+        "lastOutcome": "skipped"
+      },
+      "job": {
+        "activeRuns": 0,
+        "cwd": "/work/repo",
+        "enabled": true,
+        "hasGate": true,
+        "id": "01900000-0000-7000-8000-00000000003c",
+        "lastRunAt": "2026-10-27T09:00:00+09:00",
+        "lastRunState": "skipped",
+        "lastRunSummary": "The gate's output hasn't changed.",
+        "lastRunSummaryLocalized": {
+          "key": "daemon.jobs.skip.gateUnchanged",
+          "text": "The gate's output hasn't changed."
+        },
+        "name": "Daily PR Review",
+        "nextRunAt": "2026-10-28T09:00:00+09:00",
+        "paneId": "01900000-0000-7000-8000-000000001002",
+        "path": "/Users/dev/.config/stoa/jobs/daily-pr-review.md",
+        "target": "open:claude",
+        "totalRuns": 4,
+        "triggers": [
+          "cron: 0 9 * * 1-5 (Asia/Seoul)"
+        ],
+        "workspace": "Reviews"
+      },
+      "overlap": "skip",
+      "recentRuns": [
+        {
+          "cwd": "/work/repo",
+          "finishedAt": "2026-10-27T09:00:01+09:00",
+          "id": "01900000-0000-7000-8000-000000000043",
+          "jobId": "01900000-0000-7000-8000-00000000003c",
+          "runNumber": 4,
+          "startedAt": "2026-10-27T09:00:00+09:00",
+          "state": "skipped",
+          "summary": "The gate's output hasn't changed.",
+          "summaryLocalized": {
+            "key": "daemon.jobs.skip.gateUnchanged",
+            "text": "The gate's output hasn't changed."
+          },
+          "targetKind": "open",
+          "triggerKind": "schedule"
+        },
+        {
+          "cwd": "/work/repo",
+          "error": "The command exited with code 2.",
+          "errorLocalized": {
+            "key": "daemon.jobs.run.commandExited",
+            "params": {
+              "code": "2"
+            },
+            "text": "The command exited with code 2."
+          },
+          "exitCode": 2,
+          "finishedAt": "2026-10-26T09:00:04+09:00",
+          "id": "01900000-0000-7000-8000-000000000044",
+          "jobId": "01900000-0000-7000-8000-00000000003c",
+          "runNumber": 3,
+          "startedAt": "2026-10-26T09:00:00+09:00",
+          "state": "failed",
+          "targetKind": "command",
+          "triggerKind": "manual"
+        }
+      ],
+      "targetKind": "open"
+    },
+    "type": "show"
+  },
+  "hostPreviewOpenRequest": {
+    "url": "http://localhost:5173/app"
+  },
+  "hostPreviewSession": {
+    "address": "http://localhost:5173/app",
+    "id": "01900000-0000-7000-8000-000000000006",
+    "origin": "https://b-00000000000070008000000000000006.preview.example.com",
+    "url": "https://b-00000000000070008000000000000006.preview.example.com/_stoa/open#grant"
+  },
+  "identityRename": {
+    "expectedRevision": 3,
+    "id": "01900000-0000-7000-8000-000000000004",
+    "title": "e1.1.identity.manualTitle.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "identityRename/clear": {
+    "expectedRevision": 4,
+    "id": "01900000-0000-7000-8000-000000000004",
+    "title": null
+  },
+  "identityRenameReceipt": {
+    "ok": true
+  },
+  "identityView": {
+    "description": "Wire cleanup",
+    "id": "01900000-0000-7000-8000-000000000006",
+    "manualTitle": null,
+    "nativeTitle": "Login fix",
+    "nativeTitleNamed": true,
+    "revision": 2,
+    "title": "Stoa"
+  },
+  "installApproval": {
+    "pairing": {
+      "daemonId": "01900000-0000-7000-8000-000000002002",
+      "inviteId": "01900000-0000-7000-8000-000000000008"
+    }
+  },
+  "installApprovalRequest": {
+    "inviteId": "01900000-0000-7000-8000-000000000008",
+    "redeemProof": "cHJvb2Ytb2YtdGhlLWFwcHJvdmFsLWxpbmstc2VjcmV0"
+  },
+  "installSessionCreated": {
+    "expiresAt": "2026-10-27T09:10:00Z",
+    "intervalSeconds": 5,
+    "pollingSecret": "polling-secret",
+    "sessionId": "01900000-0000-7000-8000-000000000005",
+    "userCode": "ABCD-EFGH",
+    "verificationUrl": "https://stoa.example/install/ABCD-EFGH"
+  },
+  "installSessionPollRequest": {
+    "pollingSecret": "polling-secret"
+  },
+  "installSessionPollResponse/approved": {
+    "credential": "daemon-credential",
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "name": "Studio",
+    "status": "approved"
+  },
+  "installSessionPollResponse/approvedFromLink": {
+    "credential": "daemon-credential",
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "name": "Studio",
+    "pairing": {
+      "deviceId": "01900000-0000-7000-8000-000000000009",
+      "deviceName": "Chrome · macOS",
+      "inviteId": "01900000-0000-7000-8000-000000000008"
+    },
+    "status": "approved"
+  },
+  "installSessionPollResponse/denied": {
+    "status": "denied"
+  },
+  "installSessionPollResponse/expired": {
+    "status": "expired"
+  },
+  "installSessionPollResponse/pending": {
+    "status": "pending"
+  },
+  "installSessionRequest": {
+    "architecture": "aarch64",
+    "daemonVersion": "0.2.129",
+    "existingDaemonId": "01900000-0000-7000-8000-000000002001",
+    "platform": "macos"
+  },
+  "installSessionRequest/firstHost": {
+    "architecture": "x86_64",
+    "daemonVersion": "0.2.400",
+    "existingDaemonId": null,
+    "hostname": "team-mac",
+    "platform": "linux",
+    "setupCode": "ABCD-EFGH-JKLM-NPQR"
+  },
+  "installSessionRequest/new": {
+    "architecture": "aarch64",
+    "daemonVersion": "0.2.160",
+    "existingDaemonId": null,
+    "hostname": "team-mac",
+    "platform": "macos",
+    "verifier": "Z3VhcmQtdGhlLWFwcHJvdmFsLWxpbmstc2VjcmV0cyE"
+  },
+  "installSessionSummary": {
+    "architecture": "aarch64",
+    "daemonVersion": "0.2.129",
+    "existingDaemonId": "01900000-0000-7000-8000-000000002001",
+    "expiresAt": "2026-10-27T09:10:00Z",
+    "hostname": "studio",
+    "platform": "macos",
+    "userCode": "ABCD-EFGH"
+  },
+  "installSessionSummary/new": {
+    "architecture": "aarch64",
+    "daemonVersion": "0.2.330",
+    "existingDaemonId": null,
+    "expiresAt": "2026-10-27T09:10:00Z",
+    "hostname": "team-mac",
+    "platform": "macos",
+    "userCode": "JKLM-NPQR"
+  },
+  "metadataResult": {
+    "identities": [
+      {
+        "description": "Wire cleanup",
+        "id": "01900000-0000-7000-8000-000000000006",
+        "title": "Stoa"
+      }
+    ],
+    "source": {
+      "identities": [
+        {
+          "description": "Wire cleanup",
+          "id": "01900000-0000-7000-8000-000000000006",
+          "manualTitle": null,
+          "nativeTitle": "Login fix",
+          "nativeTitleNamed": true,
+          "revision": 2,
+          "title": "Stoa"
+        }
+      ],
+      "tabs": [],
+      "workspace": {
+        "daemonId": "01900000-0000-7000-8000-000000002001",
+        "id": "01900000-0000-7000-8000-000000000006",
+        "name": "Stoa",
+        "revision": 0,
+        "tabIds": []
+      }
+    }
+  },
+  "metadataWork": {
+    "identities": [
+      {
+        "description": "Wire cleanup",
+        "id": "01900000-0000-7000-8000-000000000006",
+        "manualTitle": null,
+        "nativeTitle": "Login fix",
+        "nativeTitleNamed": true,
+        "revision": 2,
+        "title": "Stoa"
+      }
+    ],
+    "tabs": [],
+    "workspace": {
+      "daemonId": "01900000-0000-7000-8000-000000002001",
+      "id": "01900000-0000-7000-8000-000000000006",
+      "name": "Stoa",
+      "revision": 0,
+      "tabIds": []
+    }
+  },
+  "mutationReceipt/applied": {
+    "revisions": [
+      {
+        "aggregate": {
+          "id": "01900000-0000-7000-8000-000000000007",
+          "type": "tab"
+        },
+        "revision": 8
+      }
+    ],
+    "sequence": 42,
+    "status": "applied"
+  },
+  "mutationReceipt/conflict": {
+    "conflicts": [
+      {
+        "actual": 4,
+        "aggregate": {
+          "type": "workspaceIndex"
+        },
+        "expected": 3
+      }
+    ],
+    "status": "conflict"
+  },
+  "mutationReceipt/duplicate": {
+    "revisions": [
+      {
+        "aggregate": {
+          "id": "01900000-0000-7000-8000-000000000007",
+          "type": "tab"
+        },
+        "revision": 8
+      }
+    ],
+    "sequence": 42,
+    "status": "duplicate"
+  },
+  "mutationReceipt/rejected": {
+    "code": "invalid_request",
+    "message": "unknown Pane",
+    "status": "rejected"
+  },
+  "previewAddress": {
+    "address": "http://localhost:5173/dashboard",
+    "supported": true
+  },
+  "savePreviewAddress": {
+    "address": "http://localhost:5173/dashboard"
+  },
+  "terminalCommands": [
+    {
+      "command": "htop",
+      "paneId": "01900000-0000-7000-8000-000000001001"
+    }
+  ],
+  "terminalDirectories": [
+    {
+      "directory": "~",
+      "paneId": "01900000-0000-7000-8000-000000001001"
+    }
+  ],
+  "terminalRouteDescriptor": {
+    "loopback": {
+      "expiresAt": 1793000030,
+      "ticket": "terminal-ticket",
+      "url": "ws://127.0.0.1:57324/terminal"
+    }
+  },
+  "terminalRouteDescriptor/relayOnly": {
+    "loopback": null
+  },
+  "terminalRouteRequest": {
+    "attachmentId": "01900000-0000-7000-8000-000000000009"
+  },
+  "versions": {
+    "daemons": {
+      "01900000-0000-7000-8000-000000002001": {
+        "activity": {
+          "activeAgents": 1,
+          "terminals": 2
+        },
+        "hosts": [
+          {
+            "generation": 3,
+            "kind": "terminal",
+            "targetGeneration": 3,
+            "update": "current",
+            "version": null
+          }
+        ],
+        "maintenance": {
+          "action": "upgrade",
+          "detail": "e1.1.maintenance.detail.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "operationId": "01900000-0000-7000-8000-00000000000c",
+          "phase": "building",
+          "startedAt": 1793000000,
+          "state": "running",
+          "summary": "서명된 릴리스를 확인하고 설치를 준비하고 있습니다.",
+          "targetVersion": "0.2.130",
+          "updatedAt": 1793000060
+        },
+        "update": "available",
+        "version": "0.2.129"
+      }
+    },
+    "latestAndroid": null,
+    "latestDaemon": {
+      "checkedAt": 1793000000,
+      "version": "0.2.130"
+    },
+    "server": {
+      "commit": "78b7ef7",
+      "version": "0.2.333"
+    },
+    "web": {
+      "commit": null,
+      "fingerprint": "5f2b1c9e0a4d7e3186c2f0b9a1d4e7f3",
+      "version": "0.2.333"
+    }
+  },
+  "versions/minimal": {
+    "daemons": {},
+    "latestAndroid": {
+      "checkedAt": 1793000000,
+      "version": "0.2.15"
+    },
+    "latestDaemon": null,
+    "server": {
+      "commit": null,
+      "version": "0.2.333"
+    },
+    "web": null
+  }
+}

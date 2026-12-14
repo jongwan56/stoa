@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-control-send"
+description = "Enables the control_send command without any pre-configured scope."
+commands.allow = ["control_send"]
+
+[[permission]]
+identifier = "deny-control-send"
+description = "Denies the control_send command without any pre-configured scope."
+commands.deny = ["control_send"]

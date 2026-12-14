@@ -1,0 +1,158 @@
+{
+  "errors": {
+    "internal": "Couldn't process the request.",
+    "unauthorized": "Sign-in required.",
+    "forbidden": "You can't do this.",
+    "notFound": "Not found.",
+    "workspaceNotFound": "Workspace not found.",
+    "paneDirectoryUnavailable": "Couldn't find the working directory.",
+    "gitRepositoryMissing": "Couldn't find the Git repository.",
+    "forceMoveFailed": "Couldn't move the agent Pane to a new Host.",
+    "reloadRequired": "Reload required.",
+    "pairingRejected": "The Host couldn't finish confirming the invitation.",
+    "redemptionInvalidated": "Access to a Host in this invitation changed. Open a new invitation.",
+    "membershipChanged": "The devices using this Host changed.",
+    "keyGenerationStale": "The Host's key changed.",
+    "keyRotating": "The Host is changing its key",
+    "personNameRequired": "Welcome. Tell us your name.",
+    "tooManyLoginAttemptsSeconds_one": "Too many code attempts. Try again in {{count}} second.",
+    "tooManyLoginAttemptsSeconds_other": "Too many code attempts. Try again in {{count}} seconds.",
+    "tooManyLoginAttemptsMinutes_one": "Too many code attempts. Try again in {{count}} minute.",
+    "tooManyLoginAttemptsMinutes_other": "Too many code attempts. Try again in {{count}} minutes.",
+    "tooManyRequestsSeconds_one": "Too many requests. Try again in {{count}} second.",
+    "tooManyRequestsSeconds_other": "Too many requests. Try again in {{count}} seconds.",
+    "tooManyRequestsMinutes_one": "Too many requests. Try again in {{count}} minute.",
+    "tooManyRequestsMinutes_other": "Too many requests. Try again in {{count}} minutes.",
+    "hostRegistrationClosed": "This Server doesn't register new Hosts.",
+    "hostApprovalUnsupported": "This Server registers new Hosts after approval. Update Stoa on this Host, then install again.",
+    "setupCodeRequired": "This Server registers its first Host with the setup code in its log. Update Stoa on this Host, then install again with --setup-code.",
+    "setupCodeInvalid": "The setup code is wrong or was already used. Use the latest code in the Server's log.",
+    "deviceChanged": "This device's registration changed. Open the page again."
+  },
+  "access": {
+    "chooseHost": "Choose a Host to invite to.",
+    "invalidInvite": "The invitation code is wrong or has expired. Get a new code from the Host or another device.",
+    "deviceNameLength": "Enter a device name of 1–{{max}} characters.",
+    "nameLength": "Enter a name of 1–{{max}} characters.",
+    "deviceKeyLost": "This device's key is missing, so it has to reconnect",
+    "notificationSettingChanged": "Notification settings were changed on another device."
+  },
+  "agents": {
+    "completionNotShown": "This Pane no longer shows that completion.",
+    "notificationsAgentOnly": "Notification settings can only be changed in an agent Pane."
+  },
+  "closedItems": {
+    "gone": "This item was already restored or is past the storage limit. Refresh the list.",
+    "sessionOpen": "The same agent session is already open.",
+    "parentMissing": "Couldn't find the parent agent.",
+    "parentMoved": "The parent agent moved to another Tab.",
+    "nothingToRestore": "No Panes to restore."
+  },
+  "downloads": {
+    "hostOffline": "The Host is offline.",
+    "hostDisconnected": "The Host disconnected.",
+    "noFile": "The Host didn't send the file.",
+    "rangeOutside": "The requested range is outside the file.",
+    "changed": "The file changed during the download. Download it again from Files.",
+    "expired": "The download expired. Download it again from Files.",
+    "badRange": "The Host sent an invalid file range.",
+    "busy": "Too many downloads. Try again shortly."
+  },
+  "hosts": {
+    "noResponse": "The Host didn't respond to the request.",
+    "notGitPane": "This isn't a Git Pane.",
+    "profileChanged": "The Host's details changed.",
+    "unnamed": "Unnamed Host"
+  },
+  "install": {
+    "linkRequired": "Approve this Host from the link or QR code its install shows.",
+    "pollTooSoon": "Wait for the polling interval.",
+    "sessionUsed": "The install session was already used."
+  },
+  "keyReset": {
+    "finished": "This key reset request has already ended."
+  },
+  "maintenance": {
+    "noUpdate": "No Host update is available right now.",
+    "hostOffline": "The Host is offline.",
+    "busy": "Host maintenance is already in progress.",
+    "rootAgentOnly": "Only a top-level agent Pane can be replaced on its own.",
+    "moveBusy": "Too many Host replacements are in progress. Try again shortly.",
+    "moveTimedOut": "Replacing the agent Pane timed out.",
+    "summary": {
+      "requested": "The Host is checking the request.",
+      "building": "Checking the signed release and preparing to install.",
+      "restartDaemon": "Restarting the Host while keeping agents and Terminals running.",
+      "restartAllHosts": "Force-restarting the Host. Running agents and Terminals will stop.",
+      "restartAgentHosts": "Restarting the Host and replacing the agent Host while keeping Terminals running.",
+      "restartTerminalHost": "Restarting the Host and replacing the Terminal Host while keeping agents running.",
+      "upgrade": "Restarting the Host.",
+      "applying": "Switching to the new version.",
+      "failed": "The Host couldn't finish maintenance.",
+      "complete": "The Host reconnected.",
+      "reconnecting": "Waiting for the Host to reconnect.",
+      "versionMismatch": "The reconnected Host's version differs from the requested version.",
+      "timedOut": "Couldn't confirm completion in time. Check the Host's status."
+    }
+  },
+  "notifications": {
+    "generic": "You have a new notification"
+  },
+  "panes": {
+    "titleChanged": "The title changed. Try again.",
+    "sessionListElsewhere": "This Pane already shows another session list.",
+    "sessionListUnavailable": "Can't open a session list in this Terminal Pane.",
+    "gitUnavailable": "Can't switch this Terminal Pane to Git.",
+    "shareAgentOnly": "Only agent conversation Panes can be shared."
+  },
+  "previews": {
+    "queueTimedOut": "The dev server is busy and the request timed out. Refresh shortly.",
+    "noAddress": "This Server has no preview address set up yet.",
+    "externalOnly": "This Server's web previews open in an external browser.",
+    "hostNotConnected": "The Host isn't connected. Try again shortly.",
+    "tooMany": "Too many previews are open. Try again shortly.",
+    "portUnreachable": "Can't connect to localhost:{{port}} on the Host. Check that the dev server is running.",
+    "handshakeFailed": "Couldn't start an HTTP connection to the dev server.",
+    "reconnecting": "Reconnecting to the Host. Refresh once it's connected.",
+    "invalidPath": "Invalid path.",
+    "upstreamTimedOut": "The dev server took too long to respond.",
+    "upstreamDisconnected": "The dev server connection dropped. Refresh.",
+    "htmlTooLarge": "The HTML page is too large or the connection dropped.",
+    "workerTooLarge": "The worker script is too large or the connection dropped.",
+    "page": {
+      "sessionNotFound": "Preview session not found.",
+      "sessionNotFoundDetail": "This preview address has expired or is invalid. Open it again from Stoa.",
+      "sessionExpired": "The preview session expired.",
+      "sessionExpiredDetail": "The session ended or the Server restarted. Open it again from Stoa.",
+      "authRequired": "Preview sign-in required.",
+      "authRequiredDetail": "Your Stoa device session expired or the preview isn't signed in. Open it again from Stoa.",
+      "forbidden": "Request denied.",
+      "forbiddenDetail": "This request isn't allowed. Open it again from Stoa.",
+      "unreachable": "Can't connect to the dev server.",
+      "badRequest": "Invalid request.",
+      "failed": "Can't load the page.",
+      "failedDetail": "Check the dev server and the Host connection, then refresh.",
+      "retry": "Try again"
+    },
+    "bootstrap": {
+      "title": "Stoa preview",
+      "heading": "Connecting preview",
+      "status": "Connecting to the Host's dev server…",
+      "paneUnsupported": "Can't start the preview in a Pane. Open it in an external browser.",
+      "authFailed": "Preview sign-in failed. Open it again from Stoa."
+    },
+    "state": {
+      "reconnecting": "Reconnecting to the Host.",
+      "unreachable": "Can't reach the Host's preview state.",
+      "failed": "The Host couldn't handle the preview state."
+    }
+  },
+  "terminals": {
+    "restoredNotReady": "The Host couldn't prepare the restored Terminal. Reconnect.",
+    "relayLost": "The Host's Terminal relay disconnected.",
+    "relayNotConnected": "The Host's Terminal relay isn't connected."
+  },
+  "websocket": {
+    "connectionLost": "The connection can't continue."
+  }
+}

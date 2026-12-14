@@ -1,0 +1,47 @@
+{
+  "action": {
+    "close": "닫기",
+    "cancel": "취소",
+    "retry": "다시 시도",
+    "save": "저장",
+    "saving": "저장 중…",
+    "rename": "이름 변경",
+    "openItem": "{{name}} 열기",
+    "openItemWithStatus": "{{name}} 열기, {{status}}",
+    "closeItem": "{{name}} 닫기",
+    "menu": "{{name}} 메뉴",
+    "markRead": "읽음으로 표시",
+    "markUnread": "읽지 않음으로 표시",
+    "markHandled": "처리됨으로 표시",
+    "markItemHandled": "{{name}} 처리됨으로 표시",
+    "markPending": "처리 대기로 되돌리기"
+  },
+  "search": {
+    "placeholder": "검색",
+    "clear": "검색 지우기",
+    "results": "검색 결과",
+    "noResults": "검색 결과가 없습니다",
+    "noResultsSentence": "검색 결과가 없습니다.",
+    "partialMatches": "일부 단어만 일치"
+  },
+  "day": {
+    "today": "오늘",
+    "yesterday": "어제"
+  },
+  "error": {
+    "saveFailed": "저장하지 못했습니다."
+  },
+  "device": {
+    "owned": "{{person}}의 {{device}}"
+  },
+  "copy": {
+    "copied": "명령어를 복사했습니다.",
+    "failed": "복사하지 못했습니다. 명령어를 직접 선택해 복사하세요."
+  },
+  "unsaved": {
+    "title": "변경 내용을 버릴까요?",
+    "description": "저장하지 않은 변경 내용이 있습니다.",
+    "keepEditing": "계속 편집",
+    "discard": "변경 내용 버리기"
+  }
+}

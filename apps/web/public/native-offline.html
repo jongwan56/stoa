@@ -1,0 +1,349 @@
+<!doctype html>
+<!--
+  The Android app opens this bundled page (Capacitor `server.errorPath`, with the Server it shows as
+  `?origin=`) when the hosted app cannot load, instead of the WebView's own error page. It is the
+  app's connection-error screen: it checks the Server's health and returns to the app as soon as the
+  Server answers, retrying by itself and when the device comes back online. `Server list` returns to
+  the app's Server list through `<scheme>://servers`, the app's own scheme as `?scheme=` names it,
+  since this page has no bridge. Icons are
+  Lucide's cloud-off and loader-circle (ISC License).
+-->
+<html lang="en" data-phase="offline">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Stoa</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #f2f2f3;
+        --surface: #ffffff;
+        --foreground: #18181b;
+        --muted-foreground: #68686f;
+        --field: #18181b0b;
+        --primary: #1473e6;
+        --primary-foreground: #ffffff;
+        /* --primary darkened 10% and 18% in OKLCH, as the app's --primary-hover and -pressed. */
+        --primary-hover: #1063c8;
+        --primary-pressed: #0d57b0;
+        --elevation-overlay: 0 0 0 1px #18181b14, 0 24px 64px -16px #18181b4d;
+        --elevation-button: 0 1px 2px #18181b29, inset 0 1px 0 #ffffff1f;
+        --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+        font-family:
+          "Pretendard Variable", Pretendard, ui-sans-serif, system-ui, -apple-system,
+          BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0e0e10;
+          --surface: #18181b;
+          --foreground: #ececee;
+          --muted-foreground: #a1a1aa;
+          --field: #ffffff0d;
+          --elevation-overlay: 0 0 0 1px #ffffff1a, 0 32px 72px -16px #000000e6;
+          --elevation-button: 0 1px 2px #00000099, inset 0 1px 0 #ffffff26;
+        }
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        color: var(--foreground);
+        /* The native window tone under the entry card's faint brand glow. */
+        background:
+          radial-gradient(
+            64rem 36rem at 50% -14rem,
+            color-mix(in oklch, var(--primary) 9%, transparent),
+            transparent 72%
+          ),
+          var(--background);
+      }
+      body {
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 430;
+        line-height: 21px;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      main {
+        box-sizing: border-box;
+        display: grid;
+        place-items: center;
+        height: 100%;
+        padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+          max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      }
+      section {
+        display: grid;
+        justify-items: center;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 380px;
+        padding: 24px;
+        border-radius: 16px;
+        background: var(--surface);
+        box-shadow: var(--elevation-overlay);
+        text-align: center;
+      }
+      .tile {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        background: var(--field);
+        color: var(--muted-foreground);
+      }
+      .tile svg {
+        width: 24px;
+        height: 24px;
+      }
+      h1 {
+        margin: 24px 0 8px;
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 28px;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+        word-break: keep-all;
+      }
+      p {
+        margin: 0;
+        color: var(--muted-foreground);
+        line-height: 22px;
+        text-wrap: balance;
+        word-break: keep-all;
+      }
+      button[hidden] {
+        display: none;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 44px;
+        height: 44px;
+        margin-top: 24px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 9999px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        box-shadow: var(--elevation-button);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 22px;
+        transition: background-color 150ms var(--ease-standard);
+      }
+      button:active {
+        background: var(--primary-pressed);
+        transition-duration: 0s;
+      }
+      button:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 28%, transparent);
+      }
+      button[aria-disabled="true"] {
+        opacity: 0.48;
+        pointer-events: none;
+      }
+      .secondary {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin-top: 8px;
+        padding: 0 16px;
+        color: var(--muted-foreground);
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      .busy {
+        display: none;
+        width: 16px;
+        height: 16px;
+        animation: spin 800ms linear infinite;
+      }
+      button[aria-disabled="true"] .busy {
+        display: block;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .busy {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section role="alert">
+        <span class="tile">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057" />
+            <path d="M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78" />
+            <path d="m2 2 20 20" />
+          </svg>
+        </span>
+        <h1 data-text="title">Can't connect to the Server</h1>
+        <p data-text="hint">
+          Check your internet connection. Stoa tries again by itself once you're online.
+        </p>
+        <button type="button" id="retry">
+          <svg
+            class="busy"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+          </svg>
+          <span data-text="retry">Try again</span>
+        </button>
+      </section>
+    </main>
+    <script>
+      (() => {
+        // English, or Korean when this device chose it (`stoa.language`, like the app) or the
+        // browser prefers it first.
+        const language = (() => {
+          const supported = (value) => {
+            const primary = value?.trim().toLowerCase().split(/[-_]/)[0];
+            return primary === "en" || primary === "ko" ? primary : null;
+          };
+          let chosen = null;
+          try {
+            chosen = supported(localStorage.getItem("stoa.language"));
+          } catch {
+            // Storage can be unavailable in hardened or embedded browsing contexts.
+          }
+          return chosen ?? navigator.languages.map(supported).find(Boolean) ?? "en";
+        })();
+        const words = {
+          en: {
+            title: "Can't connect to the Server",
+            hint:
+              "Check your internet connection. Stoa tries again by itself once you're online.",
+            retry: "Try again",
+            serverList: "Server list",
+          },
+          ko: {
+            title: "서버에 연결할 수 없습니다",
+            hint: "인터넷 연결을 확인해 주세요. 연결되면 자동으로 다시 시도합니다.",
+            retry: "다시 시도",
+            serverList: "Server 목록",
+          },
+        }[language];
+        document.documentElement.lang = language;
+        for (const element of document.querySelectorAll("[data-text]")) {
+          element.textContent = words[element.dataset.text];
+        }
+
+        // The Server the Android shell shows, which it always names.
+        const params = new URLSearchParams(location.search);
+        const ORIGIN = (() => {
+          const value = params.get("origin");
+          try {
+            const url = new URL(value);
+            if (url.protocol === "https:" && url.origin === value) return value;
+          } catch {}
+          return null;
+        })();
+        // The app's own URL scheme (`appUrlScheme` of its distribution), which it always names.
+        const SCHEME = params.get("scheme");
+        if (SCHEME !== null && /^[a-z][a-z0-9+.-]{0,31}$/.test(SCHEME)) {
+          const serverList = document.createElement("a");
+          serverList.className = "secondary";
+          serverList.href = `${SCHEME}://servers`;
+          serverList.textContent = words.serverList;
+          document.getElementById("retry").after(serverList);
+        }
+        // Capacitor matches this local error page by its exact request URL. The Activity supplies its
+        // pending invitation once the page has loaded, so the URL never needs to carry that target.
+        let target = params.has("invitation") ? null : "/";
+        const PROBE_TIMEOUT_MS = 8_000;
+        const retry = document.getElementById("retry");
+        let failures = 0;
+        let probing = false;
+        let timer;
+
+        const setBusy = (value) => retry.setAttribute("aria-disabled", String(value));
+
+        // The Server's health check answers any origin; a proxy's error page during a deploy or an
+        // outage carries no CORS header, so it fails here instead of reopening as the app.
+        const reachable = async () => {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
+          try {
+            const response = await fetch(`${ORIGIN}/api/healthz`, {
+              credentials: "omit",
+              signal: controller.signal,
+            });
+            return response.ok;
+          } catch {
+            return false;
+          } finally {
+            clearTimeout(timeout);
+          }
+        };
+
+        // Without a Server to return to, only the Server list remains.
+        if (ORIGIN === null) retry.hidden = true;
+
+        const connect = async () => {
+          if (probing || target === null || ORIGIN === null) return;
+          probing = true;
+          clearTimeout(timer);
+          setBusy(true);
+          const ok = await reachable();
+          probing = false;
+          if (ok) {
+            location.replace(ORIGIN + target);
+            return;
+          }
+          setBusy(false);
+          // 2 s doubling to 30 s, like the app's own connection screen.
+          timer = setTimeout(connect, Math.min(30_000, 2_000 * 2 ** failures));
+          failures += 1;
+        };
+
+        window.stoaRetryInvitation = (path) => {
+          if (!params.has("invitation")) return;
+          if (path !== null && !/^\/(?:pair|install\/approve)\/[A-Za-z0-9-]{1,32}(?:#.*)?$/.test(path))
+            return;
+          target = path ?? "/";
+          connect();
+        };
+        retry.addEventListener("click", () => {
+          if (!probing) connect();
+        });
+        window.addEventListener("online", () => connect());
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) connect();
+        });
+        connect();
+      })();
+    </script>
+  </body>
+</html>

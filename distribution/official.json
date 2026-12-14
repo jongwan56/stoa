@@ -1,0 +1,13 @@
+{
+  "appId": "dev.jongwan.stoa",
+  "appLinkOrigin": "https://stoa.jongwan.dev",
+  "appUrlScheme": "stoa",
+  "androidSigningCertificates": [
+    "B5:F4:68:99:13:33:97:40:16:62:0C:14:8E:B8:4A:F0:3B:7B:EC:4B:58:B7:8B:AF:F1:93:2B:6E:4F:C0:8C:0A"
+  ],
+  "daemonReleasePublicKey": "daemon-release-public-key.pem",
+  "desktopSigningTeam": "2R3T85LZ4K",
+  "desktopUpdaterPublicKey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM2QUQ2RTMxQjlERDM5QjgKUldTNE9kMjVNVzZ0eHU0dzd3YlVEZ2tBVVpCK3FwZG04MWtwa1VFdEVjS1haRDFvSTdCRmt6eFgK",
+  "releaseRepository": "jongwan56/stoa",
+  "serviceOrigin": "https://relay.stoa.jongwan.dev"
+}

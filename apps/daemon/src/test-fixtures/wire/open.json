@@ -1,0 +1,101 @@
+{
+  "opened": {
+    "sessionId": "native-session",
+    "provider": "claude",
+    "lifecycle": "idle",
+    "sequence": 2,
+    "turnId": null,
+    "lastOutcome": null,
+    "activeTurns": [],
+    "pendingPermissions": [],
+    "subagents": [],
+    "persistence": {
+      "provider": "claude",
+      "sessionId": "native-session"
+    },
+    "runtime": {
+      "provider": "claude",
+      "sessionId": "native-session"
+    },
+    "timeline": {
+      "epoch": "epoch",
+      "rows": []
+    },
+    "workspaceFeatures": {
+      "agentAttention": true,
+      "providerSubagents": true,
+      "providerSubagentNesting": true,
+      "projectedSubagentTimeline": true
+    },
+    "agent": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": null,
+      "status": "idle",
+      "activeTurn": null,
+      "requiresAttention": false,
+      "attentionReason": null,
+      "attentionTimestamp": null,
+      "capabilities": {
+        "supportsStreaming": true
+      },
+      "features": [],
+      "pendingPermissions": [],
+      "persistence": {
+        "provider": "claude",
+        "sessionId": "native-session"
+      }
+    }
+  },
+  "completed": {
+    "sessionId": "native-session",
+    "provider": "claude",
+    "lifecycle": "idle",
+    "sequence": 15,
+    "turnId": "instance:foreground",
+    "lastOutcome": {
+      "type": "turn_completed",
+      "provider": "claude",
+      "turnId": "instance:foreground"
+    },
+    "completionText": "All done now",
+    "activeTurns": [],
+    "pendingPermissions": [],
+    "subagents": [],
+    "timeline": {
+      "epoch": "epoch",
+      "rows": [
+        {
+          "seq": 1,
+          "timestamp": "2026-10-27T00:00:01.000Z",
+          "turnId": "instance:foreground",
+          "item": {
+            "type": "user_message",
+            "text": "Do it",
+            "messageId": "request",
+            "clientMessageId": "request"
+          }
+        },
+        {
+          "seq": 2,
+          "timestamp": "2026-10-27T00:00:02.000Z",
+          "turnId": "instance:foreground",
+          "item": {
+            "type": "assistant_message",
+            "text": "All done now",
+            "messageId": "answer"
+          }
+        }
+      ]
+    },
+    "workspaceFeatures": {
+      "agentAttention": true
+    },
+    "agent": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "Do it",
+      "requiresAttention": true,
+      "attentionReason": "finished",
+      "attentionTimestamp": "2026-10-27T00:00:03.000Z"
+    }
+  }
+}

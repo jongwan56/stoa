@@ -1,0 +1,37 @@
+{
+  "actions": [
+    {
+      "type": "refresh"
+    },
+    {
+      "type": "setEnabled",
+      "id": "codex",
+      "enabled": false
+    },
+    {
+      "type": "addCustom",
+      "label": "Fixture Agent",
+      "command": ["fixture-agent", "acp"]
+    },
+    {
+      "type": "remove",
+      "id": "fixture-agent"
+    }
+  ],
+  "inventory": [
+    {
+      "id": "claude",
+      "label": "Claude",
+      "enabled": true,
+      "available": true,
+      "custom": false
+    },
+    {
+      "id": "copilot",
+      "label": "Copilot",
+      "enabled": false,
+      "available": false,
+      "custom": false
+    }
+  ]
+}

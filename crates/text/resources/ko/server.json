@@ -1,0 +1,154 @@
+{
+  "errors": {
+    "internal": "요청을 처리하지 못했습니다.",
+    "unauthorized": "로그인이 필요합니다.",
+    "forbidden": "이 작업을 수행할 수 없습니다.",
+    "notFound": "대상을 찾을 수 없습니다.",
+    "workspaceNotFound": "워크스페이스를 찾을 수 없습니다.",
+    "paneDirectoryUnavailable": "작업 디렉터리를 찾지 못했습니다.",
+    "gitRepositoryMissing": "Git 저장소를 찾지 못했습니다.",
+    "forceMoveFailed": "에이전트 패널을 새 Host로 옮기지 못했습니다.",
+    "reloadRequired": "새로 고침이 필요합니다.",
+    "pairingRejected": "Host의 초대 확인을 마치지 못했습니다.",
+    "redemptionInvalidated": "초대에 포함된 Host의 허용이 바뀌었습니다. 새 초대를 열어 주세요.",
+    "membershipChanged": "Host를 사용하는 기기가 바뀌었습니다.",
+    "keyGenerationStale": "Host 키가 바뀌었습니다.",
+    "keyRotating": "Host가 키를 바꾸는 중입니다",
+    "personNameRequired": "처음 오셨네요. 이름을 알려 주세요.",
+    "tooManyLoginAttemptsSeconds_other": "코드 입력 시도가 너무 많습니다. {{count}}초 후 다시 시도해 주세요.",
+    "tooManyLoginAttemptsMinutes_other": "코드 입력 시도가 너무 많습니다. {{count}}분 후 다시 시도해 주세요.",
+    "tooManyRequestsSeconds_other": "요청이 너무 많습니다. {{count}}초 후 다시 시도해 주세요.",
+    "tooManyRequestsMinutes_other": "요청이 너무 많습니다. {{count}}분 후 다시 시도해 주세요.",
+    "hostRegistrationClosed": "이 Server는 새 Host를 등록하지 않습니다.",
+    "hostApprovalUnsupported": "이 Server는 새 Host를 승인 후 등록합니다. 이 Host의 Stoa를 업데이트한 뒤 다시 설치하세요.",
+    "setupCodeRequired": "이 Server는 로그에 있는 설정 코드로 첫 Host를 등록합니다. 이 Host의 Stoa를 업데이트한 뒤 --setup-code를 붙여 다시 설치하세요.",
+    "setupCodeInvalid": "설정 코드가 틀렸거나 이미 사용되었습니다. Server 로그에 있는 최신 코드를 사용하세요.",
+    "deviceChanged": "등록된 기기가 바뀌었습니다. 페이지를 다시 열어 주세요."
+  },
+  "access": {
+    "chooseHost": "초대할 Host를 골라 주세요.",
+    "invalidInvite": "초대 코드가 맞지 않거나 만료되었습니다. Host나 다른 기기에서 새 코드를 받아 주세요.",
+    "deviceNameLength": "기기 이름은 1–{{max}}자로 입력해 주세요.",
+    "nameLength": "이름은 1–{{max}}자로 입력해 주세요.",
+    "deviceKeyLost": "이 기기의 키가 없어 다시 연결해야 합니다",
+    "notificationSettingChanged": "다른 기기에서 알림 설정을 바꿨습니다."
+  },
+  "agents": {
+    "completionNotShown": "이 패널은 더 이상 그 완료를 보이지 않습니다.",
+    "notificationsAgentOnly": "에이전트 패널에서만 알림 설정을 바꿀 수 있습니다."
+  },
+  "closedItems": {
+    "gone": "이미 복구되었거나 보관 한도를 넘긴 항목입니다. 목록을 새로고침해 주세요.",
+    "sessionOpen": "같은 에이전트 세션이 이미 열려 있습니다.",
+    "parentMissing": "상위 에이전트 정보를 찾을 수 없습니다.",
+    "parentMoved": "상위 에이전트가 다른 탭으로 이동했습니다.",
+    "nothingToRestore": "복구할 수 있는 패널이 없습니다."
+  },
+  "downloads": {
+    "hostOffline": "Host가 오프라인입니다.",
+    "hostDisconnected": "Host 연결이 끊어졌습니다.",
+    "noFile": "Host가 파일을 보내지 않았습니다.",
+    "rangeOutside": "요청한 범위가 파일 밖입니다.",
+    "changed": "다운로드 중에 파일이 바뀌었습니다. 파일 화면에서 다시 받아 주세요.",
+    "expired": "다운로드가 만료되었습니다. 파일 화면에서 다시 받아 주세요.",
+    "badRange": "Host가 잘못된 파일 범위를 보냈습니다.",
+    "busy": "다운로드가 많습니다. 잠시 후 다시 시도해 주세요."
+  },
+  "hosts": {
+    "noResponse": "Host가 요청에 응답하지 않았습니다.",
+    "notGitPane": "Git 패널이 아닙니다.",
+    "profileChanged": "Host 정보가 바뀌었습니다.",
+    "unnamed": "이름 없는 Host"
+  },
+  "install": {
+    "linkRequired": "이 Host는 설치 화면에 표시된 링크나 QR 코드로 승인하세요.",
+    "pollTooSoon": "polling interval을 지켜주세요.",
+    "sessionUsed": "install session이 이미 소비됐습니다."
+  },
+  "keyReset": {
+    "finished": "키 초기화 요청이 이미 끝났습니다."
+  },
+  "maintenance": {
+    "noUpdate": "현재 확인 가능한 Host 업데이트가 없습니다.",
+    "hostOffline": "Host가 온라인 상태가 아닙니다.",
+    "busy": "이미 진행 중인 Host 유지 관리 작업이 있습니다.",
+    "rootAgentOnly": "최상위 에이전트 패널만 단독으로 교체할 수 있습니다.",
+    "moveBusy": "진행 중인 Host 교체 요청이 많습니다. 잠시 후 다시 시도하세요.",
+    "moveTimedOut": "에이전트 패널 교체 응답이 시간 초과되었습니다.",
+    "summary": {
+      "requested": "Host가 요청을 확인하는 중입니다.",
+      "building": "서명된 릴리스를 확인하고 설치를 준비하고 있습니다.",
+      "restartDaemon": "에이전트와 터미널의 실행을 유지한 채 Host를 재시작합니다.",
+      "restartAllHosts": "Host를 강제로 재시작합니다. 실행 중인 에이전트와 터미널이 중단됩니다.",
+      "restartAgentHosts": "터미널 실행을 유지한 채 Host를 재시작하고 에이전트 Host를 교체합니다.",
+      "restartTerminalHost": "에이전트 실행을 유지한 채 Host를 재시작하고 터미널 Host를 교체합니다.",
+      "upgrade": "Host를 재시작합니다.",
+      "applying": "새 버전으로 교체하고 있습니다.",
+      "failed": "Host가 유지 관리 작업을 완료하지 못했습니다.",
+      "complete": "Host가 다시 연결되었습니다.",
+      "reconnecting": "Host가 다시 연결되기를 기다리고 있습니다.",
+      "versionMismatch": "다시 연결된 Host 버전이 요청한 버전과 다릅니다.",
+      "timedOut": "정해진 시간 안에 완료를 확인하지 못했습니다. Host 상태를 확인해주세요."
+    }
+  },
+  "notifications": {
+    "generic": "새 알림이 있습니다"
+  },
+  "panes": {
+    "titleChanged": "제목이 변경되었습니다. 다시 시도해 주세요.",
+    "sessionListElsewhere": "이 패널은 이미 다른 세션 목록입니다.",
+    "sessionListUnavailable": "이 터미널 패널에서 세션 목록을 열 수 없습니다.",
+    "gitUnavailable": "이 터미널 패널을 Git 화면으로 전환할 수 없습니다.",
+    "shareAgentOnly": "에이전트 대화 패널만 공유할 수 있습니다."
+  },
+  "previews": {
+    "queueTimedOut": "개발 서버 요청이 몰려 대기 시간이 초과되었습니다. 잠시 후 새로고침해 주세요.",
+    "noAddress": "미리보기 주소가 아직 서버에 설정되지 않았습니다.",
+    "externalOnly": "이 서버의 웹 미리보기는 외부 브라우저에서 열 수 있습니다.",
+    "hostNotConnected": "Host가 연결되어 있지 않습니다. 잠시 후 다시 시도해 주세요.",
+    "tooMany": "열린 미리보기가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+    "portUnreachable": "Host의 localhost:{{port}}에 연결할 수 없습니다. 개발 서버가 실행 중인지 확인해 주세요.",
+    "handshakeFailed": "개발 서버와 HTTP 연결을 시작하지 못했습니다.",
+    "reconnecting": "Host에 다시 연결하는 중입니다. 연결 후 새로고침해 주세요.",
+    "invalidPath": "유효하지 않은 경로입니다.",
+    "upstreamTimedOut": "개발 서버 응답 시간이 초과되었습니다.",
+    "upstreamDisconnected": "개발 서버 연결이 끊겼습니다. 새로고침해 주세요.",
+    "htmlTooLarge": "HTML 페이지가 너무 크거나 연결이 끊겼습니다.",
+    "workerTooLarge": "Worker 스크립트가 너무 크거나 연결이 끊겼습니다.",
+    "page": {
+      "sessionNotFound": "미리보기 세션을 찾을 수 없습니다.",
+      "sessionNotFoundDetail": "만료되었거나 잘못된 미리보기 주소입니다. Stoa에서 다시 열어 주세요.",
+      "sessionExpired": "미리보기 세션이 만료되었습니다.",
+      "sessionExpiredDetail": "세션이 종료되었거나 서버가 재시작되었습니다. Stoa에서 다시 열어 주세요.",
+      "authRequired": "미리보기 인증이 필요합니다.",
+      "authRequiredDetail": "Stoa 기기 세션이 만료되었거나 미리보기 인증이 없습니다. Stoa에서 다시 열어 주세요.",
+      "forbidden": "요청이 거부되었습니다.",
+      "forbiddenDetail": "허용되지 않은 요청입니다. Stoa에서 다시 열어 주세요.",
+      "unreachable": "개발 서버에 연결할 수 없습니다.",
+      "badRequest": "잘못된 요청입니다.",
+      "failed": "페이지를 불러올 수 없습니다.",
+      "failedDetail": "개발 서버와 Host 연결 상태를 확인한 뒤 새로고침해 주세요.",
+      "retry": "다시 시도"
+    },
+    "bootstrap": {
+      "title": "Stoa 미리보기",
+      "heading": "미리보기 연결 중",
+      "status": "Host 개발 서버에 연결하고 있습니다…",
+      "paneUnsupported": "패널에서 미리보기를 시작할 수 없습니다. 외부 브라우저에서 열어 주세요.",
+      "authFailed": "미리보기 인증에 실패했습니다. Stoa에서 다시 열어 주세요."
+    },
+    "state": {
+      "reconnecting": "Host에 다시 연결하는 중입니다.",
+      "unreachable": "Host의 미리보기 상태에 연결할 수 없습니다.",
+      "failed": "Host가 미리보기 상태를 처리하지 못했습니다."
+    }
+  },
+  "terminals": {
+    "restoredNotReady": "Host가 복구한 터미널을 준비하지 못했습니다. 다시 연결해 주세요.",
+    "relayLost": "Host terminal relay가 끊겼습니다.",
+    "relayNotConnected": "Host terminal relay가 연결되지 않았습니다."
+  },
+  "websocket": {
+    "connectionLost": "연결을 계속할 수 없습니다."
+  }
+}

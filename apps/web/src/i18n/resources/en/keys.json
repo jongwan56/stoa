@@ -1,0 +1,72 @@
+{
+  "deviceKeyLost": "This device lost its keys and needs to connect again",
+  "redeemedElsewhere": "This invitation was used in another browser session. Open a new invitation",
+  "pairingFailed": "The Host couldn't finish confirming the invitation. Open a new invitation.",
+  "ringFailed": "Keys from some Hosts didn't arrive. Open a new link to add your device.",
+  "inviteFailed": "Couldn't create the Host invitation. Create a new one.",
+  "keyMissing": "This device doesn't have this Host's key",
+  "keyMissingHelp": "On one of your devices that has the key, create a link to add a device and open it here.",
+  "identityChanged": "This Host's identity changed. Connect again with stoa daemon pair on the Host",
+  "generationSignature": "The Host key generation's signature doesn't match.",
+  "generationCommitment": "The Host key doesn't match its generation's commitment.",
+  "rotating": "The Host is changing its key",
+  "chooseHost": "Choose a Host to invite.",
+  "otherInvitation": "Finishing registration from another invitation.",
+  "invitationExpired": "The invitation expired. Open a new invitation.",
+  "sessionEnded": "This device's session ended. Open a new invitation.",
+  "confirmationUnverified": "Couldn't verify the Host's invitation confirmation.",
+  "confirmationMismatch": "The Host's invitation confirmation doesn't match.",
+  "generationMismatch": "The Host key generation doesn't match.",
+  "ringBundleInvalid": "The key bundle in the device invitation is invalid.",
+  "ringHostKeyInvalid": "A Host key in the device invitation is invalid.",
+  "notificationKeyFailed": "Couldn't send the notification key to the Host.",
+  "ringGenerationMismatch": "A Host generation in the device invitation doesn't match.",
+  "ringHostKeyUnverified": "Couldn't verify a Host key in the device invitation.",
+  "storageChanged": "This device's key storage changed in another tab. Try again.",
+  "shareRequestChanged": "The share request changed.",
+  "hostInvitationElsewhere": "The Host invitation finished in another tab.",
+  "deviceInvitationElsewhere": "A device invitation is in progress in another tab.",
+  "hostRegistrationElsewhere": "A Host registration is in progress in another tab.",
+  "admission": {
+    "stale": "Checking the Host key again.",
+    "rotating": "The Host is changing its key.",
+    "missing": "This device doesn't have this Host's key.",
+    "unreachable": "Can't reach the Host."
+  },
+  "workspaceMissing": "Couldn't find the workspace to close.",
+  "preview": {
+    "unreadable": "Can't read the sealed preview details.",
+    "badRange": "The preview range is invalid.",
+    "rangeUnreadable": "Can't read the preview range.",
+    "interrupted": "The preview transfer was interrupted.",
+    "badImage": "The image preview format is invalid."
+  },
+  "hostKeyNotFound": "Can't find the Host key.",
+  "stored": {
+    "badAddress": "The address is invalid.",
+    "badDirectory": "The working directory is invalid.",
+    "badLayout": "The workspace layout is invalid.",
+    "unknownProvider": "Unknown agent provider.",
+    "badPath": "The path is invalid.",
+    "sealMismatch": "The Pane's structure doesn't match its sealed value.",
+    "sealMissing": "The Pane has no sealed value.",
+    "sealInvalid": "The Pane's sealed value is invalid.",
+    "deviceRequired": "Connect this device first.",
+    "badTitle": "The opened title has an invalid format.",
+    "badName": "The opened name has an invalid format."
+  },
+  "unnamedHost": "Unnamed Host",
+  "nameInvalid": "Enter a name of up to 512 bytes without control characters.",
+  "runtime": {
+    "badSeal": "The runtime value's seal format is invalid.",
+    "sessionEnded": "This device's session ended.",
+    "errorMismatch": "The sealed Host error doesn't match the request."
+  },
+  "unencrypted": "Not encrypted",
+  "share": {
+    "incomplete": "The full link is needed. Ask the person who shared the conversation for it again.",
+    "expired": "The share link expired.",
+    "keyFailed": "Couldn't prepare the share key."
+  },
+  "identityChangedHelp": "Connect again with stoa daemon pair on the Host"
+}

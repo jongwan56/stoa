@@ -1,0 +1,2 @@
+/* Makes English, the development region, a localization of the app bundle beside Korean, so
+   AppKit and WebKit follow the person's preferred languages. Info.plist holds the English strings. */

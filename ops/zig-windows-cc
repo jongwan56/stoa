@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# cc-rs passes Rust's target triple, which Zig does not parse; Zig gets its own below.
+set -euo pipefail
+arguments=()
+for argument in "$@"; do
+  case "${argument}" in
+    --target=*) ;;
+    *) arguments+=("${argument}") ;;
+  esac
+done
+exec zig cc -target x86_64-windows-gnu "${arguments[@]}"

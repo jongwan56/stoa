@@ -1,0 +1,22 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-tool-result-without-timestamp",
+    "upToMessageId": "00000002-0000-4000-8000-000000000005",
+    "title": "Tool result without timestamp"
+  },
+  {
+    "name": "up-to-refusal-fallback",
+    "upToMessageId": "00000002-0000-4000-8000-000000000007",
+    "title": "Refusal fallback"
+  },
+  {
+    "name": "up-to-logical-parent-entries",
+    "upToMessageId": "00000002-0000-4000-8000-00000000000d",
+    "title": "Logical parents"
+  }
+]

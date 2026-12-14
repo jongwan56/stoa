@@ -1,0 +1,88 @@
+{
+  "connectingHost": "Host 연결 중…",
+  "launching": "{{agent}} 시작 중",
+  "openSubagentFromParent": "하위 대화는 원래 대화에서 열어 주세요.",
+  "workScreenUnavailable": "작업 화면을 열 수 없습니다. Host 연결을 확인해 주세요.",
+  "agentNotShared": "이 에이전트는 공유되지 않았습니다.",
+  "unavailable": {
+    "hostUpdateRequired": "이 대화를 실행하는 프로세스를 교체해야 합니다",
+    "recovering": "에이전트 세션에 다시 연결하는 중입니다",
+    "failed": "에이전트 세션을 열 수 없습니다"
+  },
+  "files": {
+    "updateHostToDownload": "Host에서 Stoa를 업데이트해야 파일을 받을 수 있습니다.",
+    "downloadNotPrepared": "Host가 다운로드를 준비하지 못했습니다.",
+    "locationUnknown": "파일 위치를 알 수 없습니다.",
+    "pdfFailed": "PDF를 준비하지 못했습니다.",
+    "noSealedPreview": "봉인된 이미지 미리보기가 없습니다.",
+    "openingImagePreview": "이미지 미리보기를 여는 중…"
+  },
+  "errors": {
+    "hostLostDraftKept": "Host 연결이 끊겼습니다. 초안은 보존했습니다.",
+    "invalidConversationResponse": "잘못된 대화 응답",
+    "paneHostUnknown": "이 패널의 Host를 알 수 없습니다.",
+    "invalidAgentEvent": "에이전트 이벤트 형식이 올바르지 않습니다.",
+    "updateHost": "Host에서 Stoa를 업데이트해야 합니다.",
+    "uploadCanceled": "업로드를 취소했습니다. 초안은 보존했습니다.",
+    "waitForHost": "Host 연결을 기다린 뒤 다시 시도해주세요.",
+    "uploadHostLost": "Host 연결이 끊겨 업로드를 완료하지 못했습니다.",
+    "timeout": "요청 시간이 초과되었습니다.",
+    "workScreenTimeout": "Host 작업 화면 응답을 기다리는 중입니다. 연결을 다시 시도합니다.",
+    "paneClosed": "패널을 닫았습니다.",
+    "requestCanceled": "요청을 취소했습니다.",
+    "uploadNoHost": "Host에 연결되지 않아 파일을 올리지 못했습니다.",
+    "hostKeyRequired": "이 기기에서 대상 Host의 활성 키가 필요합니다."
+  },
+  "receipt": {
+    "agentRecovering": "에이전트 세션에 다시 연결하는 중입니다. 잠시 후 다시 시도하세요.",
+    "agentHostUpdateRequired": "이 대화에 업데이트가 필요합니다. 작업을 마친 뒤 프로세스를 교체하면 저장된 대화에서 다시 시작할 수 있습니다.",
+    "agentHistoryUnavailable": "이 대화의 기록을 읽지 못해 요청을 처리할 수 없습니다.",
+    "unknownAgentPane": "이 Host에서 이 패널의 에이전트를 찾지 못했습니다.",
+    "outOfOrderCommand": "이 화면의 요청 순서가 맞지 않아 처리하지 못했습니다. 다시 시도하세요.",
+    "operationOutcomeUnknown": "요청이 처리됐는지 확인하지 못했습니다. 대화에서 결과를 확인한 뒤 필요하면 다시 시도하세요.",
+    "operationReceiptUnavailable": "Host가 요청을 기록하지 못했습니다. 잠시 후 다시 시도하세요.",
+    "rejected": "요청이 거절되었습니다.",
+    "sendFailed": "메시지 전송 실패",
+    "canceled": "메시지 접수 확인이 종료되었습니다. 초안은 보존했습니다."
+  },
+  "agentStatus": {
+    "states": {
+      "running": "실행 중",
+      "completed": "완료",
+      "failed": "실패",
+      "interrupted": "중단됨",
+      "recovering": "연결 복구 중",
+      "idle": "대기 중",
+      "unavailable": "사용 불가"
+    },
+    "question": "질문 대기",
+    "agent": "에이전트 {{status}}",
+    "background": {
+      "plain": "백그라운드 작업 중",
+      "unread": "백그라운드 작업 중 · 읽지 않음",
+      "task": "백그라운드 작업 중 · {{task}}",
+      "unreadTask": "백그라운드 작업 중 · 읽지 않음 · {{task}}",
+      "tasks_other": "백그라운드 작업 중 · {{task}} 외 {{count}}개",
+      "unreadTasks_other": "백그라운드 작업 중 · 읽지 않음 · {{task}} 외 {{count}}개"
+    },
+    "outcome": {
+      "unreadHandled": "{{status}} · 읽지 않음 · 처리됨",
+      "unread": "{{status}} · 읽지 않음",
+      "handled": "{{status}} · 처리됨",
+      "awaiting": "{{status}} · 처리 대기"
+    },
+    "completion": {
+      "unreadHandled": "완료 · 읽지 않음 · 처리됨",
+      "unread": "완료 · 읽지 않음",
+      "handled": "완료 · 처리됨",
+      "awaiting": "완료 · 처리 대기"
+    },
+    "cluster": {
+      "questions_other": "질문 대기 {{count}}개",
+      "background_other": "백그라운드 작업 중 {{count}}개",
+      "state_other": "{{status}} {{count}}개",
+      "label_other": "에이전트 {{count}}개 · {{summary}} · 읽지 않음 {{unread}}개",
+      "labelAwaiting_other": "에이전트 {{count}}개 · {{summary}} · 읽지 않음 {{unread}}개 · 처리 대기 {{waiting}}개"
+    }
+  }
+}

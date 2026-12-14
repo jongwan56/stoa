@@ -1,0 +1,222 @@
+name: Server image
+
+# Publishes the Server image that self-hosted Servers pull,
+# ghcr.io/<repository owner>/stoa-server:<version>, for linux/amd64 and linux/arm64 under one tag.
+# Each platform builds on its own native runner; the tag then names both images, and each image and
+# the tag's index carry a build provenance attestation. It runs for every `server-v*` tag pushed to
+# the release repository, and by hand on an existing tag's ref (`--ref server-vX.Y.Z`), so a rerun
+# runs that tag's own workflow and scripts.
+on:
+  push:
+    tags:
+      - 'server-v*'
+      - '!server-v*-*'
+  workflow_dispatch:
+
+concurrency:
+  group: server-image-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  RELEASE_TAG: ${{ github.ref_name }}
+  # A fork releases its own distribution: the repository variable STOA_DISTRIBUTION names its
+  # config (distribution/README.md). Unset, the official config applies.
+  STOA_DISTRIBUTION: ${{ vars.STOA_DISTRIBUTION }}
+
+jobs:
+  source:
+    # A private copy publishes no image.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      commit: ${{ steps.release.outputs.commit }}
+      image: ${{ steps.release.outputs.image }}
+    steps:
+      - name: Validate release tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          # A push or a dispatch on the tag's own ref, never another branch's workflow.
+          test "$GITHUB_REF" = "refs/tags/$RELEASE_TAG"
+          [[ "$RELEASE_TAG" =~ ^server-v((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Release only from the release repository
+        run: python3 -B scripts/release_inputs.py repository "$GITHUB_REPOSITORY"
+      - name: Check the tag
+        id: release
+        env:
+          OWNER: ${{ github.repository_owner }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Only an annotated release tag on main.
+          test "$(git cat-file -t "refs/tags/$RELEASE_TAG")" = tag
+          test "$(git rev-parse HEAD)" = "$(git rev-list -n 1 "refs/tags/$RELEASE_TAG")"
+          git fetch origin main
+          git merge-base --is-ancestor HEAD origin/main
+          {
+            echo "version=${RELEASE_TAG#server-v}"
+            echo "commit=$(git rev-parse HEAD)"
+            echo "image=ghcr.io/${OWNER,,}/stoa-server"
+          } >> "$GITHUB_OUTPUT"
+      # Tag only after the snapshot's CI passed on main; re-run this workflow once it has.
+      - name: Release only a commit whose CI passed on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.release.outputs.commit }}
+        run: python3 -B scripts/release_inputs.py ci "$COMMIT"
+      # The image's Web build names these in its notices; publish them first
+      # (third-party-sources.yml), so no image goes out pointing at a missing archive.
+      - name: Publish only once the third-party sources are published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/third_party_sources.py require
+
+  build:
+    needs: source
+    strategy:
+      matrix:
+        include:
+          - platform: linux/amd64
+            arch: amd64
+            runner: ubuntu-24.04
+          - platform: linux/arm64
+            arch: arm64
+            runner: ubuntu-24.04-arm
+    name: build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.source.outputs.commit }}
+          persist-credentials: false
+      # An image pushed by digest can already be pulled; check here too, so re-running only this
+      # job checks again.
+      - name: Push only once the third-party sources are published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/third_party_sources.py require
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          target: runtime
+          platforms: ${{ matrix.platform }}
+          cache-from: type=gha,scope=server-${{ matrix.arch }}
+          cache-to: type=gha,scope=server-${{ matrix.arch }},mode=max,ignore-error=true
+          provenance: false
+          build-args: |
+            CARGO_BUILD_JOBS=2
+            STOA_BUILD_COMMIT=${{ needs.source.outputs.commit }}
+            STOA_RELEASE_VERSION=${{ needs.source.outputs.version }}
+            STOA_DISTRIBUTION=${{ env.STOA_DISTRIBUTION }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ needs.source.outputs.commit }}
+            org.opencontainers.image.version=${{ needs.source.outputs.version }}
+          outputs: type=image,name=${{ needs.source.outputs.image }},push-by-digest=true,name-canonical=true,push=true
+      - name: Record the digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          mkdir -p "$RUNNER_TEMP/digests"
+          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
+      # Buildx's own provenance stays off: its attestation manifests would join the tag's index.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-name: ${{ needs.source.outputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: server-image-digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [source, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      # Again in the job that tags the image, so re-running a failed job checks again.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.source.outputs.commit }}
+          persist-credentials: false
+      - name: Publish only once the third-party sources are published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/third_party_sources.py require
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: server-image-digest-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/digests
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag both platforms under the version
+        id: index
+        env:
+          IMAGE: ${{ needs.source.outputs.image }}
+          VERSION: ${{ needs.source.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/digests"
+          digests=(*)
+          test "${#digests[@]}" = 2
+          docker buildx imagetools create --tag "$IMAGE:$VERSION" \
+            "${digests[@]/#/$IMAGE@sha256:}"
+          docker buildx imagetools inspect "$IMAGE:$VERSION"
+          platforms=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest}}' |
+            jq -r '[.manifests[].platform | "\(.os)/\(.architecture)"] | sort | join(" ")')
+          test "$platforms" = "linux/amd64 linux/arm64"
+          digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest}}' |
+            jq -r .digest)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "$IMAGE:$VERSION@$digest (linux/amd64, linux/arm64)" >> "$GITHUB_STEP_SUMMARY"
+      # The digest `docker pull <image>:<version>` resolves first; each platform's image is attested
+      # by its build job.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-name: ${{ needs.source.outputs.image }}
+          subject-digest: ${{ steps.index.outputs.digest }}
+          push-to-registry: true

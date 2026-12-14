@@ -1,0 +1,32 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-tool-result",
+    "upToMessageId": "00000004-0000-4000-8000-000000000005",
+    "title": "Tool result after sidechain entries"
+  },
+  {
+    "name": "up-to-sidechain-parented",
+    "upToMessageId": "00000004-0000-4000-8000-000000000006",
+    "title": "Sidechain parent"
+  },
+  {
+    "name": "up-to-abandoned-reply",
+    "upToMessageId": "00000004-0000-4000-8000-00000000000d",
+    "title": "Abandoned reply"
+  },
+  {
+    "name": "up-to-team-entry",
+    "upToMessageId": "00000004-0000-4000-8000-00000000000e",
+    "title": "Team entry"
+  },
+  {
+    "name": "up-to-sidechain-entry",
+    "upToMessageId": "00000004-0000-4000-8000-000000000004",
+    "title": "Sidechain target"
+  }
+]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-native-environment"
+description = "Enables the native_environment command without any pre-configured scope."
+commands.allow = ["native_environment"]
+
+[[permission]]
+identifier = "deny-native-environment"
+description = "Denies the native_environment command without any pre-configured scope."
+commands.deny = ["native_environment"]

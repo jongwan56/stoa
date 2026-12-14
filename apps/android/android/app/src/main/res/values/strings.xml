@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- English, the default. `values-ko` holds the Korean. -->
+    <string name="app_name" translatable="false">Stoa</string>
+    <string name="title_activity_main" translatable="false">Stoa</string>
+
+    <!-- Browser Panes -->
+    <string name="browser_pane_unavailable">Can\'t open a browser Pane.</string>
+    <string name="browser_pane_unsupported">Separate browser Panes aren\'t available.</string>
+    <string name="browser_command_failed">Couldn\'t process the browser command.</string>
+    <string name="browser_profile_unsupported">A separate browser profile isn\'t available.</string>
+    <string name="browser_too_many_panes">Too many browser Panes are open.</string>
+    <string name="browser_stopped">The browser stopped. Reload the page.</string>
+    <string name="browser_unknown_action">Unknown browser action.</string>
+    <string name="browser_popup_needs_external_browser">Use an external browser to open this page\'s pop-ups.</string>
+    <string name="browser_address_blocked">This address can\'t be opened in a browser Pane.</string>
+    <string name="browser_page_failed">Couldn\'t load the page.</string>
+    <string name="browser_invalid_address">Enter a valid web address.</string>
+    <string name="browser_html_too_large">The HTML preview is over the size limit.</string>
+    <string name="browser_invalid_bounds">The browser area isn\'t valid.</string>
+    <string name="browser_invalid_corners">The browser corners aren\'t valid.</string>
+    <string name="browser_uneven_corners">The browser corners have different radii.</string>
+    <string name="browser_corners_unsupported">Can\'t show these browser corners.</string>
+
+    <!-- A site's permission request in a browser Pane -->
+    <string name="permission_camera">Camera</string>
+    <string name="permission_microphone">Microphone</string>
+    <string name="permission_location">Location</string>
+    <string name="permission_midi">MIDI devices</string>
+    <string name="permission_protected_media">Protected content playback</string>
+    <string name="permission_request_title">%1$s is asking for permission</string>
+    <string name="permission_request_scope">Your choice applies to this site until you quit Stoa.</string>
+    <string name="permission_allow">Allow</string>
+    <string name="permission_block">Block</string>
+
+    <!-- Servers and Hosts -->
+    <string name="servers_invitation_or_address">Enter an invitation link or an https Server address.</string>
+    <string name="servers_limit_reached">Can\'t add more Servers. Remove one you don\'t use first.</string>
+    <string name="servers_unregistered">This Server isn\'t registered.</string>
+    <string name="host_picker_title">Switch Host</string>
+    <string name="host_picker_loading">Loading Hosts…</string>
+    <string name="host_picker_close">Close</string>
+    <string name="host_picker_reload">Reload list</string>
+    <string name="host_picker_failed">Couldn\'t load Hosts.</string>
+    <string name="host_picker_empty">No Hosts are registered.</string>
+    <string name="host_status_sleeping">Asleep</string>
+    <string name="host_status_reconnecting">Reconnecting</string>
+    <string name="host_status_update_required">Update required</string>
+    <string name="host_status_offline">Offline</string>
+
+    <!-- Notifications -->
+    <string name="notification_sealed_fallback">You have a new notification. Tap to view it.</string>
+    <string name="notification_channel_agent">Agent notifications</string>
+    <string name="notification_channel_agent_description">Tells you when an agent asks a question or finishes its work.</string>
+    <string name="notification_channel_progress">Agent progress</string>
+    <string name="notification_channel_progress_description">Silently tells you which agent continues when background work finishes.</string>
+    <string name="app_update_channel">App updates</string>
+    <string name="app_update_channel_description">Tells you when an update you started in General settings finishes.</string>
+    <string name="app_update_done">Updated Stoa to %1$s</string>
+    <string name="app_update_open">Tap to open Stoa.</string>
+</resources>

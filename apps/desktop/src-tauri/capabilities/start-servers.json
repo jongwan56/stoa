@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "start-servers",
+  "description": "The bundled start page's Server list: list, add, remove and open registered Servers",
+  "webviews": ["main"],
+  "platforms": ["macOS", "windows"],
+  "permissions": [
+    "allow-servers-list",
+    "allow-server-add",
+    "allow-server-remove",
+    "allow-server-open"
+  ]
+}

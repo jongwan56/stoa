@@ -1,0 +1,336 @@
+<!doctype html>
+<!--
+  The Android app opens this bundled page (Capacitor `server.appStartPath` without a `server.url`)
+  when it shows no Server: the first launch of a new install, or after the person chose to add a
+  Host from another Server. It lists the Servers the app keeps and adds one from an invitation
+  link, which opens that Server's registration page, or from a Server address. The bridge serves
+  this page only while no Server is shown. Icon is Lucide's x (ISC License).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Stoa</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #f2f2f3;
+        --surface: #ffffff;
+        --foreground: #18181b;
+        --muted-foreground: #68686f;
+        --field: #18181b0b;
+        --primary: #1473e6;
+        --primary-foreground: #ffffff;
+        /* --primary darkened 10% and 18% in OKLCH, as the app's --primary-hover and -pressed. */
+        --primary-hover: #1063c8;
+        --primary-pressed: #0d57b0;
+        --elevation-overlay: 0 0 0 1px #18181b14, 0 24px 64px -16px #18181b4d;
+        --elevation-button: 0 1px 2px #18181b29, inset 0 1px 0 #ffffff1f;
+        --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+        font-family:
+          "Pretendard Variable", Pretendard, ui-sans-serif, system-ui, -apple-system,
+          BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0e0e10;
+          --surface: #18181b;
+          --foreground: #ececee;
+          --muted-foreground: #a1a1aa;
+          --field: #ffffff0d;
+          --elevation-overlay: 0 0 0 1px #ffffff1a, 0 32px 72px -16px #000000e6;
+          --elevation-button: 0 1px 2px #00000099, inset 0 1px 0 #ffffff26;
+        }
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        color: var(--foreground);
+        /* The native window tone under the entry card's faint brand glow. */
+        background:
+          radial-gradient(
+            64rem 36rem at 50% -14rem,
+            color-mix(in oklch, var(--primary) 9%, transparent),
+            transparent 72%
+          ),
+          var(--background);
+      }
+      body {
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 430;
+        line-height: 21px;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      main {
+        box-sizing: border-box;
+        display: grid;
+        place-items: center;
+        height: 100%;
+        padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+          max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      }
+      section {
+        display: grid;
+        justify-items: center;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 380px;
+        padding: 24px;
+        border-radius: 16px;
+        background: var(--surface);
+        box-shadow: var(--elevation-overlay);
+        text-align: center;
+      }
+      .tile {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        background: var(--field);
+        color: var(--muted-foreground);
+      }
+      .tile svg {
+        width: 24px;
+        height: 24px;
+      }
+      h1 {
+        margin: 24px 0 8px;
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 28px;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+        word-break: keep-all;
+      }
+      p {
+        margin: 0;
+        color: var(--muted-foreground);
+        line-height: 22px;
+        text-wrap: balance;
+        word-break: keep-all;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 44px;
+        height: 44px;
+        margin-top: 24px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 9999px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        box-shadow: var(--elevation-button);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 22px;
+        transition: background-color 150ms var(--ease-standard);
+      }
+      button:active {
+        background: var(--primary-pressed);
+        transition-duration: 0s;
+      }
+      button:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 28%, transparent);
+      }
+      button[aria-disabled="true"] {
+        opacity: 0.48;
+        pointer-events: none;
+      }
+      .secondary {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin-top: 8px;
+        padding: 0 16px;
+        color: var(--muted-foreground);
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      .busy {
+        display: none;
+        width: 16px;
+        height: 16px;
+        animation: spin 800ms linear infinite;
+      }
+      button[aria-disabled="true"] .busy {
+        display: block;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .busy {
+          animation: none;
+        }
+      }
+
+      body {
+        overflow: auto;
+      }
+      section {
+        justify-items: stretch;
+        text-align: left;
+      }
+      h1 {
+        margin-top: 0;
+      }
+      ul {
+        display: grid;
+        gap: 4px;
+        margin: 20px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      ul:empty {
+        display: none;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .server {
+        flex: 1;
+        justify-content: flex-start;
+        min-width: 0;
+        margin: 0;
+        border-radius: 12px;
+        background: var(--field);
+        color: var(--foreground);
+        box-shadow: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .remove {
+        flex: none;
+        width: 44px;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        color: var(--muted-foreground);
+        box-shadow: none;
+      }
+      .server:active,
+      .remove:active {
+        background: color-mix(in oklch, var(--foreground) 12%, transparent);
+      }
+      .add-fields {
+        display: grid;
+        gap: 8px;
+        margin-top: 24px;
+      }
+      label {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      input {
+        box-sizing: border-box;
+        width: 100%;
+        height: 44px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--field);
+        color: var(--foreground);
+        font: inherit;
+        font-size: 16px;
+        outline: none;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      input:focus-visible {
+        box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 28%, transparent);
+      }
+      .error {
+        color: #d92d20;
+        font-size: 13px;
+      }
+      .error:empty {
+        display: none;
+      }
+      .add-fields button {
+        margin-top: 8px;
+      }
+      /* An invitation a browser handed over, asked once in place of the list. */
+      [data-phase="offer"] #servers,
+      [data-phase="offer"] .add-fields,
+      .offer {
+        display: none;
+      }
+      [data-phase="offer"] .offer {
+        display: grid;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .offer .note {
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--field);
+        color: var(--foreground);
+        font-size: 14px;
+      }
+      .offer .note:empty {
+        display: none;
+      }
+      .offer button {
+        width: 100%;
+        margin-top: 16px;
+      }
+      .offer .secondary {
+        justify-content: center;
+        width: 100%;
+        margin-top: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section aria-labelledby="title">
+        <h1 id="title">Stoa</h1>
+        <p id="hint"></p>
+        <div class="offer">
+          <p id="offer-description"></p>
+          <p class="note" id="offer-note"></p>
+          <p class="error" id="offer-error" role="alert"></p>
+          <button type="button" id="offer-connect" data-text="connect">Connect</button>
+          <button type="button" class="secondary" id="offer-cancel" data-text="cancel">Cancel</button>
+        </div>
+        <ul id="servers" aria-label="Registered Servers" data-label="registeredServers"></ul>
+        <div class="add-fields">
+          <label for="invitation" data-text="invitationLabel">
+            Invitation link or Server address
+          </label>
+          <input
+            id="invitation"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="https://stoa.example.com/pair/ABCDE-FGHJK"
+          />
+          <p class="error" id="add-error" role="alert"></p>
+          <button type="button" id="add" data-text="addHost">Add Host</button>
+        </div>
+      </section>
+    </main>
+    <script src="launcher.js" defer></script>
+  </body>
+</html>

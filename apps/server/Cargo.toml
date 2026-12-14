@@ -1,0 +1,53 @@
+[package]
+name = "stoa-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+notify = "8.2.1"
+stoa-transport = { path = "../../crates/transport" }
+aws-lc-rs.workspace = true
+axum.workspace = true
+base64.workspace = true
+chacha20poly1305.workspace = true
+clap.workspace = true
+cookie.workspace = true
+futures-util.workspace = true
+http.workspace = true
+jsonwebtoken.workspace = true
+opentelemetry = { version = "0.33.1", default-features = false, features = ["metrics"] }
+psl = "2.1.269"
+rand.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+semver = "1"
+sha2.workspace = true
+sqlx.workspace = true
+stoa-distribution = { path = "../../crates/distribution" }
+stoa-domain = { path = "../../crates/domain" }
+stoa-protocol = { path = "../../crates/protocol" }
+stoa-telemetry = { path = "../../crates/telemetry" }
+stoa-text = { path = "../../crates/text" }
+thiserror.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+stoa-telemetry = { path = "../../crates/telemetry", features = ["testing"] }
+stoa-transport = { path = "../../crates/transport" }
+tokio-tungstenite.workspace = true
+
+[lints]
+workspace = true

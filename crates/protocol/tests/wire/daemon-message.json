@@ -1,0 +1,208 @@
+{
+  "agentRouteAuthorized": {
+    "accepted": true,
+    "requestId": "01900000-0000-7000-8000-000000000001",
+    "type": "agentRouteAuthorized"
+  },
+  "conversationPaneRequest": {
+    "bundleId": "01900000-0000-7000-8000-000000000048",
+    "paneId": "01900000-0000-7000-8000-000000001007",
+    "type": "conversationPaneRequest"
+  },
+  "forceMoveAgentPaneResult": {
+    "ok": true,
+    "requestId": "01900000-0000-7000-8000-00000000000f",
+    "type": "forceMoveAgentPaneResult"
+  },
+  "forceMoveAgentPaneResult/error": {
+    "failure": {
+      "code": "force_move_failed",
+      "detail": "e1.1.rpc.error.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "ok": false,
+    "requestId": "01900000-0000-7000-8000-000000000010",
+    "type": "forceMoveAgentPaneResult"
+  },
+  "heartbeat": {
+    "sentAt": "2026-10-27T09:00:00Z",
+    "type": "heartbeat"
+  },
+  "hello": {
+    "capabilities": [
+      "terminalLoopback:57324",
+      "agentLoopbackV1:57325"
+    ],
+    "daemonId": "01900000-0000-7000-8000-000000002001",
+    "hosts": [
+      {
+        "generation": 7,
+        "kind": "agent",
+        "targetGeneration": 8,
+        "update": "automatic",
+        "version": "0.2.129",
+        "waiting": {
+          "paneId": "01900000-0000-7000-8000-000000001001",
+          "reason": "turn",
+          "since": 1793000000
+        }
+      },
+      {
+        "generation": null,
+        "kind": "terminal",
+        "targetGeneration": 6,
+        "update": "unknown",
+        "version": null
+      }
+    ],
+    "platform": "macos",
+    "type": "hello",
+    "version": "0.2.129",
+    "versions": {
+      "maximum": 4,
+      "minimum": 4
+    }
+  },
+  "hostDeliveryHandled": {
+    "deliveryId": "01900000-0000-7000-8000-000000000006",
+    "type": "hostDeliveryHandled"
+  },
+  "hostJobsSummary": {
+    "summary": {
+      "enabled": 1,
+      "failed": 0,
+      "invalid": 1,
+      "running": 1,
+      "total": 2
+    },
+    "type": "hostJobsSummary"
+  },
+  "hostVersions": {
+    "hosts": [
+      {
+        "generation": 15,
+        "kind": "agent",
+        "targetGeneration": 16,
+        "update": "automatic",
+        "version": "0.2.136",
+        "waiting": {
+          "paneCount": 3,
+          "reason": "openPanes",
+          "since": 1793000100
+        }
+      }
+    ],
+    "type": "hostVersions"
+  },
+  "jobHookResult": {
+    "body": {
+      "accepted": true,
+      "runId": "run-1"
+    },
+    "requestId": "01900000-0000-7000-8000-000000000011",
+    "status": 202,
+    "type": "jobHookResult"
+  },
+  "keysMissing": {
+    "type": "keysMissing"
+  },
+  "maintenanceProgress": {
+    "action": "upgrade",
+    "operationId": "01900000-0000-7000-8000-00000000000c",
+    "phase": "building",
+    "reportId": "01900000-0000-7000-8000-00000000001d",
+    "sealedDetail": "e1.1.maintenance.detail.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "state": "running",
+    "type": "maintenanceProgress"
+  },
+  "maintenanceProgress/failed": {
+    "action": "restartDaemon",
+    "errorCode": "maintenance_failed",
+    "operationId": "01900000-0000-7000-8000-00000000000e",
+    "phase": "failed",
+    "reportId": "01900000-0000-7000-8000-00000000001d",
+    "sealedDetail": "e1.1.maintenance.detail.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "state": "failed",
+    "type": "maintenanceProgress"
+  },
+  "maintenanceProgress/finished": {
+    "action": "restartAllHosts",
+    "operationId": "01900000-0000-7000-8000-00000000000d",
+    "phase": "complete",
+    "reportId": "01900000-0000-7000-8000-00000000001d",
+    "state": "succeeded",
+    "type": "maintenanceProgress"
+  },
+  "pairAccept": {
+    "deviceId": "01900000-0000-7000-8000-000000000003",
+    "generations": [],
+    "identityKey": "host-public-key",
+    "inviteId": "01900000-0000-7000-8000-000000000007",
+    "macH": "host-mac",
+    "nonceH": "host-nonce",
+    "removalRevision": "9007199254740993",
+    "type": "pairAccept"
+  },
+  "pairRejected": {
+    "deviceId": "01900000-0000-7000-8000-000000000003",
+    "inviteId": "01900000-0000-7000-8000-000000000007",
+    "type": "pairRejected"
+  },
+  "powerState": {
+    "sleeping": true,
+    "type": "powerState"
+  },
+  "preview_state_cookies": {
+    "requestId": "01900000-0000-7000-8000-00000000003c",
+    "response": {
+      "cookies": [
+        {
+          "expiresAt": 1800000000,
+          "name": "sample-session",
+          "path": "/",
+          "port": 5173,
+          "sameSite": "lax",
+          "secure": true,
+          "value": "fixture"
+        }
+      ],
+      "type": "cookies"
+    },
+    "type": "previewStateResult"
+  },
+  "ready": {
+    "protocolMajor": 4,
+    "recoveryPending": 2,
+    "type": "ready"
+  },
+  "sealedHostRpcResult": {
+    "requestId": "01900000-0000-7000-8000-00000000001a",
+    "sealed": "e1.1.rpc.hostAgents.result.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "type": "sealedHostRpcResult"
+  },
+  "sealedRuntime": {
+    "sealed": "e1.1.runtime.hostAgents.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "type": "sealedRuntime"
+  },
+  "shareKeyEndedAck": {
+    "keyShareId": "01900000-0000-7000-8000-000000000008",
+    "type": "shareKeyEndedAck"
+  },
+  "terminalError": {
+    "code": "pty_spawn_failed",
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "requestId": "01900000-0000-7000-8000-000000000012",
+    "type": "terminalError"
+  },
+  "terminalError/unrequested": {
+    "code": "pty_close_failed",
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "requestId": null,
+    "type": "terminalError"
+  },
+  "terminalReady": {
+    "generationId": "01900000-0000-7000-8000-000000000015",
+    "paneId": "01900000-0000-7000-8000-000000001001",
+    "requestId": "01900000-0000-7000-8000-000000000014",
+    "type": "terminalReady"
+  }
+}

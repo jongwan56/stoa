@@ -1,0 +1,95 @@
+{
+  "rfc9180": {
+    "aad": "436f756e742d30",
+    "aead_id": 2,
+    "ct": "58c61a45059d0c5704560e9d88b564a8b63f1364b8d1fcb3c4c6ddc1d291742465e902cd216f8908da49f8f96f",
+    "enc": "04c06b4f6bebc7bb495cb797ab753f911aff80aefb86fd8b6fcc35525f3ab5f03e0b21bd31a86c6048af3cb2d98e0d3bf01da5cc4c39ff5370d331a4f1f7d5a4e0",
+    "ikmE": "a90d3417c3da9cb6c6ae19b4b5dd6cc9529a4cc24efb7ae0ace1f31887a8cd6c",
+    "info": "4f6465206f6e2061204772656369616e2055726e",
+    "kdf_id": 1,
+    "kem_id": 16,
+    "mode": 0,
+    "nonce": "9bc50980832a7b4b58c40161",
+    "pkEm": "04c06b4f6bebc7bb495cb797ab753f911aff80aefb86fd8b6fcc35525f3ab5f03e0b21bd31a86c6048af3cb2d98e0d3bf01da5cc4c39ff5370d331a4f1f7d5a4e0",
+    "pkRm": "04abc7e49a4c6b3566d77d0304addc6ed0e98512ffccf505e6a8e3eb25c685136f853148544876de76c0f2ef99cdc3a05ccf5ded7860c7c021238f9e2073d2356c",
+    "pt": "4265617574792069732074727574682c20747275746820626561757479",
+    "skEm": "90345e3a1d116c1dd39ae76d95ab858c142223a63e44f8f85318cfa91a84858e",
+    "skRm": "317f915db7bc629c48fe765587897e01e282d3e8445f79f27f65d031a88082b2"
+  },
+  "stoa": {
+    "attachmentId": "085712cb-f6c2-4d48-a092-4f8e3c2df947",
+    "ctx": "AAAAEXN0b2EvZTJlL3YyL3ZhbHVlAAAAED6VhPgp9UqHhvQZEm-6sGAAAAAEAAAAAwAAAA1ycGMuaW52aXRlS2V5",
+    "daemonId": "3e9584f8-29f5-4a87-86f4-19126fbab060",
+    "deviceId": "754dfd8d-30b3-49fe-95e8-3747f9b26e70",
+    "envelope": {
+      "ephemeralPoint": "BGmB1Z5rfc3gFr8rMMAeUNkyDfLE1lbmy4dHkbKQQSxFKoTjKxwOuIvrstdUF4A9DPoppBEoyJSEPEHecHGHaHQ",
+      "ephemeralScalar": "Uajbh9L0V5IolGGH-k4AJHamZMQcddhkqjniP4MDhOs",
+      "info": "AAAAFHN0b2EvZTJlL3YyL2hvc3Qta2V5AAAAED6VhPgp9UqHhvQZEm-6sGAAAAAEAAAAAwAAABB1Tf2NMLNJ_pXoN0f5sm5w",
+      "recipientPoint": "BDrThhqVYhOSUWu1k-8FWD7S5YZvXLYmCjAXI3_Ym5Cv0JYcfjcHWmeRo5xh9WKVsCttJlZ7YV5gqkHuHI6DOI0",
+      "recipientScalar": "QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI",
+      "recipientSpki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEOtOGGpViE5JRa7WT7wVYPtLlhm9ctiYKMBcjf9ibkK_Qlhx-NwdaZ5GjnGH1YpWwK20mVnthXmCqQe4cjoM4jQ",
+      "sealed": "BGmB1Z5rfc3gFr8rMMAeUNkyDfLE1lbmy4dHkbKQQSxFKoTjKxwOuIvrstdUF4A9DPoppBEoyJSEPEHecHGHaHSOeJ7hjOw4QrzASic4zNbaUu5W9RUp5qqsED4e_OE2CIvdSgdjZnuqoJcXDyEHX_M"
+    },
+    "generation": 3,
+    "inviteId": "e66f102a-86dd-4174-aad8-1725583e69fa",
+    "keyShareId": "ea7feab8-0201-447e-b91c-c03e360145c7",
+    "pair": {
+      "confirmKey": "v9VspoPnSaSWXXI-PcogqwHFCnunVNFOIYExYYdfzXk",
+      "deviceNonce": "IiIiIiIiIiIiIiIiIiIiIg",
+      "hostNonce": "IyMjIyMjIyMjIyMjIyMjIw",
+      "macD": "yjBh6jHXpkmtsm1rv6-TUAgE0C3Qzb6PS68f44AO5mg",
+      "macH": "vkrsGEUhDxH6OJRaV3ZgvHgIiVspWZgpSV5xQyVL1uc",
+      "redeemProof": "sR2ZF1MzNbRntzvRIRTVL14tdP2cbK_WD3aS3dl8Bow",
+      "redeemVerifier": "Us27Z0Ayv5JX4g-TNj7KpLhC3Bi4_bCPqpshkAyGlBs",
+      "ring": "cSsSAw3rAfFXcHDe0nyRPC--Z4FpUp9yBMp_8HWyYf-AO2re",
+      "ringKey": "vD6cvhR3rWBhTTvmOCBGkAaj4K2Dv4hFqVKjjwunE1o",
+      "secret": "EhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhI"
+    },
+    "paneId": "43655e15-e28c-48d7-bcb5-f8b379457189",
+    "previousActive": 2,
+    "record": {
+      "index": "1",
+      "key": "xogo_JRo4GZBfkjVHPexBd7jgFLwDrF1-v65V-WxUX4",
+      "plainSize": "70001",
+      "root": "FBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ",
+      "salt": "FRUVFRUVFRUVFRUVFRUVFQ",
+      "sealed": "FRUVFRUVFRUVFRUVFRUVFSMVXjOvXDuHzoUcHcSXaIfqfGFtGmSJCEtHukto8hWE14K4JQ"
+    },
+    "removalRevision": "9007199254740993",
+    "sessionId": "c376094e-e64b-403d-a891-a8c54465a927",
+    "statement": {
+      "bytes": "AAAAFnN0b2EvZTJlL3YyL2dlbmVyYXRpb24AAAAQPpWE-Cn1SoeG9BkSb7qwYAAAAAQAAAADAAAACAAgAAAAAAABAAAABAAAAAIAAAAgENebYHi3YtsHkZxFKBqZlNP4GxYOPL6-SaBDkI3zYRU",
+      "identityPoint": "BD734yusG1Gn3MusNCMeLwR1cO6mqviykufH400tPRf1wiBedcu-RQ0EHXlZ5hVLrSmSEoQMHEbbfIxO3Wm77_k",
+      "identitySpki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEPvfjK6wbUafcy6w0Ix4vBHVw7qaq-LKS58fjTS09F_XCIF51y75FDQQdeVnmFUutKZIShAwcRtt8jE7dabvv-Q",
+      "signature": "s8405gcaA51wudC5Wm8Bc_OJLeA2oDOCBuqS_ymmf2WbVIWZE7C5AyKSYFpm9rjhi4gqZdVANC5EHqCSj8YSow"
+    },
+    "stream": {
+      "agentAad": "AAAAF3N0b2EvZTJlL3YyL2FnZW50LWZyYW1lAAAAEENlXhXijEjXvLX4s3lFcYkAAAAQCFcSy_bCTUigkk-OPC35RwAAAAdjb21tYW5k",
+      "agentFrame": "AAAAAAAAAABEsbrL2RD5J6k1YsOZsLXIXpKt1dtdLfqkb3GsH8ufxQvdm4o",
+      "agentKey": "VnLGFFEZND8J3mB8fRNhHANJ67zsfqvxE5DVcT8Uthw",
+      "clientSalt": "ICAgICAgICAgICAgICAgIA",
+      "hostSalt": "ISEhISEhISEhISEhISEhIQ",
+      "shareKey": "NtS8w3B-Jv7WXouRdfqKvuUGaC3WP6ODSlxhGIBEgnE",
+      "shareSecret": "ExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExM",
+      "terminalAad": "U1RSTQEDAAFDZV4V4oxI17y1-LN5RXGJCFcSy_bCTUigkk-OPC35RwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "terminalFrames": [
+        "AAAAAAAAAACRmq9x8uTx8M2rtX8tUB0eEl--jvTTHQ",
+        "AAAAAAAAAAEdvpe4Z2v9aqyjGRS-xDInYZQQVBW2ug"
+      ],
+      "terminalKey": "jUWlQWzvdTOC6wuKAiWiOxKsy4PU_1PSmb8w4rmoExs"
+    },
+    "value": {
+      "commitment": "ENebYHi3YtsHkZxFKBqZlNP4GxYOPL6-SaBDkI3zYRU",
+      "hostKey": "EBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBA",
+      "plain": {
+        "title": "Stoa 키"
+      },
+      "purpose": "rpc.inviteKey",
+      "salt": "EREREREREREREREREREREQ",
+      "sealed": "e1.3.rpc.inviteKey.EREREREREREREREREREREeE05i1hlk7CXoKePh7gAzLqe02JP3FT6JkdUcTAA84HHGqVpg",
+      "tag": "t1.3.f9c5ht_2IvVk8p2EflUkAQ",
+      "tagKey": "kzCU9yLqSyDPEOFrHa2lmyC9Umd9yUj3yxjbVrs634w",
+      "valueKey": "4fpVMEo7X-ALDsWlftYLew2xBepGm7Q_ZOUNazzrKSw"
+    }
+  }
+}

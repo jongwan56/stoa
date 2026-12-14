@@ -1,0 +1,1036 @@
+{
+  "$defs": {
+    "DaemonHostKind": {
+      "description": "A long-lived process the Daemon supervises. Replacing one ends the work it keeps alive.",
+      "oneOf": [
+        {
+          "enum": [
+            "other"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "agent",
+          "description": "Claude Code and ACP agent sessions.",
+          "type": "string"
+        },
+        {
+          "const": "provider",
+          "description": "Codex App Server.",
+          "type": "string"
+        },
+        {
+          "const": "terminal",
+          "description": "Terminal PTYs.",
+          "type": "string"
+        }
+      ]
+    },
+    "DaemonHostUpdate": {
+      "oneOf": [
+        {
+          "const": "current",
+          "description": "Runs the generation this Daemon ships.",
+          "type": "string"
+        },
+        {
+          "const": "automatic",
+          "description": "The Daemon replaces it by itself once its work is idle.",
+          "type": "string"
+        },
+        {
+          "const": "deferred",
+          "description": "Newer code exists, but only an explicit restart of every Host applies it.",
+          "type": "string"
+        },
+        {
+          "const": "unknown",
+          "description": "The Host did not answer, or the value came from a newer Daemon.",
+          "type": "string"
+        }
+      ]
+    },
+    "DaemonHostVersion": {
+      "properties": {
+        "compatibleGeneration": {
+          "description": "For the Agent Host, the oldest generation this Daemon keeps using until it replaces the\nHost. The Panes of an older Host stay disconnected until then.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "generation": {
+          "description": "The running Host's generation; absent while the Daemon cannot reach it.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/DaemonHostKind"
+        },
+        "targetGeneration": {
+          "description": "Generation this Daemon ships; a newer value than `generation` is an available update.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "update": {
+          "$ref": "#/$defs/DaemonHostUpdate"
+        },
+        "version": {
+          "description": "Build version of the running Host process, when it reports one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "waiting": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DaemonHostWait"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What an `Automatic` update waits for before the older Agent Host it keeps beside the\ncurrent one ends."
+        }
+      },
+      "required": [
+        "kind",
+        "targetGeneration",
+        "update"
+      ],
+      "type": "object"
+    },
+    "DaemonHostWait": {
+      "description": "Why an outdated Host is still running. Until it ends, its Panes keep running on it, or stay\nunavailable when it is older than `compatible_generation`.",
+      "properties": {
+        "paneCount": {
+          "description": "How many Panes the older Agent Host still runs, for `OpenPanes`, `HostLimit` and\n`IncompatiblePanes`.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "paneId": {
+          "description": "The Pane whose work holds the update, when one does.",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/DaemonHostWaitReason"
+        },
+        "since": {
+          "description": "Unix seconds since when the update has waited for this reason.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "reason",
+        "since"
+      ],
+      "type": "object"
+    },
+    "DaemonHostWaitReason": {
+      "oneOf": [
+        {
+          "const": "preparing",
+          "description": "The Daemon is still learning its Panes and their sessions.",
+          "type": "string"
+        },
+        {
+          "const": "turn",
+          "description": "A turn is running.",
+          "type": "string"
+        },
+        {
+          "const": "background",
+          "description": "A subagent or other background work is running.",
+          "type": "string"
+        },
+        {
+          "const": "request",
+          "description": "An approval or question waits for the user's answer.",
+          "type": "string"
+        },
+        {
+          "const": "notResumable",
+          "description": "An agent whose session cannot be resumed after a Host restart is open.",
+          "type": "string"
+        },
+        {
+          "const": "rewind",
+          "description": "A rewound conversation waits for its next prompt; a Host restart would undo the rewind.",
+          "type": "string"
+        },
+        {
+          "const": "openPanes",
+          "description": "New Panes run on the current Agent Host while the older one still runs `pane_count`\nPanes; it ends when the last of them moves to the current Host or closes.",
+          "type": "string"
+        },
+        {
+          "const": "incompatiblePanes",
+          "description": "An older Agent Host below `compatible_generation` still runs `pane_count` Panes; those\nPanes stay disconnected and do not move automatically until closed or replaced.",
+          "type": "string"
+        },
+        {
+          "const": "hostLimit",
+          "description": "Every Agent Host slot the Daemon may run holds an older Host's Panes (`pane_count` in\nall), so the new generation waits for one of them to empty.",
+          "type": "string"
+        },
+        {
+          "const": "unknown",
+          "description": "The Host did not tell whether a Pane is working, or the value came from a newer Daemon.",
+          "type": "string"
+        }
+      ]
+    },
+    "DaemonMaintenanceAction": {
+      "enum": [
+        "upgrade",
+        "restartDaemon",
+        "restartAllHosts",
+        "restartAgentHosts",
+        "restartTerminalHost"
+      ],
+      "type": "string"
+    },
+    "DaemonMaintenanceState": {
+      "enum": [
+        "running",
+        "succeeded",
+        "failed"
+      ],
+      "type": "string"
+    },
+    "HostControlErrorCode": {
+      "enum": [
+        "pane_directory_unavailable",
+        "git_repository_missing",
+        "force_move_failed"
+      ],
+      "type": "string"
+    },
+    "HostControlFailure": {
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/HostControlErrorCode"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "type": "object"
+    },
+    "HostJobsSummary": {
+      "description": "Lightweight summary of a Host's configured jobs, pushed over control sockets to keep sidebar\nindicators current without polling or persisting job definitions on the Server.",
+      "properties": {
+        "enabled": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "failed": {
+          "description": "Enabled or one-shot jobs whose most recent run failed.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "invalid": {
+          "description": "Markdown files in `<config>/jobs/` that failed to parse or validate.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "running": {
+          "description": "Currently active or waiting job runs on the Host.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "enabled",
+        "running",
+        "failed",
+        "invalid"
+      ],
+      "type": "object"
+    },
+    "MaintenanceErrorCode": {
+      "enum": [
+        "maintenance_busy",
+        "maintenance_failed"
+      ],
+      "type": "string"
+    },
+    "MaintenancePhase": {
+      "enum": [
+        "busy",
+        "building",
+        "restarting",
+        "applying",
+        "complete",
+        "failed",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "PairAccept": {
+      "properties": {
+        "deviceId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "generations": {
+          "items": {
+            "$ref": "#/$defs/PairGeneration"
+          },
+          "type": "array"
+        },
+        "identityKey": {
+          "type": "string"
+        },
+        "inviteId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "macH": {
+          "type": "string"
+        },
+        "nonceH": {
+          "type": "string"
+        },
+        "removalRevision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "inviteId",
+        "deviceId",
+        "removalRevision",
+        "nonceH",
+        "identityKey",
+        "generations",
+        "macH"
+      ],
+      "type": "object"
+    },
+    "PairGeneration": {
+      "properties": {
+        "commitment": {
+          "type": "string"
+        },
+        "envelope": {
+          "type": "string"
+        },
+        "g": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "previousActive": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "removalRevision": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "g",
+        "removalRevision",
+        "previousActive",
+        "commitment",
+        "signature",
+        "envelope"
+      ],
+      "type": "object"
+    },
+    "PreviewCookie": {
+      "description": "A proxied HTTP-only cookie. Debug output must never include its value.",
+      "properties": {
+        "expiresAt": {
+          "description": "Unix seconds. An already expired entry removes the corresponding cookie.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "port": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sameSite": {
+          "$ref": "#/$defs/PreviewSameSite"
+        },
+        "secure": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "port",
+        "name",
+        "value",
+        "path",
+        "secure",
+        "sameSite",
+        "expiresAt"
+      ],
+      "type": "object"
+    },
+    "PreviewSameSite": {
+      "enum": [
+        "lax",
+        "strict",
+        "none"
+      ],
+      "type": "string"
+    },
+    "PreviewStateResponse": {
+      "oneOf": [
+        {
+          "properties": {
+            "cookies": {
+              "items": {
+                "$ref": "#/$defs/PreviewCookie"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "cookies",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "cookies"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "saved",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Sealed": {
+      "description": "An opaque, versioned value. Only endpoints have the key to authenticate its contents.",
+      "type": "string"
+    },
+    "TerminalControlError": {
+      "enum": [
+        "pty_spawn_failed",
+        "pty_close_failed",
+        "webrtc_failed",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "VersionRange": {
+      "properties": {
+        "maximum": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minimum": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minimum",
+        "maximum"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://stoa.invalid/schema/v3-daemon-message.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "const": "keysMissing",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    {
+      "$ref": "#/$defs/PairAccept",
+      "properties": {
+        "type": {
+          "const": "pairAccept",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "deviceId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "inviteId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "pairRejected",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "inviteId",
+        "deviceId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "bundleId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deviceId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sealed": {
+          "$ref": "#/$defs/Sealed"
+        },
+        "type": {
+          "const": "sealedRuntime",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "sealed"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sealed": {
+          "$ref": "#/$defs/Sealed"
+        },
+        "type": {
+          "const": "sealedHostRpcResult",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "sealed"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "keyShareId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "shareKeyEndedAck",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "keyShareId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "deliveryId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "hostDeliveryHandled",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "deliveryId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The Host is about to sleep.",
+      "properties": {
+        "sleeping": {
+          "type": "boolean"
+        },
+        "type": {
+          "const": "powerState",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "sleeping"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The Hosts as they are now, when they changed since `Hello`.",
+      "properties": {
+        "hosts": {
+          "items": {
+            "$ref": "#/$defs/DaemonHostVersion"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "hostVersions",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "hosts"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "accepted": {
+          "type": "boolean"
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "agentRouteAuthorized",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "accepted"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "capabilities": {
+          "description": "The Daemon's loopback listeners as `<name>:<port>`. The Server ignores other names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "hosts": {
+          "description": "Hosts observed when the connection opened.",
+          "items": {
+            "$ref": "#/$defs/DaemonHostVersion"
+          },
+          "type": "array"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "type": {
+          "const": "hello",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "versions": {
+          "$ref": "#/$defs/VersionRange"
+        }
+      },
+      "required": [
+        "type",
+        "daemonId",
+        "versions",
+        "capabilities",
+        "platform",
+        "version",
+        "hosts"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "sentAt": {
+          "type": "string"
+        },
+        "type": {
+          "const": "heartbeat",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "sentAt"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "protocolMajor": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "recoveryPending": {
+          "description": "Control is usable while individual Agent sessions finish recovering.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "const": "ready",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "protocolMajor",
+        "recoveryPending"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/DaemonMaintenanceAction"
+        },
+        "errorCode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MaintenanceErrorCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "phase": {
+          "$ref": "#/$defs/MaintenancePhase"
+        },
+        "reportId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sealedDetail": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "$ref": "#/$defs/DaemonMaintenanceState"
+        },
+        "type": {
+          "const": "maintenanceProgress",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "operationId",
+        "action",
+        "state",
+        "phase"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "generationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "terminalReady",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "paneId",
+        "generationId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/TerminalControlError"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "terminalError",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "code"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Outcome of a `ForceMoveAgentPane` request.",
+      "properties": {
+        "failure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HostControlFailure"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "forceMoveAgentPaneResult",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "ok"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Outcome of a `JobHook` webhook delivery.",
+      "properties": {
+        "body": {
+          "default": null
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "const": "jobHookResult",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "status"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Lightweight summary of the Host's configured jobs, sent on connect and whenever counts\nchange.",
+      "properties": {
+        "summary": {
+          "$ref": "#/$defs/HostJobsSummary"
+        },
+        "type": {
+          "const": "hostJobsSummary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "summary"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "response": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PreviewStateResponse"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "const": "previewStateResult",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The person's conversation sent their message to a Pane or opened one with it, so that\nperson is the Pane's requester for notifications, as if they had sent it themselves.",
+      "properties": {
+        "bundleId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "conversationPaneRequest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "bundleId",
+        "paneId"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "DaemonMessage"
+}

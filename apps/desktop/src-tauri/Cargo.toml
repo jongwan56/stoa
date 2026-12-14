@@ -1,0 +1,59 @@
+[package]
+name = "stoa-desktop"
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2.6.3", features = [] }
+cc = "1.4.4"
+serde_json.workspace = true
+
+[dependencies]
+# The operating system's preferred languages, which choose the shell's own words.
+sys-locale = "0.3.2"
+
+[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
+tokio-tungstenite.workspace = true
+base64.workspace = true
+sha2.workspace = true
+futures-util.workspace = true
+reqwest.workspace = true
+url.workspace = true
+directories.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+stoa-domain = { path = "../../../crates/domain" }
+stoa-protocol = { path = "../../../crates/protocol" }
+# Without the `unstable` multiwebview feature, wry hosts the `main` WKWebView in its own content
+# view, which passes keys WebKit leaves unhandled only to the menu. As a child of tao's view, such a
+# key (→ at the end of a field) reaches tao's text input and types its control character
+# (U+001C–U+001F) into the field (tauri-apps/tauri#10194).
+tauri = { version = "2.11.5", features = [] }
+# 2.13 and later need tauri 2.12. Without `zip`: updates are the `.app.tar.gz` and the NSIS
+# installer itself, never the zipped v1 packages.
+tauri-plugin-updater = { version = "~2.12.0", default-features = false, features = ["rustls-tls", "system-proxy"] }
+tokio.workspace = true
+uuid = { workspace = true, features = ["v4"] }
+wry = { version = "=0.55.1", default-features = false, features = ["protocol"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc.workspace = true
+# The versions Tauri hands its WKWebViewConfiguration through.
+objc2 = "0.6.4"
+objc2-web-kit = { version = "0.3.2", default-features = false, features = ["WKWebViewConfiguration"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.61.3", features = ["UI_Notifications", "Data_Xml_Dom", "Foundation", "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_LibraryLoader", "Win32_System_Diagnostics_Debug", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Kernel", "Win32_System_JobObjects", "Win32_System_Memory", "Win32_System_Pipes", "Win32_System_ProcessStatus", "Win32_System_StationsAndDesktops", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+webview2-com = "0.38.2"
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[lints]
+workspace = true

@@ -1,0 +1,245 @@
+{
+  "search": {
+    "queryTooLong": "검색어가 너무 깁니다."
+  },
+  "closedItems": {
+    "loadFailed": "닫은 항목을 불러오지 못했습니다."
+  },
+  "preview": {
+    "fileNotAllowed": "미리보기가 허용된 파일이 아닙니다.",
+    "checkAddress": "미리보기 주소를 확인해 주세요.",
+    "wrongPane": "미리보기 패널이 맞지 않습니다.",
+    "enterLocalhost": "localhost 주소를 입력해 주세요.",
+    "loopbackOnly": "http://localhost:포트 형식의 Host 로컬 주소만 열 수 있습니다.",
+    "portRequired": "유효한 포트가 필요합니다.",
+    "addressTooLong": "주소가 너무 깁니다."
+  },
+  "pane": {
+    "directoryNotFound": "작업 디렉터리를 찾지 못했습니다.",
+    "directoryUnchecked": "작업 디렉터리를 확인하지 못했습니다",
+    "gitRepositoryNotFound": "{{path}}에서 Git 저장소를 찾지 못했습니다.",
+    "unknownProvider": "알 수 없는 에이전트 제공자입니다.",
+    "kind": {
+      "browser": "웹 미리보기"
+    }
+  },
+  "maintenance": {
+    "busy": "이미 진행 중인 Host 유지 관리 작업이 있습니다.",
+    "running": {
+      "upgrade": "서명된 릴리스를 확인하고 설치를 준비하고 있습니다.",
+      "restartDaemon": "에이전트와 터미널의 실행을 유지한 채 Host를 재시작합니다.",
+      "restartAllHosts": "Host를 강제로 재시작합니다. 실행 중인 에이전트와 터미널이 중단됩니다.",
+      "restartAgentHosts": "터미널 실행을 유지한 채 Host를 재시작하고 에이전트 Host를 교체합니다.",
+      "restartTerminalHost": "에이전트 실행을 유지한 채 Host를 재시작하고 터미널 Host를 교체합니다."
+    },
+    "complete": "Host 유지 관리 작업이 완료되었습니다.",
+    "applying": "새 버전으로 교체하고 있습니다.",
+    "startFailed": {
+      "upgrade": "Host 업데이트 작업을 시작하지 못했습니다: {{error}}",
+      "restartDaemon": "Host 재시작 작업을 시작하지 못했습니다: {{error}}",
+      "restartAllHosts": "모든 Host 재시작 작업을 시작하지 못했습니다: {{error}}",
+      "restartAgentHosts": "에이전트 Host 교체 작업을 시작하지 못했습니다: {{error}}",
+      "restartTerminalHost": "터미널 Host 교체 작업을 시작하지 못했습니다: {{error}}"
+    },
+    "failed": {
+      "upgrade": {
+        "exitCode": "Host 업데이트에 실패했습니다(종료 코드 {{code}}){{detail}}",
+        "noExitCode": "Host 업데이트에 실패했습니다(종료 코드 없음){{detail}}"
+      },
+      "restartDaemon": {
+        "exitCode": "Host 재시작에 실패했습니다(종료 코드 {{code}}){{detail}}",
+        "noExitCode": "Host 재시작에 실패했습니다(종료 코드 없음){{detail}}"
+      },
+      "restartAllHosts": {
+        "exitCode": "모든 Host 재시작에 실패했습니다(종료 코드 {{code}}){{detail}}",
+        "noExitCode": "모든 Host 재시작에 실패했습니다(종료 코드 없음){{detail}}"
+      },
+      "restartAgentHosts": {
+        "exitCode": "에이전트 Host 교체에 실패했습니다(종료 코드 {{code}}){{detail}}",
+        "noExitCode": "에이전트 Host 교체에 실패했습니다(종료 코드 없음){{detail}}"
+      },
+      "restartTerminalHost": {
+        "exitCode": "터미널 Host 교체에 실패했습니다(종료 코드 {{code}}){{detail}}",
+        "noExitCode": "터미널 Host 교체에 실패했습니다(종료 코드 없음){{detail}}"
+      }
+    }
+  },
+  "notice": {
+    "label": {
+      "background": "진행 중",
+      "finished": "완료",
+      "response": "새 응답",
+      "permission": "질문",
+      "error": "오류"
+    },
+    "body": {
+      "background": "백그라운드 작업이 끝나면 이어서 진행합니다.",
+      "finished": "작업이 완료되었습니다. 결과를 확인해 주세요.",
+      "response": "새 응답을 확인해 주세요.",
+      "permission": "질문이 도착했습니다. 내용을 확인해 주세요.",
+      "error": "오류가 발생했습니다. 내용을 확인해 주세요."
+    }
+  },
+  "git": {
+    "outputTooLarge": "Git 출력이 너무 큽니다. 조회 범위를 줄여 주세요.",
+    "timedOut": "Git 조회 시간이 초과되었습니다.",
+    "busy": "Git 조회 중입니다. 잠시 후 다시 시도해 주세요.",
+    "newFilesListedOnly": "새 파일은 목록에만 표시됩니다.",
+    "fileChanged": "파일 상태가 바뀌었습니다. 새로고침해 주세요.",
+    "fileTypeUnsupported": "이 파일 형식은 미리보기를 지원하지 않습니다.",
+    "fileTooLargeOrOutside": "파일이 너무 크거나 저장소 밖에 있습니다.",
+    "fileTooLarge": "파일이 너무 큽니다.",
+    "binaryFile": "바이너리 파일",
+    "commitInvalid": "올바른 커밋 ID가 아닙니다.",
+    "historyInvalid": "Git 기록을 읽지 못했습니다.",
+    "networkBusy": "다른 Git 전송 작업이 진행 중입니다.",
+    "operationMismatch": "이 요청은 이미 다른 Git 작업에 쓰인 작업 ID를 사용합니다. 새로고침 후 다시 시도해 주세요.",
+    "headChanged": "현재 브랜치 또는 HEAD가 변경되었습니다. 새로고침 후 다시 시도해 주세요.",
+    "fetched": "가져오기 완료",
+    "branchRequired": "현재 로컬 브랜치가 필요합니다.",
+    "upstreamInvalid": "이 브랜치의 업스트림 설정을 확인해 주세요.",
+    "pullLocalChanges": "로컬 변경이 있습니다. 변경 사항을 정리한 뒤 풀해 주세요.",
+    "pulled": "풀 완료 (fast-forward)",
+    "pushed": "푸시 완료"
+  },
+  "agent": {
+    "processEnded": "에이전트 프로세스가 끝났습니다.",
+    "exitCode": "에이전트 프로세스가 끝났습니다(종료 코드 {{code}}).",
+    "endedBySignal": "에이전트 프로세스가 신호를 받아 끝났습니다(신호 {{signal}}).",
+    "requestNotDelivered": "에이전트에 요청을 전달하지 못했습니다.",
+    "alreadyOpen": "이 에이전트 연결은 이미 열렸습니다.",
+    "claudeResponseTooLarge": "Claude Code 응답이 너무 큽니다.",
+    "claudeControlUnanswered": "Claude Code가 {{request}} 요청에 응답하지 않았습니다.",
+    "inputNotDelivered": "에이전트 프로세스에 입력을 전달하지 못했습니다.",
+    "claudeInputClosed": "Claude Code의 입력이 닫혔습니다.",
+    "claudeInputTimedOut": "Claude Code에 입력을 보내는 시간이 초과됐습니다.",
+    "disconnected": "에이전트가 응답하기 전에 연결을 닫았습니다.",
+    "inputTimedOut": "에이전트에 입력을 보내는 시간이 초과됐습니다.",
+    "responseTimedOut": "에이전트의 {{request}} 응답 시간이 초과됐습니다.",
+    "itemTooLarge": "이 대화의 항목 하나가 Host가 보낼 수 있는 크기를 넘어 화면에 보이지 않습니다.",
+    "paneNotFound": "이 Host에서 이 패널의 에이전트를 찾지 못했습니다.",
+    "directoryUnknown": "에이전트의 작업 디렉터리를 아직 알 수 없습니다. 잠시 후 다시 시도하세요.",
+    "sessionClosed": "이 패널의 에이전트 세션이 닫혔습니다.",
+    "responseTooLarge": "에이전트 응답이 너무 큽니다.",
+    "unsupportedRequest": "이 Host는 {{method}} 요청을 지원하지 않습니다"
+  },
+  "agentHost": {
+    "sessionNotRunning": "에이전트 Host에서 이 패널의 세션이 실행되고 있지 않습니다. 다시 연결될 때까지 기다리세요.",
+    "inputClosed": "에이전트의 입력이 닫혔습니다.",
+    "inputTaskEnded": "에이전트 입력 작업이 종료됐습니다.",
+    "terminalNotFound": "ACP 터미널을 찾을 수 없습니다.",
+    "terminalEnded": "ACP 터미널이 종료됐습니다.",
+    "updateRequired": "에이전트 Host 업데이트가 필요합니다. 작업을 마친 뒤 에이전트 Host를 교체하면 저장된 대화에서 다시 시작할 수 있습니다.",
+    "unreachable": "에이전트 Host에 연결하지 못했습니다",
+    "noAnswer": "에이전트 Host의 응답을 받지 못했습니다"
+  },
+  "errors": {
+    "agentRecovering": "에이전트 세션에 다시 연결하는 중입니다. 잠시 후 다시 시도하세요.",
+    "serverRequest": "Server 요청을 완료하지 못했습니다.",
+    "connection": "연결을 완료하지 못했습니다.",
+    "data": "데이터를 읽지 못했습니다.",
+    "url": "올바른 URL이 아닙니다.",
+    "localData": "로컬 데이터를 처리하지 못했습니다."
+  },
+  "attachment": {
+    "missing": "첨부 파일이 없거나 변경되었습니다. 다시 첨부하세요.",
+    "changed": "첨부 파일의 내용이 변경되었습니다. 다시 첨부하세요.",
+    "unreadable": "첨부 파일을 읽지 못했습니다",
+    "unsaved": "첨부 파일을 Host에 저장하지 못했습니다"
+  },
+  "download": {
+    "expired": "다운로드 요청이 만료되었습니다. 다시 시도해 주세요.",
+    "filesOnly": "파일만 다운로드할 수 있습니다."
+  },
+  "jobs": {
+    "upgradeWaitsForShellWork_other": "실행 중인 shell 잡/gate {{count}}건이 완료되기를 기다리는 중입니다. 종료 후 다시 업그레이드합니다.",
+    "notFound": "작업을 찾을 수 없습니다.",
+    "webhookUnencrypted": "Webhook 요청은 서버를 거쳐 암호화 없이 전달됩니다.",
+    "run": {
+      "paneUnavailable": "에이전트 패널을 사용할 수 없게 되었습니다.",
+      "paneClosed": "턴이 끝나기 전에 에이전트 패널이 닫혔습니다.",
+      "turnFailed": "에이전트 턴이 실패했습니다.",
+      "turnInterrupted": "에이전트 턴이 중단되었습니다.",
+      "agentEventsEnded": "턴이 끝나기 전에 Host가 에이전트 상태를 더 받지 못했습니다.",
+      "targetPaneMissing": "보낼 패널이 지정되지 않은 자동화입니다.",
+      "targetPaneChanged": "실행 전에 대상 패널이 변경되어 프롬프트를 보내지 않았습니다.",
+      "targetPaneClosed": "패널({{pane}})이 닫혔고 이어서 열 저장된 세션이 없습니다.",
+      "commandTimedOut": "명령이 {{seconds}}초 안에 끝나지 않아 시간 초과되었습니다.",
+      "commandExited": "명령이 종료 코드 {{code}}로 끝났습니다.",
+      "commandSignaled": "명령이 시그널로 종료되었습니다.",
+      "definitionRemoved": "실행이 시작되기 전에 자동화 파일이 삭제되었습니다.",
+      "hostRestarted": "실행이 끝나기 전에 Host가 재시작되었습니다.",
+      "shellStartFailed": "Shell 명령을 시작하지 못했습니다: {{error}}",
+      "worktreeFailed": "Git worktree를 만들지 못했습니다: {{error}}"
+    },
+    "skip": {
+      "gateTimedOut": "gate가 {{seconds}}초 안에 끝나지 않아 시간 초과되었습니다.",
+      "gateExited": "gate가 종료 코드 {{code}}로 끝났습니다.",
+      "gateExitedWith": "gate가 종료 코드 {{code}}로 끝났습니다: {{detail}}",
+      "gateSignaled": "gate가 시그널로 종료되었습니다.",
+      "gateSignaledWith": "gate가 시그널로 종료되었습니다: {{detail}}",
+      "gateNoOutput": "gate 출력이 없습니다.",
+      "gateUnchanged": "gate 출력이 바뀌지 않았습니다.",
+      "gateNoNewLines": "gate 출력에 새 줄이 없습니다.",
+      "gateError": "gate를 실행하지 못했습니다: {{error}}",
+      "expired": "자동화가 만료되었습니다.",
+      "maxRuns": "자동화가 maxRuns({{limit}})에 도달했습니다.",
+      "dailyLimit": "자동화가 오늘의 dailyLimit({{limit}})에 도달했습니다.",
+      "overlap": "이전 실행이 아직 진행 중이고 overlap이 `skip`입니다.",
+      "chainTooDeep": "연쇄 작업이 {{limit}}단계보다 깊습니다."
+    },
+    "definition": {
+      "fileUnreadable": "파일 정보를 읽지 못했습니다: {{error}}",
+      "fileNotText": "파일을 UTF-8 텍스트로 읽지 못했습니다: {{error}}",
+      "fileTooLarge": "작업 파일이 {{limit}} KiB보다 큽니다.",
+      "duplicateId": "다른 작업 파일이 이미 ID `{{id}}`를 사용합니다.",
+      "duplicateName": "다른 작업 파일이 이미 이름 `{{name}}`을 사용합니다.",
+      "frontMatterMissing": "작업 파일은 YAML front matter(`---`)로 시작해야 합니다.",
+      "frontMatterUnterminated": "YAML front matter가 `---`로 닫히지 않았습니다.",
+      "frontMatterInvalid": "작업 front matter가 올바르지 않습니다: {{error}}",
+      "frontMatterUnwritable": "작업 front matter를 쓰지 못했습니다: {{error}}",
+      "nameLength": "작업 이름은 1~{{max}}자여야 합니다.",
+      "nameControl": "작업 이름에 제어 문자를 쓸 수 없습니다.",
+      "bodyTooLarge": "프롬프트 본문이 {{limit}} KiB보다 큽니다.",
+      "everyRange": "schedule.every는 1m~31d 사이여야 합니다(입력: `{{value}}`).",
+      "everyWhole": "schedule.every는 분·시간·일 단위의 정수여야 합니다(입력: `{{value}}`).",
+      "scheduleBoth": "schedule에 `cron`과 `every`를 함께 쓸 수 없습니다.",
+      "scheduleNeither": "schedule에는 `cron`이나 `every`가 필요합니다.",
+      "filePathEmpty": "file.path는 비워 둘 수 없습니다.",
+      "fileGlobInvalid": "file.glob `{{pattern}}`이 올바르지 않습니다: {{error}}",
+      "fileEventsEmpty": "file.events에 이벤트를 하나 이상 적어야 합니다(create, modify, delete).",
+      "fileDebounceRange": "file.debounce는 500ms~5m 사이여야 합니다(입력: `{{value}}`).",
+      "jobTriggerEmpty": "jobTrigger.job은 비워 둘 수 없습니다.",
+      "webhookVerifyEmpty": "webhook.verify를 쓴다면 비워 둘 수 없습니다.",
+      "gateCommandEmpty": "gate.command는 비워 둘 수 없습니다.",
+      "gateTimeoutRange": "gate.timeout은 1s~{{max}}s 사이여야 합니다(입력: `{{value}}`).",
+      "openNeedsAgent": "target `open`에는 `agent`가 필요합니다(예: `claude`, `codex`, `antigravity`).",
+      "openNeedsCwd": "target `open`에는 `cwd`가 필요합니다.",
+      "openNeedsBody": "target `open`에는 프롬프트 본문이 필요합니다.",
+      "paneNeedsPane": "target `pane`에는 `pane`(대상 패널 ID)이 필요합니다.",
+      "paneNeedsBody": "target `pane`에는 프롬프트 본문이 필요합니다.",
+      "paneWorktree": "isolation `worktree`는 target `pane`과 함께 쓸 수 없습니다.",
+      "notificationsOpenOnly": "`notifications`는 target `open`에서만 쓸 수 있습니다.",
+      "commandNeedsCommand": "target `command`에는 `command`가 필요합니다.",
+      "commandNeedsCwd": "target `command`에는 `cwd`가 필요합니다.",
+      "dailyLimitZero": "dailyLimit은 1 이상이어야 합니다.",
+      "maxRunsRange": "maxRuns는 1~{{max}} 사이여야 합니다.",
+      "durationUnit": "기간 `{{value}}`에 단위(ms, s, m, h, d)가 필요합니다.",
+      "durationNumber": "기간 `{{value}}`의 숫자가 올바르지 않습니다.",
+      "durationZero": "기간 `{{value}}`은 0보다 커야 합니다.",
+      "durationOverflow": "기간 `{{value}}`이 너무 깁니다.",
+      "timezoneInvalid": "시간대 `{{name}}`이 올바르지 않습니다: {{error}}",
+      "cronInvalid": "cron 식 `{{expression}}`이 올바르지 않습니다: {{error}}",
+      "timestampInvalid": "`{{value}}`는 RFC 3339 시각이 아닙니다.",
+      "relativeTimeTooFar": "상대 시간이 너무 멉니다.",
+      "timeOutOfRange": "시각이 범위를 벗어났습니다: {{error}}"
+    }
+  },
+  "install": {
+    "setupCodeNeeded": "이 Server에는 아직 Host가 없어서, Server가 로그에 남긴 설정 코드로 첫 Host를 등록합니다.",
+    "setupCodeWrong": "설정 코드가 틀렸거나 이미 사용되었습니다. Server 로그에 있는 최신 코드를 입력하세요.",
+    "setupCodePrompt": "설정 코드: ",
+    "setupCodeMissing": "이 Server에는 아직 Host가 없어서, Server가 로그에 남긴 설정 코드로 첫 Host를 등록합니다. --setup-code <코드>를 붙여 다시 실행하세요.",
+    "setupCodeRejected": "설정 코드가 틀렸거나 이미 사용되었습니다. Server 로그에 있는 최신 코드를 --setup-code에 넣어 다시 실행하세요."
+  }
+}

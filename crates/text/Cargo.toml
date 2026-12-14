@@ -1,0 +1,17 @@
+[package]
+name = "stoa-text"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+sys-locale = "0.3.2"
+tokio = { workspace = true, features = ["rt"] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "macros"] }

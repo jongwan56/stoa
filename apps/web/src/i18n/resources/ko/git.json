@@ -1,0 +1,84 @@
+{
+  "stage": {
+    "staged": "스테이징됨",
+    "unstaged": "스테이징 안 됨"
+  },
+  "refs": {
+    "local": "브랜치",
+    "remote": "원격",
+    "tag": "태그"
+  },
+  "actions": {
+    "fetch": "가져오기",
+    "pull": "풀",
+    "push": "푸시",
+    "fetchFailed": "가져오지 못했습니다: {{reason}}",
+    "pullFailed": "풀하지 못했습니다: {{reason}}",
+    "pushFailed": "푸시하지 못했습니다: {{reason}}"
+  },
+  "availability": {
+    "head": "현재 HEAD로 이동",
+    "noHead": "이동할 커밋이 없습니다.",
+    "operationRunning": "Git 작업을 실행 중입니다.",
+    "loading": "저장소를 조회 중입니다.",
+    "refresh": "Git 새로고침",
+    "notLoaded": "저장소를 먼저 조회해 주세요.",
+    "fetch": "모든 원격 저장소에서 변경 사항을 가져옵니다.",
+    "noRemote": "설정된 원격 저장소가 없습니다.",
+    "needsBranch": "커밋이 있는 로컬 브랜치가 필요합니다.",
+    "needsUpstream": "업스트림이 필요합니다",
+    "dirtyPull": "작업 트리의 변경 사항을 정리한 뒤 풀해 주세요.",
+    "pull": "풀 · {{upstream}} (fast-forward만)",
+    "push": "푸시 · {{upstream}}"
+  },
+  "errors": {
+    "hostMissing": "Git 패널의 Host를 찾을 수 없습니다.",
+    "unreadable": "Git 응답을 읽을 수 없습니다. Stoa와 Host를 최신 버전으로 업데이트해 주세요.",
+    "loadFailed": "조회 실패",
+    "unknown": "알 수 없는 오류"
+  },
+  "repository": "Git 저장소",
+  "toolbar": {
+    "branches": "브랜치 목록",
+    "detachedHead": "분리된 HEAD",
+    "loading": "저장소 조회 중"
+  },
+  "operation": {
+    "inProgress": "{{action}} 진행 중…"
+  },
+  "nav": {
+    "label": "저장소 탐색",
+    "localChanges": "로컬 변경",
+    "allCommits": "모든 커밋",
+    "filter": "브랜치 및 태그 필터",
+    "none": "없음"
+  },
+  "history": {
+    "label": "커밋 그래프",
+    "graph_other": "그래프 · 커밋 {{count}}개",
+    "author": "작성자",
+    "commit": "커밋",
+    "date": "날짜",
+    "loading": "커밋 기록을 불러오는 중…",
+    "empty": "아직 커밋이 없습니다.",
+    "retry": "다시 시도",
+    "loadingOlder": "이전 커밋을 불러오는 중…",
+    "limit": "최근 5,000개 커밋까지 표시합니다",
+    "scrollForMore": "아래로 스크롤하면 이전 커밋을 불러옵니다",
+    "outOfRange": "선택한 위치가 현재 표시 범위(최대 5,000개 커밋)에 없습니다."
+  },
+  "changes": {
+    "title": "변경 사항",
+    "loadingLocal": "로컬 변경을 불러오는 중…",
+    "filesFailed": "파일 목록 조회 실패",
+    "diffFailed": "변경 내용 조회 실패",
+    "none": "변경 없음",
+    "commitLabel": "커밋 변경 사항",
+    "changedFiles": "변경된 파일",
+    "selectFile": "파일을 선택하세요",
+    "loadingDiff": "변경 내역을 불러오는 중…",
+    "noFiles": "변경된 파일이 없습니다.",
+    "noText": "표시할 텍스트 변경이 없습니다.",
+    "diffLabel": "파일 변경 내용"
+  }
+}

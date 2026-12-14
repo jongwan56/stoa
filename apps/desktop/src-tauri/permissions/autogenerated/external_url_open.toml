@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-external-url-open"
+description = "Enables the external_url_open command without any pre-configured scope."
+commands.allow = ["external_url_open"]
+
+[[permission]]
+identifier = "deny-external-url-open"
+description = "Denies the external_url_open command without any pre-configured scope."
+commands.deny = ["external_url_open"]

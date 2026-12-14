@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-daemon-picker-open"
+description = "Enables the daemon_picker_open command without any pre-configured scope."
+commands.allow = ["daemon_picker_open"]
+
+[[permission]]
+identifier = "deny-daemon-picker-open"
+description = "Denies the daemon_picker_open command without any pre-configured scope."
+commands.deny = ["daemon_picker_open"]

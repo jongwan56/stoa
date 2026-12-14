@@ -1,0 +1,1112 @@
+{
+  "$defs": {
+    "ByteRange": {
+      "description": "One HTTP byte range as requested: `bytes=start-end`, `bytes=start-` or the suffix `bytes=-end`.",
+      "properties": {
+        "end": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "start": {
+          "description": "Absent for a suffix range, whose `end` is then the number of final bytes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "DaemonMaintenanceAction": {
+      "enum": [
+        "upgrade",
+        "restartDaemon",
+        "restartAllHosts",
+        "restartAgentHosts",
+        "restartTerminalHost"
+      ],
+      "type": "string"
+    },
+    "GlobalSequence": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "HostDelivery": {
+      "properties": {
+        "bundleId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "deviceId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "removalRevision": {
+          "type": "string"
+        },
+        "sealed": {
+          "$ref": "#/$defs/Sealed"
+        }
+      },
+      "required": [
+        "id",
+        "bundleId",
+        "deviceId",
+        "removalRevision",
+        "sealed"
+      ],
+      "type": "object"
+    },
+    "HostRemoval": {
+      "properties": {
+        "deviceIds": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "removalRevision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "removalRevision",
+        "deviceIds"
+      ],
+      "type": "object"
+    },
+    "HostRpcKind": {
+      "enum": [
+        "gitQuery",
+        "hostAgents",
+        "hostJobs",
+        "searchAgents",
+        "searchClosedItems",
+        "conversation",
+        "previewAddress",
+        "openTerminalWebRtc",
+        "preparePane",
+        "captureClosedContexts",
+        "agentServers"
+      ],
+      "type": "string"
+    },
+    "HostRpcRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/HostRpcKind"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sealed": {
+          "$ref": "#/$defs/Sealed"
+        }
+      },
+      "required": [
+        "requestId",
+        "kind",
+        "sealed"
+      ],
+      "type": "object"
+    },
+    "KeyRecipient": {
+      "properties": {
+        "deviceId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "encryptionKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "deviceId"
+      ],
+      "type": "object"
+    },
+    "KeyRecipients": {
+      "properties": {
+        "devices": {
+          "items": {
+            "$ref": "#/$defs/KeyRecipient"
+          },
+          "type": "array"
+        },
+        "removalRevision": {
+          "type": "string"
+        },
+        "removals": {
+          "items": {
+            "$ref": "#/$defs/HostRemoval"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "devices",
+        "removalRevision",
+        "removals"
+      ],
+      "type": "object"
+    },
+    "PaneStructure": {
+      "oneOf": [
+        {
+          "properties": {
+            "hostPreview": {
+              "type": "boolean"
+            },
+            "sourcePaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "work",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sourcePaneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "hostPreview": {
+              "type": "boolean"
+            },
+            "type": {
+              "const": "browser",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "hostPreview"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "git",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "terminal",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "sessionBound": {
+              "type": "boolean"
+            },
+            "type": {
+              "const": "rootAgent",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sessionBound"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "parentPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "subagentProjection",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "parentPaneId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "PendingPairHello": {
+      "properties": {
+        "deviceId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "encryptionKey": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "inviteId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "macD": {
+          "type": "string"
+        },
+        "nonceD": {
+          "type": "string"
+        },
+        "removalRevision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "removalRevision",
+        "inviteId",
+        "deviceId",
+        "encryptionKey",
+        "nonceD",
+        "macD",
+        "expiresAt"
+      ],
+      "type": "object"
+    },
+    "PreviewAddressPolicy": {
+      "additionalProperties": false,
+      "description": "Authorization facts for a sealed preview address. The address itself is never visible here.",
+      "properties": {
+        "files": {
+          "type": "boolean"
+        },
+        "gatewayHost": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "PreviewCookie": {
+      "description": "A proxied HTTP-only cookie. Debug output must never include its value.",
+      "properties": {
+        "expiresAt": {
+          "description": "Unix seconds. An already expired entry removes the corresponding cookie.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "port": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sameSite": {
+          "$ref": "#/$defs/PreviewSameSite"
+        },
+        "secure": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "port",
+        "name",
+        "value",
+        "path",
+        "secure",
+        "sameSite",
+        "expiresAt"
+      ],
+      "type": "object"
+    },
+    "PreviewSameSite": {
+      "enum": [
+        "lax",
+        "strict",
+        "none"
+      ],
+      "type": "string"
+    },
+    "PreviewStateAction": {
+      "oneOf": [
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "getAddress",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "setAddress",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId",
+            "address"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "forgetPane",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "getCookies",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "cookies": {
+              "items": {
+                "$ref": "#/$defs/PreviewCookie"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "updateCookies",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "cookies"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Sealed": {
+      "description": "An opaque, versioned value. Only endpoints have the key to authenticate its contents.",
+      "type": "string"
+    },
+    "SealedTag": {
+      "description": "An opaque, versioned equality tag.",
+      "type": "string"
+    },
+    "StoredAgentPaneInventory": {
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/StoredPaneContent"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "recoveryCwd": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "paneId",
+        "content"
+      ],
+      "type": "object"
+    },
+    "StoredPaneContent": {
+      "properties": {
+        "sealed": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sessionTag": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SealedTag"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "structure": {
+          "$ref": "#/$defs/PaneStructure"
+        },
+        "subagentTag": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SealedTag"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "structure"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://stoa.invalid/schema/v3-daemon-server-message.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/KeyRecipients",
+      "properties": {
+        "type": {
+          "const": "keyRecipients",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    {
+      "$ref": "#/$defs/PendingPairHello",
+      "properties": {
+        "type": {
+          "const": "pairHello",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Releases a Server relay attachment when its browser transport is gone.",
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "clientSalt": {
+          "items": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 16,
+          "minItems": 16,
+          "type": "array"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "terminalAttachmentEnded",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "clientSalt"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "bundleId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "deviceId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "language": {
+          "description": "The asking device's language tag (`en`, `ko`).",
+          "type": "string"
+        },
+        "preview": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PreviewAddressPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request": {
+          "$ref": "#/$defs/HostRpcRequest"
+        },
+        "type": {
+          "const": "sealedHostRpc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "request",
+        "bundleId",
+        "deviceId",
+        "language"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "reportId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "maintenanceProgressReceived",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "reportId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "startKeyReset",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "resetId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "keyResetCompleted",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "resetId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "keyShareId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "shareKeyEnded",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "keyShareId"
+      ],
+      "type": "object"
+    },
+    {
+      "$ref": "#/$defs/HostDelivery",
+      "properties": {
+        "type": {
+          "const": "hostDelivery",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "expiresAt": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "ticketHash": {
+          "type": "string"
+        },
+        "type": {
+          "const": "authorizeAgentRoute",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "ticketHash",
+        "expiresAt",
+        "origin"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "capabilities": {
+          "description": "The Server features the Daemon may use.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "heartbeatIntervalMs": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "protocolMajor": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "const": "welcome",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "protocolMajor",
+        "heartbeatIntervalMs",
+        "capabilities"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/DaemonMaintenanceAction"
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "targetVersion": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "startMaintenance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "operationId",
+        "action"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Force-moves a single Agent Pane from an outdated Host slot to the current Agent Host slot.",
+      "properties": {
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "forceMoveAgentPane",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "paneId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "cols": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "recoveryCwd": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sealed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "rows": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sourcePaneId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "ensureStoredTerminal",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "paneId",
+        "rows",
+        "cols"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "closeTerminal",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "paneId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "closeAgent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "paneId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "agents": {
+          "items": {
+            "$ref": "#/$defs/StoredAgentPaneInventory"
+          },
+          "type": "array"
+        },
+        "inventorySequence": {
+          "$ref": "#/$defs/GlobalSequence"
+        },
+        "terminalContexts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Sealed"
+          },
+          "type": "object"
+        },
+        "terminals": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "reconcileStoredState",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "terminals",
+        "terminalContexts",
+        "agents",
+        "inventorySequence"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "expiresAt": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "ticketHash": {
+          "type": "string"
+        },
+        "type": {
+          "const": "authorizeTerminalRoute",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "ticketHash",
+        "paneId",
+        "attachmentId",
+        "expiresAt"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Streams a download session on a new `/ws/daemon/{id}/downloads/{request_id}` socket.",
+      "properties": {
+        "range": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ByteRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sessionId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "openFileDownload",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "sessionId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Delivers an HTTP webhook request to a Host job.",
+      "properties": {
+        "bodyBase64": {
+          "default": "",
+          "type": "string"
+        },
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "type": "object"
+        },
+        "hookId": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "jobHook",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "hookId",
+        "method",
+        "url"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/PreviewStateAction"
+        },
+        "bundleId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "requestId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "previewState",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "bundleId",
+        "action"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "DaemonServerMessage"
+}

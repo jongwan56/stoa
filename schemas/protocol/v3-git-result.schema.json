@@ -1,0 +1,256 @@
+{
+  "$defs": {
+    "GitCommit": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "oid": {
+          "type": "string"
+        },
+        "parents": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "refs": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "oid",
+        "parents",
+        "refs",
+        "subject",
+        "author",
+        "date"
+      ],
+      "type": "object"
+    },
+    "GitFile": {
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "status"
+      ],
+      "type": "object"
+    },
+    "GitRef": {
+      "properties": {
+        "current": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oid": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "oid",
+        "kind",
+        "current"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://stoa.invalid/schema/v3-git-result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "properties": {
+        "ahead": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "behind": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "commits": {
+          "items": {
+            "$ref": "#/$defs/GitCommit"
+          },
+          "type": "array"
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "head": {
+          "type": "string"
+        },
+        "refs": {
+          "items": {
+            "$ref": "#/$defs/GitRef"
+          },
+          "type": "array"
+        },
+        "remotes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "staged": {
+          "items": {
+            "$ref": "#/$defs/GitFile"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "workbench",
+          "type": "string"
+        },
+        "unstaged": {
+          "items": {
+            "$ref": "#/$defs/GitFile"
+          },
+          "type": "array"
+        },
+        "upstream": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "commits",
+        "branch",
+        "head",
+        "refs",
+        "remotes",
+        "ahead",
+        "behind",
+        "staged",
+        "unstaged",
+        "hasMore"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "files": {
+          "items": {
+            "$ref": "#/$defs/GitFile"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "files",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "files"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "type": {
+          "const": "operation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "message"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "branch": {
+          "type": "string"
+        },
+        "commits": {
+          "items": {
+            "$ref": "#/$defs/GitCommit"
+          },
+          "type": "array"
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string"
+        },
+        "type": {
+          "const": "history",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "commits",
+        "branch",
+        "status",
+        "hasMore"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "type": {
+          "const": "diff",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "type": {
+          "const": "error",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "message"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "GitResult"
+}

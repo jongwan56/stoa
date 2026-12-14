@@ -1,0 +1,21 @@
+{
+  "deviceChanged": "등록된 기기가 바뀌었습니다. 페이지를 다시 열어 주세요.",
+  "serverNotResponding": "서버가 응답하지 않습니다. 잠시 뒤 다시 시도해 주세요.",
+  "failed": "요청이 실패했습니다 ({{status}}).",
+  "responseUnconfirmed": "서버 응답을 확인하지 못했습니다. 다시 시도하면 기존 요청을 확인합니다.",
+  "serverUnreachable": "서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요.",
+  "hostReply": {
+    "idMismatch": "Host 응답 ID가 맞지 않습니다.",
+    "wrongPurpose": "Host 응답 형식이 맞지 않습니다.",
+    "sealedIdMismatch": "봉인된 Host 응답 ID가 맞지 않습니다.",
+    "empty": "Host가 응답 내용을 보내지 않았습니다."
+  },
+  "titleInvalid": "제목은 제어 문자 없이 80자 이하로 입력해 주세요.",
+  "hostMissing": "Host를 찾을 수 없습니다.",
+  "workHostMissing": "작업 화면의 Host를 찾을 수 없습니다.",
+  "workSourceMissing": "작업 화면의 원래 패널을 찾을 수 없습니다.",
+  "draftOnlyWorkspace": "초안만 새 워크스페이스를 열 수 있습니다.",
+  "draftOnlyAgent": "초안만 에이전트를 대신 열 수 있습니다.",
+  "closeHostMissing": "닫을 항목의 Host를 찾을 수 없습니다.",
+  "unknownError": "알 수 없는 오류가 발생했습니다."
+}

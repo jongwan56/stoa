@@ -1,0 +1,21 @@
+{
+  "errors": {
+    "updateApp": "Update the installed Stoa app.",
+    "minimizeFailed": "Couldn't minimize the app."
+  },
+  "fileManager": "File Explorer",
+  "browserPane": {
+    "noId": "The browser Pane has no ID."
+  },
+  "notifications": {
+    "connectFailed": "Couldn't connect notifications.",
+    "invalidData": "The notification data has an invalid format.",
+    "invalidSeal": "The notification's sealed format is invalid.",
+    "invalidId": "The notification ID is invalid."
+  },
+  "push": {
+    "channelName": "Agent notifications",
+    "channelDescription": "Notifies you when agents ask questions or finish work.",
+    "registrationTimeout": "Registering this device for notifications timed out."
+  }
+}

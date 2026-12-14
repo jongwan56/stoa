@@ -1,0 +1,171 @@
+{
+  "title": "자동화",
+  "indicatorTooltip": "자동화 · {{status}}",
+  "status": {
+    "running": "실행 중 {{count}}",
+    "failed": "오류 {{count}}",
+    "invalidFiles_other": "파일 오류 {{count}}",
+    "enabled": "활성 {{count}}",
+    "enabledOf": "활성 {{enabled}}/{{total}}",
+    "disabled": "비활성 {{count}}",
+    "none": "작업 없음"
+  },
+  "state": {
+    "running": "실행 중",
+    "runningCount": "실행 중 ({{count}})",
+    "error": "오류",
+    "enabled": "활성",
+    "disabled": "비활성"
+  },
+  "time": {
+    "today": "오늘 {{time}}",
+    "tomorrow": "내일 {{time}}",
+    "yesterday": "어제 {{time}}"
+  },
+  "duration": {
+    "underSecond": "<1초",
+    "seconds": "{{seconds}}초",
+    "minutes": "{{minutes}}분",
+    "minutesSeconds": "{{minutes}}분 {{seconds}}초",
+    "hours": "{{hours}}시간",
+    "hoursMinutes": "{{hours}}시간 {{minutes}}분"
+  },
+  "every": {
+    "seconds_other": "{{count}}초",
+    "minutes_other": "{{count}}분",
+    "hours_other": "{{count}}시간",
+    "days_other": "{{count}}일"
+  },
+  "trigger": {
+    "every": "매 {{interval}}",
+    "once": "1회 · {{time}}",
+    "file": "파일 감시 · {{path}}",
+    "pane": "패널 이벤트 · {{pane}}",
+    "job": "연쇄 작업 · {{job}}",
+    "manual": "수동 실행"
+  },
+  "target": {
+    "pane": "기존 패널",
+    "command": "Shell 명령"
+  },
+  "run": {
+    "running": "실행 중",
+    "queued": "대기 중",
+    "waitingPane": "패널 대기",
+    "completed": "완료",
+    "skipped": "건너뜀",
+    "failed": "실패",
+    "timedOut": "시간 초과",
+    "none": "기록 없음"
+  },
+  "triggerKind": {
+    "schedule": "예약",
+    "once": "1회 예약",
+    "file": "파일 감시",
+    "pane": "패널 이벤트",
+    "job": "연쇄 작업",
+    "manual": "수동"
+  },
+  "gate": {
+    "exit0": "종료 코드 0",
+    "output": "출력 있음",
+    "changed": "출력 변경",
+    "new": "새 줄 추가"
+  },
+  "overlap": {
+    "skip": "중복 건너뛰기",
+    "queue": "대기열",
+    "parallel": "병렬 허용"
+  },
+  "errors": {
+    "unexpectedList": "예상하지 못한 작업 목록 응답입니다.",
+    "unexpectedDetail": "예상하지 못한 작업 상세 응답입니다.",
+    "unexpectedDelete": "예상하지 못한 작업 삭제 응답입니다."
+  },
+  "messages": {
+    "runStarted": "수동 실행을 시작했습니다 (#{{run}}).",
+    "runFinished": "수동 실행 #{{run}}: {{note}}",
+    "deleted": "{{name}} 자동화를 삭제했습니다."
+  },
+  "actions": {
+    "retry": "다시 시도",
+    "runNow": "지금 실행",
+    "runNowNamed": "{{name}} 지금 실행",
+    "enableNamed": "{{name}} 활성화",
+    "delete": "삭제",
+    "deleteNamed": "{{name}} 삭제",
+    "details": "상세 보기",
+    "detailsNamed": "{{name}} 상세 보기",
+    "goToLinkedPane": "연결된 패널로 이동",
+    "goToLinkedPaneNamed": "{{name}} 연결된 패널로 이동",
+    "cancel": "취소"
+  },
+  "detail": {
+    "back": "목록으로",
+    "refresh": "새로고침",
+    "title": "작업 상세",
+    "nextRun": "다음 실행 {{time}}",
+    "offline": "Host가 오프라인 상태입니다. 연결이 복구되면 상세 정보와 제어를 사용할 수 있습니다.",
+    "loading": "작업 정보를 불러오는 중…",
+    "goToPane": "패널로 이동",
+    "definition": "정의",
+    "triggers": "트리거",
+    "gateCondition": "조건: {{condition}}",
+    "gateTimeout": "제한 {{timeout}}",
+    "gateLastOutcome": "최근 {{outcome}}",
+    "command": "실행 명령",
+    "location": "위치",
+    "workspace": "워크스페이스: {{workspace}}",
+    "options": "실행 옵션",
+    "isolation": "격리 {{isolation}}",
+    "policy": "실행 정책",
+    "dailyLimit_other": "일일 한도 {{count}}회",
+    "maxRuns_other": "최대 {{count}}회",
+    "expires": "만료 {{time}}",
+    "totalRuns_other": "누적 실행 {{count}}회",
+    "webhookSecrets": "URL과 비밀은 CLI({{command}})에서만 확인합니다.",
+    "webhookUnencrypted": "Webhook 요청은 서버를 거쳐 암호화 없이 전달됩니다.",
+    "definitionFile": "정의 파일",
+    "pathCopied": "경로 복사됨",
+    "copyPath": "정의 파일 경로 복사",
+    "prompt": "프롬프트 본문",
+    "recentRuns": "최근 실행 이력",
+    "runPane": "패널",
+    "noRuns": "아직 실행 이력이 없습니다."
+  },
+  "list": {
+    "refresh": "목록 새로고침",
+    "description": "{{host}}의 예약·이벤트 작업 현황",
+    "offlineDescription": "{{host}} · 오프라인",
+    "offline": "Host가 오프라인 상태입니다. 연결이 복구되면 작업 목록을 조회하고 제어할 수 있습니다.",
+    "loading": "작업 목록을 불러오는 중…",
+    "empty": "등록된 자동화 작업이 없습니다",
+    "emptyHint": "이 Host에서 {{command}} 명령으로 자동화를 만들면 여기에 표시됩니다.",
+    "next": "다음 {{time}}",
+    "lastRun": "최근 {{time}} · {{state}}"
+  },
+  "invalid": {
+    "label": "불러오지 못한 작업 파일",
+    "count_other": "불러오지 못한 작업 파일 {{count}}개"
+  },
+  "delete": {
+    "title": "{{name}} 자동화를 삭제할까요?",
+    "descriptionRunning": "Host의 정의 파일과 실행 이력, Webhook 설정을 삭제합니다. 이미 실행 중인 작업은 계속 진행되며, 삭제한 자동화는 되돌릴 수 없습니다.",
+    "description": "Host의 정의 파일과 실행 이력, Webhook 설정을 삭제합니다. 삭제한 자동화는 되돌릴 수 없습니다.",
+    "deleting": "삭제 중…"
+  },
+  "pane": {
+    "title": "연결된 자동화",
+    "viewAll": "전체 보기",
+    "role": {
+      "target": "이 패널에 전송",
+      "finished": "완료 시 실행",
+      "failed": "실패 시 실행",
+      "approval": "승인 요청 시 실행",
+      "event": "이벤트({{event}}) 시 실행"
+    },
+    "chip": "자동화 {{count}}",
+    "tooltipSingle": "연결된 자동화 · {{name}}{{detail}}",
+    "tooltip_other": "연결된 자동화 {{count}}개 · {{status}}"
+  }
+}

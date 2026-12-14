@@ -1,0 +1,42 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-before-first",
+    "upToMessageId": "0000000b-0000-4000-8000-000000000002",
+    "title": "Before the first compaction"
+  },
+  {
+    "name": "up-to-first-boundary",
+    "upToMessageId": "0000000b-0000-4000-8000-000000000006",
+    "title": "At the first boundary"
+  },
+  {
+    "name": "up-to-second-boundary",
+    "upToMessageId": "0000000b-0000-4000-8000-000000000007",
+    "title": "Logical parent preserved by the first compaction"
+  },
+  {
+    "name": "up-to-second-summary",
+    "upToMessageId": "0000000b-0000-4000-8000-000000000008",
+    "title": "At the second summary"
+  },
+  {
+    "name": "up-to-between",
+    "upToMessageId": "0000000b-0000-4000-8000-000000000009",
+    "title": "Between compactions"
+  },
+  {
+    "name": "up-to-third-boundary",
+    "upToMessageId": "0000000b-0000-4000-8000-00000000000d",
+    "title": "At the third boundary"
+  },
+  {
+    "name": "up-to-last",
+    "upToMessageId": "0000000b-0000-4000-8000-00000000000f",
+    "title": "After all compactions"
+  }
+]

@@ -1,0 +1,187 @@
+{
+  "attempts": {
+    "tooMany": "{{action}}: too many attempts. Try again in a moment.",
+    "waitSeconds_one": "{{action}}: too many attempts. Try again in {{count}} second.",
+    "waitSeconds_other": "{{action}}: too many attempts. Try again in {{count}} seconds.",
+    "waitMinutes": "{{action}}: too many attempts. Try again in {{minutes}} min.",
+    "waitMinutesSeconds": "{{action}}: too many attempts. Try again in {{minutes}} min {{seconds}} s."
+  },
+  "register": {
+    "appDevice": {
+      "android": "Android app",
+      "macos": "Mac app",
+      "windows": "Windows app",
+      "other": "Stoa app"
+    },
+    "fullLinkNeeded": "The full invitation link is needed",
+    "title": {
+      "joined": "Added to your devices",
+      "welcome": "Welcome to Stoa",
+      "addHost": "Add a Host to this device",
+      "register": "Register this device",
+      "start": "Get started with Stoa",
+      "joinPerson": "Add this device to {{person}}'s devices",
+      "joinInviter": "Add this device to the inviter's devices"
+    },
+    "description": {
+      "joinedPerson": "This device now belongs to {{person}}. It gets conversations and notifications along with their other devices.",
+      "joinedInviter": "This device now belongs to the person who invited you. It gets conversations and notifications along with their other devices.",
+      "personName": "Enter the name of the person who will share this Host. Their devices show as 'Name's device'.",
+      "addHost": "Open an invitation link to share its Host on this device. An invitation to someone's own devices makes this device one of theirs.",
+      "register": "Register this device with the Host that invited you.",
+      "start": "Paste an invitation link from a Host or another device.",
+      "joinDevices": "It gets the same Hosts, conversations and notifications as their other devices."
+    },
+    "invitationLink": "Invitation link",
+    "deviceName": "Device name",
+    "remember": "Remember this browser",
+    "rememberDescription": "When off, you're signed out when you close the window or after 2 hours of inactivity.",
+    "registering": "Registering…",
+    "addHost": "Add Host",
+    "next": "Next",
+    "serverList": "Server list",
+    "openInApp": "Open in the Stoa app",
+    "noHostYet": "Don't have a Host yet?",
+    "register": "Register",
+    "personName": "Your name",
+    "pendingHost": "Connecting finishes once the Host is online",
+    "continue": "Continue",
+    "server": "Server: {{server}}",
+    "separatePerson": "Already use Stoa on another device? Use Add a device there instead. With this link, this device joins as a separate person and won't get your other Hosts.",
+    "connect": "Connect",
+    "cancel": "Cancel"
+  },
+  "openPane": {
+    "title": "Open in Stoa",
+    "description": "If the Stoa app didn't open automatically, open it below or register this browser.",
+    "registerBrowser": "Register this browser",
+    "missing": "Couldn't find that Pane. It may have been closed or belong to a Host you haven't added."
+  },
+  "appMissing": {
+    "title": "The Stoa app didn't open",
+    "description": "This invitation is for the Stoa app, which isn't installed on this phone or can't open links yet. Install the app, then open the invitation again. To use Stoa in this browser instead, go back and register it.",
+    "back": "Back to the invitation"
+  },
+  "approveElsewhere": {
+    "title": "This browser isn't connected to Stoa",
+    "description": "To add the new Host, open this link on a computer or phone where you already use Stoa, and check that it shows the code {{code}}."
+  },
+  "empty": {
+    "firstWorkspace": "Create your first Workspace",
+    "firstWorkspaceDescription": "Start with a first Tab that opens a Terminal on {{host}}.",
+    "connectHost": "Connect a Host",
+    "connectHostDescription": "Run the command below on the Host, then open the invitation link on this device.",
+    "createWorkspace": "Create Workspace",
+    "noTabs": "No Tabs",
+    "noTabsDescription": "Start with a new Terminal Tab."
+  },
+  "update": {
+    "required": "App update required",
+    "requiredDescription": "Update Stoa to the latest version, then open it again.",
+    "requiredInSettings": "Update Stoa in Settings under About.",
+    "requiredShort": "App update required",
+    "checkingVersion": "Checking app version",
+    "hostUpdated": "Updated Stoa on the Host to {{version}}",
+    "details": "Details"
+  },
+  "loading": "Opening Stoa",
+  "unreachable": {
+    "title": "Can't connect to Stoa",
+    "autoRetry": "Stoa tries again automatically once connected."
+  },
+  "renderError": {
+    "title": "Couldn't show Stoa",
+    "description": "Something went wrong while drawing the screen. If reloading doesn't help, open the default screen instead of the last Tab.",
+    "reload": "Reload",
+    "openDefault": "Open the default screen"
+  },
+  "settings": {
+    "title": "Settings",
+    "storageUnavailable": "This browser can't save settings."
+  },
+  "host": {
+    "status": {
+      "sleeping": "Asleep",
+      "online": "Online",
+      "reconnecting": "Reconnecting",
+      "offline": "Offline",
+      "synced": "Synced",
+      "connecting": "Connecting"
+    },
+    "none": "No Host",
+    "switch": "Switch Host · {{name}}"
+  },
+  "hostKey": {
+    "rotating": "The Host is changing its keys",
+    "checking": "Checking Host keys",
+    "identityChanged": "This Host's identity changed",
+    "keysMissing": "Can't find this Host's keys",
+    "checkFailed": "Couldn't verify the Host's keys"
+  },
+  "pendingInstalls": {
+    "title": "Host approval requests",
+    "waiting_one": "{{count}} Host is waiting for approval.",
+    "waiting_other": "{{count}} Hosts are waiting for approval.",
+    "reconnectTitle": "Approve Host reconnection",
+    "code": "Verification code",
+    "version": "Version",
+    "reject": "Reject",
+    "approve": "Approve",
+    "addTitle": "Add {{host}} as a Host?",
+    "useHere": "You'll use it from this device, and from your devices this one is linked with.",
+    "add": "Add Host",
+    "waitingTitle": "{{host}} is waiting to be added",
+    "openLink": "To add it, open the link that {{host}} shows on this device, or scan its QR code here."
+  },
+  "sidebar": {
+    "workspaces": "Workspaces",
+    "hide": "Hide sidebar",
+    "show": "Open sidebar",
+    "resize": "Resize sidebar",
+    "searchOpen": "Search open items"
+  },
+  "assistant": {
+    "resize": "Resize {{name}}"
+  },
+  "attention": {
+    "noProgress": "No agents in progress",
+    "unread": "Unread",
+    "unreadCount_one": "{{count}} unread",
+    "unreadCount_other": "{{count}} unread",
+    "progress": "In progress",
+    "progressCount_one": "{{count}} in progress",
+    "progressCount_other": "{{count}} in progress"
+  },
+  "mobile": {
+    "switchWorkspace": "Switch Workspace",
+    "workspaceNavigation": "Workspace navigation"
+  },
+  "history": {
+    "label": "History",
+    "back": "Back",
+    "forward": "Forward"
+  },
+  "closeNotice": {
+    "closed": "Closed {{name}}",
+    "undo": "Undo"
+  },
+  "saveError": {
+    "title": "Some files weren't saved.",
+    "dismiss": "Dismiss error",
+    "discardAndClose": "Discard changes and close"
+  },
+  "preview": {
+    "paneMissing": "Can't find the Pane to open the preview from.",
+    "tabMissing": "Can't find the Tab to open the preview in.",
+    "paneBusy": "The Pane is still getting ready."
+  },
+  "sync": {
+    "paneGone": "The new Pane was already closed or moved, so its result can't open.",
+    "resultUnconfirmed": "The result isn't confirmed yet. Trying again checks the original request.",
+    "targetGone": "There's no result and the target is gone, so it can't be sent again.",
+    "hostMissing": "Can't find the Host for this action.",
+    "refreshed": "The screen now shows the latest state. Check the changes and try again.",
+    "badMessage": "The Server sent a live update in an unexpected format.",
+    "protocolMismatch": "The Server's live update protocol version doesn't match."
+  }
+}

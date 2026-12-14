@@ -1,0 +1,17 @@
+{
+  "name": "@stoa/desktop",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "bun ../../tooling/desktop-build.ts",
+    "check": "cargo check -p stoa-desktop --all-targets",
+    "dev": "tauri dev",
+    "test": "cargo test -p stoa-desktop"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.11.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.11.4"
+  }
+}

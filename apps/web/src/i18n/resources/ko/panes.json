@@ -1,0 +1,95 @@
+{
+  "sync": {
+    "resume": "동기화 재개",
+    "discardPending": "미완료 파일을 빼고 다른 기기 초안 사용",
+    "waiting": "원본 기기에서 첨부파일 업로드를 완료해 주세요.",
+    "pair": "동기화된 기기에서 기기 추가로 연결해 주세요.",
+    "local": "이 기기에 저장됨 · 동기화 실패",
+    "conflict": "다른 기기에서도 수정했습니다",
+    "claimed": "복원하기 전에 이미 전송됐는지 확인해 주세요.",
+    "context": "원본 기기에만 있는 문맥을 제외하고 계속할까요?",
+    "continue": "계속",
+    "mine": "이 기기 내용 유지",
+    "theirs": "다른 기기 내용 사용",
+    "retry": "입력 내용을 확인하고 다시 보내 주세요.",
+    "review": "다른 기기의 초안을 먼저 확인해 주세요.",
+    "orphaned": "연결된 기기가 없습니다. 키가 없으면 서버의 초안을 복구할 수 없습니다.",
+    "confirmReset": "서버에 저장된 모든 개인 초안을 지우고 다시 시작할까요?",
+    "direct": "다음 전송은 이 기기의 파일을 사용합니다.",
+    "useDirect": "다음 전송에 이 기기 파일 사용",
+    "reset": "초안 초기화",
+    "erase": "서버 초안 삭제 후 초기화",
+    "cancel": "취소"
+  },
+  "kind": {
+    "agent": "에이전트",
+    "subagent": "하위 에이전트",
+    "terminal": "터미널",
+    "browser": "웹 미리보기"
+  },
+  "htmlPreview": "HTML 미리보기",
+  "hostAgentEnabled": "{{name}} 사용",
+  "drag": {
+    "instructions": "Space로 집고 방향키로 이동합니다. Enter로 놓고 Escape로 취소합니다."
+  },
+  "accessibleName": "{{position}}번 {{kind}} 패널",
+  "header": {
+    "handle": "{{kind}} 패널 {{position}}",
+    "handleMovable": "{{kind}} 패널 {{position}} 위치 이동",
+    "menu": "{{kind}} 패널 {{position}} 메뉴"
+  },
+  "opening": "{{kind}} 여는 중",
+  "tools": {
+    "searchConversation": "대화 검색",
+    "searchTerminal": "터미널 검색",
+    "openIn": "{{app}}에서 열기",
+    "revealIn": "{{app}}에서 보기",
+    "download": "다운로드",
+    "downloadDescription": "서버를 거쳐 암호화 없이 전달됩니다",
+    "openDefault": "기본 앱으로 열기"
+  },
+  "error": {
+    "title": "이 패널을 표시하지 못했습니다",
+    "description": "화면을 그리는 중 오류가 났습니다. 다시 시도하거나 패널을 닫아 주세요."
+  },
+  "host": {
+    "sleepingTitle": "Host가 절전 중입니다",
+    "sleepingDescription": "Host를 깨우면 자동으로 다시 연결됩니다.",
+    "reconnectingTitle": "Host에 다시 연결하는 중입니다",
+    "reconnectingDescription": "연결이 복구되면 이 패널을 자동으로 사용할 수 있습니다.",
+    "offlineTitle": "Host가 오프라인입니다",
+    "offlineDescription": "Host의 전원과 네트워크 연결을 확인해 주세요."
+  },
+  "resize": {
+    "sideBySide": "좌우 패널 크기 조절",
+    "stacked": "상하 패널 크기 조절",
+    "firstArea": "첫 번째 영역 {{percent}}%"
+  },
+  "notifications": {
+    "turnOn": "완료 알림 켜기",
+    "turnOff": "완료 알림 끄기",
+    "mutedHint": "완료 알림 꺼짐 · 질문·승인은 알림 · 클릭하여 켜기",
+    "activeHint": "완료 알림 끄기 · 질문·승인 요청은 계속 알립니다"
+  },
+  "split": {
+    "otherKinds": "우클릭: 다른 종류"
+  },
+  "mobile": {
+    "switch": "패널 전환",
+    "open": "열린 패널",
+    "currentMenu": "현재 패널 메뉴"
+  },
+  "sessions": {
+    "untitled": "제목 없는 세션",
+    "openElsewhere": "이 세션은 다른 패널에서 열려 있습니다.",
+    "resumeAgent": "{{agent}} 세션 이어 하기",
+    "resume": "{{name}} 이어 하기",
+    "allDirectories": "모든 디렉터리",
+    "thisDirectory": "이 디렉터리",
+    "search": "세션 검색",
+    "searchPlaceholder": "이름, 첫 요청, ID 검색",
+    "loading": "세션 목록을 불러오는 중",
+    "empty": "이어 할 세션이 없습니다.",
+    "openedAt": "열림 · {{when}}"
+  }
+}

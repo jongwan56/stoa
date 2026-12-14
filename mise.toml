@@ -1,0 +1,169 @@
+[tools]
+bun = "1.4.4"
+node = "24.19.0"
+rust = "1.97.1"
+
+[tasks.setup]
+description = "Install JavaScript dependencies and configure repository git hooks"
+run = "bun install --frozen-lockfile && (git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true)"
+
+[tasks."hooks:install"]
+description = "Configure git to run repository pre-commit and pre-push hooks"
+run = "git config core.hooksPath .githooks"
+
+[tasks.check]
+description = "Check shared code, Web, Server and Daemon without native app builds"
+depends = [
+  "tool-versions:check",
+  "migrations:check",
+  "test-markers:check",
+  "format:check",
+  "lint",
+  "brand:check",
+  "distribution:check",
+  "licenses:check",
+  "protocol:check",
+  "agent:check",
+  "web:check",
+  "agent-protocol:check",
+  "agent-core:check",
+  "tooling:check",
+]
+
+[tasks."tool-versions:check"]
+description = "Check tool versions across manifests and Dockerfiles against mise.toml"
+run = "bun tooling/verify/tool-versions.ts"
+
+[tasks."migrations:check"]
+description = "Check SQL migrations are ordered after origin/main and additive-only unless annotated"
+run = "bun tooling/verify/migrations.ts"
+
+[tasks."test-markers:check"]
+description = "Check no skipped, isolated or unexplained ignored tests exist"
+run = "bun tooling/verify/test-markers.ts"
+
+[tasks.verify]
+description = "Run the checks that cover what this worktree changed (--help for options)"
+run = "bun tooling/verify/index.ts"
+
+[tasks."distribution:check"]
+description = "Check that official distribution values live only in the distribution config"
+run = "bun tooling/distribution.ts"
+
+[tasks.licenses]
+description = "Write THIRD_PARTY_NOTICES.md and each release's notices from what it ships (see tooling/licenses.ts)"
+depends = ["setup"]
+run = "bun tooling/licenses.ts"
+
+[tasks."licenses:check"]
+description = "Check the third-party notices are current and every shipped license is allowed"
+depends = ["setup"]
+run = "bun tooling/licenses.ts --check"
+
+[tasks."licenses:sources"]
+description = "Build, publish or check the corresponding sources of the Web build's copyleft components (build|publish|require)"
+run = "python3 -B scripts/third_party_sources.py"
+
+[tasks."brand:check"]
+depends = ["setup"]
+run = "bun run brand:check"
+
+[tasks."format:check"]
+depends = ["setup"]
+run = "bun run format:check && cargo fmt --all --check"
+
+[tasks.lint]
+depends = ["setup"]
+run = "bun run lint && CARGO_INCREMENTAL=0 cargo clippy --workspace --exclude stoa-desktop --all-targets --all-features -- -D warnings"
+
+[tasks."protocol:generate"]
+depends = ["setup"]
+run = "bun run protocol:generate"
+
+[tasks."protocol:check"]
+depends = ["setup"]
+run = "bun run protocol:check"
+
+[tasks."agent:check"]
+depends = ["setup"]
+run = "bun run agent:check"
+
+[tasks."rust:check"]
+run = "CARGO_INCREMENTAL=0 cargo check --workspace --exclude stoa-desktop --all-features"
+
+[tasks."daemon:windows-lint"]
+description = "Lint the Daemon for Windows in Docker, as the local release command does"
+run = "scripts/lint-daemon-windows.sh"
+
+[tasks.test]
+description = "Run every automated test except native app builds"
+depends = ["test:rust", "test:web", "test:view", "test:agent-core", "test:tooling"]
+
+[tasks."test:rust"]
+depends = ["setup"]
+run = "cargo test --workspace --exclude stoa-desktop --all-features"
+
+[tasks."test:web"]
+depends = ["setup"]
+run = "bun run test"
+
+[tasks."test:view"]
+depends = ["setup"]
+run = "node packages/view/node_modules/vitest/vitest.mjs run --config packages/view/vitest.config.ts"
+
+[tasks."test:agent-core"]
+description = "Run the conversation UI unit tests"
+depends = ["setup"]
+run = "node packages/agent-core/node_modules/vitest/vitest.mjs run --config tooling/agent/ui-tests.config.mts"
+
+[tasks."test:agent-ui-browser"]
+description = "Drive the Agent fixture in headless Chromium on desktop, tablet and phone profiles"
+depends = ["setup"]
+run = "bun tooling/agent-ui-browser/run.ts tooling/agent-ui-browser"
+
+[tasks."test:tooling"]
+depends = ["setup"]
+run = "bun test tooling/desktop-build.test.ts tooling/distribution.test.ts tooling/dockerfile.test.ts tooling/playground/seed.test.ts tooling/verify && python3 -B scripts/test-release-daemon.py"
+
+[tasks."web:check"]
+depends = ["setup"]
+run = "bun run --filter @stoa/web check"
+
+[tasks."agent-protocol:check"]
+description = "Type-check the Agent protocol, tests included"
+depends = ["setup"]
+run = "bun run --filter @stoa/agent-protocol check"
+
+[tasks."agent-core:check"]
+description = "Type-check Agent core as the Web bundles it, tests included"
+depends = ["setup"]
+run = "bun run --filter @stoa/agent-core check"
+
+[tasks."tooling:check"]
+description = "Type-check repository tooling scripts and browser tests"
+depends = ["setup"]
+run = "bun run tooling:check"
+
+[tasks.dev]
+depends = ["server:dev", "web:dev"]
+
+[tasks."server:dev"]
+run = "cargo run -p stoa-server -- serve"
+
+[tasks."web:dev"]
+depends = ["setup"]
+run = "bun run --filter @stoa/web dev"
+
+[tasks."web:demo"]
+description = "Build the static demo of the Web app into apps/web/dist-demo (STOA_DEMO_BASE sets its sub-path)"
+depends = ["setup"]
+run = "bun run --filter @stoa/web build:demo"
+
+[tasks.playground]
+description = "Run a disposable Server, Web and development Daemon for browser design work"
+depends = ["setup"]
+run = "bun tooling/playground/index.ts"
+
+[tasks.doctor]
+description = "Read-only health check for local tools, hooks, dependencies, browser and Docker"
+run = "bun tooling/playground/doctor.ts"

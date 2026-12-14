@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "noEmit": true,
+    "paths": { "@stoa/agent-core/*": ["../packages/agent-core/src/*"] },
+    "target": "ES2023",
+    "types": ["bun"]
+  },
+  "include": ["./**/*.ts", "./**/*.mts"]
+}

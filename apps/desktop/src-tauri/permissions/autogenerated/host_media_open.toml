@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-host-media-open"
+description = "Enables the host_media_open command without any pre-configured scope."
+commands.allow = ["host_media_open"]
+
+[[permission]]
+identifier = "deny-host-media-open"
+description = "Denies the host_media_open command without any pre-configured scope."
+commands.deny = ["host_media_open"]

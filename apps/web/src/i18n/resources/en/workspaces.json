@@ -1,0 +1,84 @@
+{
+  "kind": {
+    "workspace": "Workspace",
+    "tab": "Tab"
+  },
+  "numbered": "Workspace {{number}}",
+  "count": {
+    "tabs_one": "{{count}} Tab",
+    "tabs_other": "{{count}} Tabs",
+    "panes_one": "{{count}} Pane",
+    "panes_other": "{{count}} Panes",
+    "agents_one": "{{count}} agent with a status",
+    "agents_other": "{{count}} agents with a status",
+    "questions_one": "{{count}} waiting for an answer",
+    "questions_other": "{{count}} waiting for an answer",
+    "commands_one": "{{count}} running command",
+    "commands_other": "{{count}} running commands"
+  },
+  "commands": {
+    "browser": "Browser",
+    "noAgents": "No agents available",
+    "loadingAgents": "Loading agents",
+    "otherAgents": "Other agents",
+    "closeWorkspace": "Close Workspace",
+    "reopenClosed": "Reopen closed item",
+    "moveLeft": "Move left",
+    "moveUp": "Move up",
+    "moveRight": "Move right",
+    "moveDown": "Move down",
+    "moveToWorkspace": "Move to Workspace",
+    "closeTab": "Close Tab",
+    "closeTabPanes_one": "Close Tab · {{count}} Pane",
+    "closeTabPanes_other": "Close Tab · {{count}} Panes",
+    "newPaneBeside": "New Pane beside",
+    "share": "Share…",
+    "copyCwd": "Copy working directory",
+    "copySessionId": "Copy session ID"
+  },
+  "close": {
+    "unconfirmed": "Couldn't confirm the close request. Check the current work before closing again.",
+    "workChanged": "The work in this item changed. Check it, then close it again.",
+    "confirmTitle": "Close {{name}}",
+    "confirmDescription": "Closing ends this work:\n{{work}}",
+    "terminalRunning": "{{command}} running in a Terminal",
+    "agentWorking": "An agent's work in progress",
+    "unsavedTitle": "Save changes before closing {{name}}?",
+    "unsavedDescription": "These files have unsaved changes:\n{{files}}",
+    "saveAndClose": "Save and close",
+    "discardAndClose": "Don't save"
+  },
+  "tab": {
+    "openTabs": "Open Tabs",
+    "close": "Close {{title}} Tab",
+    "closeWithPanes_one": "Close {{title}} Tab · includes {{count}} Pane",
+    "closeWithPanes_other": "Close {{title}} Tab · includes {{count}} Panes",
+    "open_one": "Open {{title}} Tab, {{count}} Pane",
+    "open_other": "Open {{title}} Tab, {{count}} Panes"
+  },
+  "tree": {
+    "questionWaiting": "Waiting for an answer",
+    "commandRunning": "Running {{command}}",
+    "closeWorkspace": "Close {{title}} Workspace",
+    "noOpenTabs": "No open Tabs",
+    "panesOf": "Panes in {{title}}",
+    "paneName": "{{kind}} Pane {{position}} in {{tab}} Tab",
+    "paneNameTitled": "{{kind}} Pane {{position}} {{title}} in {{tab}} Tab"
+  },
+  "closed": {
+    "title": "Recently closed",
+    "hint": "{{title}} ({{shortcut}} · reopen)",
+    "loadFailed": "Couldn't load the list.",
+    "restoreFailed": "Couldn't restore it.",
+    "search": "Search closed items",
+    "searchPlaceholder": "Search names, Workspaces, Hosts",
+    "empty": "Nothing closed recently.",
+    "showMore": "Show more",
+    "restore": "Restore {{name}}"
+  },
+  "identity": {
+    "title": "Edit title",
+    "description": "Leave it empty to use the agent's title or an automatic one. The description keeps updating automatically.",
+    "field": "Title"
+  }
+}

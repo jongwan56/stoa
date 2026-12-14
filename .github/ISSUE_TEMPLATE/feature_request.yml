@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest something Stoa should do.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Stoa keeps agents as they are: inside a session, using an agent through Stoa is the same as using its CLI directly (the Agent principle in docs/product.md). Features an agent itself lacks belong to that agent, not to Stoa.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: How Stoa could help. Screens, flows or commands are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Workarounds you use now, or other ways you considered.

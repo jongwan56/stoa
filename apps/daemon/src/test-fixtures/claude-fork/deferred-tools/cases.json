@@ -1,0 +1,17 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-announcement",
+    "upToMessageId": "0000000f-0000-4000-8000-000000000006",
+    "title": "At the announcement"
+  },
+  {
+    "name": "up-to-mid",
+    "upToMessageId": "0000000f-0000-4000-8000-000000000008",
+    "title": "Some announced entries cut off"
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "name": "@stoa/agent-protocol",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "bun ../../node_modules/typescript/bin/tsc --pretty false"
+  },
+  "dependencies": {
+    "zod": "4.4.3"
+  }
+}

@@ -1,0 +1,10 @@
+Stoa's Web app serves pdf.js's standard fonts, which include Liberation Sans 1.07.4
+(LiberationSans-Regular.ttf, -Bold.ttf, -Italic.ttf and -BoldItalic.ttf, from the Liberation fonts
+1.07.4 release, https://github.com/liberationfonts/liberation-fonts), unmodified, under the GNU
+General Public License version 2 with the Liberation font exception; the license is distributed
+beside the fonts as LICENSE_LIBERATION. pdf.js draws them for text in PDFs that do not embed their
+fonts.
+
+Corresponding source: liberation-fonts-1.07.4-sources.tar.gz holds the liberation-fonts 1.07.4
+source release (its FontForge sources and build scripts), with a README. It is published at
+https://github.com/{releaseRepository}/releases/tag/sources/liberation-fonts-1.07.4

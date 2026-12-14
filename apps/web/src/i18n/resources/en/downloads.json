@@ -1,0 +1,34 @@
+{
+  "state": {
+    "saved": "Saved",
+    "failed": "Download failed (code {{reason}})",
+    "waitingRetry": "Waiting to retry after a network error",
+    "waitingNetwork": "Waiting for a network connection",
+    "waitingWifi": "Waiting for Wi-Fi",
+    "pausedUnknown": "Paused · Reason unknown",
+    "downloadingPercent": "Downloading · {{percent}}%",
+    "downloading": "Downloading",
+    "pending": "Waiting to start the download"
+  },
+  "desktop": {
+    "started": "Started downloading {{fileName}}.",
+    "saved": "Saved {{fileName}} to the Downloads folder.",
+    "failed": "Couldn't download {{fileName}}.",
+    "startFailed": "Couldn't start the download. ({{status}})"
+  },
+  "status": {
+    "queryFailed": "Couldn't check the download status. Checking again.",
+    "retryFailed": "Couldn't download it again. Try again from the Files screen.",
+    "cancelFailed": "Couldn't cancel the download.",
+    "diagnosticsCollected": "Diagnostics collected. Anything not yet sent will be sent automatically once connected.",
+    "dismissFailed": "Couldn't close the download status.",
+    "label": "Download status",
+    "title": "Downloads",
+    "sendDiagnostics": "Send diagnostics",
+    "unencrypted": "Files pass through the Server without encryption.",
+    "stalled": "Progress is delayed",
+    "cancel": "Cancel",
+    "retry": "Download again",
+    "dismiss": "Close"
+  }
+}

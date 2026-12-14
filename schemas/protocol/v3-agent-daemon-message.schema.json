@@ -1,0 +1,1338 @@
+{
+  "$defs": {
+    "AgentAttachment": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "mime": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "size": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mime",
+        "size",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "AgentAttentionReason": {
+      "description": "Why the Host says an agent needs the user: its turn ended, it asks permission (including a\nquestion), or it entered an error state.",
+      "enum": [
+        "finished",
+        "response",
+        "permission",
+        "error"
+      ],
+      "type": "string"
+    },
+    "AgentBackgroundTask": {
+      "description": "Work an agent's provider keeps running after its turn ends and that wakes the agent when it\nfinishes, such as a background shell or subagent.",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "description": "The provider's kind of work, such as Claude's `local_bash` or `local_agent`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "description"
+      ],
+      "type": "object"
+    },
+    "AgentCommandRefusal": {
+      "description": "What kind of refusal a `CommandReceipt` reports, for a page that acts on it; the receipt's\n`code` still says it in words.",
+      "oneOf": [
+        {
+          "const": "unsupportedRequest",
+          "description": "The Host's Stoa does not know the request, usually because it is older than the page.",
+          "type": "string"
+        }
+      ]
+    },
+    "AgentContentItem": {
+      "properties": {
+        "data": {
+          "description": "Bounded provider-returned base64. It is rendered as media and never exposed as raw detail.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/AgentContentKind"
+        },
+        "mime": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uri": {
+          "description": "A Host path or an HTTP(S) resource. Local paths are read through the Host capability.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "AgentContentKind": {
+      "enum": [
+        "image",
+        "audio",
+        "resource"
+      ],
+      "type": "string"
+    },
+    "AgentContextKind": {
+      "enum": [
+        "skill",
+        "file"
+      ],
+      "type": "string"
+    },
+    "AgentContextReference": {
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/AgentContextKind"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "path"
+      ],
+      "type": "object"
+    },
+    "AgentFileChange": {
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "AgentItemKind": {
+      "enum": [
+        "userMessage",
+        "progress",
+        "reasoningSummary",
+        "plan",
+        "command",
+        "tool",
+        "webSearch",
+        "imageView",
+        "fileChange",
+        "finalAnswer",
+        "approval",
+        "question",
+        "turnStatus",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "AgentItemStatus": {
+      "enum": [
+        "pending",
+        "inProgress",
+        "completed",
+        "failed",
+        "declined",
+        "interrupted"
+      ],
+      "type": "string"
+    },
+    "AgentMessageDelivery": {
+      "enum": [
+        "async"
+      ],
+      "type": "string"
+    },
+    "AgentMessageImages": {
+      "description": "The images a user sent with one Agent message, kept on the Host as the Pane's attachments.\n`client_message_id` is the ID the Composer gave the message; `provider_message_id` is the\nagent's own ID for it once the agent reports it, which is how its history names the message.",
+      "properties": {
+        "clientMessageId": {
+          "type": "string"
+        },
+        "images": {
+          "items": {
+            "$ref": "#/$defs/AgentAttachment"
+          },
+          "type": "array"
+        },
+        "providerMessageId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "clientMessageId",
+        "images"
+      ],
+      "type": "object"
+    },
+    "AgentPaneHostUpdate": {
+      "description": "Status of a Root Agent Pane running on an outdated Agent Host generation.",
+      "properties": {
+        "canMove": {
+          "type": "boolean"
+        },
+        "compatible": {
+          "type": "boolean"
+        },
+        "generation": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "resumable": {
+          "type": "boolean"
+        },
+        "targetGeneration": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "generation",
+        "targetGeneration",
+        "compatible",
+        "canMove",
+        "resumable"
+      ],
+      "type": "object"
+    },
+    "AgentPendingQuestion": {
+      "additionalProperties": false,
+      "description": "A running turn is awaiting a question answer or tool approval.",
+      "properties": {
+        "since": {
+          "description": "Oldest known request time, in Unix milliseconds.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "AgentPlanStep": {
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/AgentItemStatus"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "status"
+      ],
+      "type": "object"
+    },
+    "AgentProviderActionResult": {
+      "description": "Data returned by provider actions that answer instead of only acknowledging.",
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "provider",
+              "type": "string"
+            },
+            "value": true
+          },
+          "required": [
+            "type",
+            "value"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "AgentQuestion": {
+      "properties": {
+        "allowOther": {
+          "default": false,
+          "type": "boolean"
+        },
+        "header": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "multiple": {
+          "default": false,
+          "type": "boolean"
+        },
+        "options": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AgentQuestionOption"
+          },
+          "type": "array"
+        },
+        "question": {
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "type": "boolean"
+        },
+        "secret": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "header",
+        "question"
+      ],
+      "type": "object"
+    },
+    "AgentQuestionOption": {
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "description"
+      ],
+      "type": "object"
+    },
+    "AgentRuntimeMetadata": {
+      "description": "What a client needs about an Agent Pane besides its the Host state, which the Host owns.",
+      "properties": {
+        "blockedReason": {
+          "default": null,
+          "description": "Why the Pane cannot take input right now, shown above its conversation, in the Host's\nlanguage.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blockedReasonText": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The Host sentence `blocked_reason` is, which each reader renders in their own language;\nabsent for words no catalog holds, such as an agent's own error."
+        },
+        "cwd": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provider": {
+          "default": "",
+          "description": "The Host provider ID, such as `claude`, `codex` or an ACP agent's ID.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "AgentRuntimeSnapshot": {
+      "properties": {
+        "historyComplete": {
+          "type": "boolean"
+        },
+        "items": {
+          "description": "Notification summaries of the conversation; the Host state travels in `provider_state`.",
+          "items": {
+            "$ref": "#/$defs/AgentTimelineItem"
+          },
+          "type": "array"
+        },
+        "messageImages": {
+          "description": "Every message of the Pane that the user sent images with.",
+          "items": {
+            "$ref": "#/$defs/AgentMessageImages"
+          },
+          "type": "array"
+        },
+        "metadata": {
+          "$ref": "#/$defs/AgentRuntimeMetadata",
+          "default": {
+            "blockedReason": null,
+            "cwd": null,
+            "provider": ""
+          }
+        },
+        "providerState": true,
+        "runtimeSequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "state": {
+          "$ref": "#/$defs/AgentTurnState"
+        },
+        "streamEpoch": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "turnId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "streamEpoch",
+        "runtimeSequence",
+        "state",
+        "items",
+        "historyComplete"
+      ],
+      "type": "object"
+    },
+    "AgentText": {
+      "description": "A sentence of the Host's catalogs (`crates/text/resources`) beside the words an Agent Pane or\nthe person's conversation also receives in the Host's language: its full key as `kind` (such\nas `daemonAgents.recovery.reconnecting`) and its slot values. A page renders it in its own\nlanguage with `agentText()`, which reads the Host's catalogs by full key, and shows the words\nsent beside it for a key it does not know. A field holding one is named after the words it\nrenders with a `Text` suffix (`blockedReason`, `blockedReasonText`).",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "AgentTimelineItem": {
+      "properties": {
+        "attachments": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AgentAttachment"
+          },
+          "type": "array"
+        },
+        "autoDenyAtMs": {
+          "description": "Unix milliseconds when the Daemon denies this pending approval on the user's behalf.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "content": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AgentContentItem"
+          },
+          "type": "array"
+        },
+        "context": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AgentContextReference"
+          },
+          "type": "array"
+        },
+        "cwd": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decisions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "delivery": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentMessageDelivery"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Async questions keep the turn running and are answered through steering."
+        },
+        "detail": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "durationMs": {
+          "default": null,
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "exitCode": {
+          "default": null,
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "files": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AgentFileChange"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/AgentItemKind"
+        },
+        "questions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AgentQuestion"
+          },
+          "type": "array"
+        },
+        "requestedAt": {
+          "description": "Unix milliseconds when a question or approval was requested, if known.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "resolution": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "startedAtMs": {
+          "description": "Provider-reported turn start, converted from Unix seconds to milliseconds.\nOnly populated on turnStatus items; never inferred from a local clock.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/AgentItemStatus"
+        },
+        "steps": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AgentPlanStep"
+          },
+          "type": "array"
+        },
+        "text": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "truncated": {
+          "default": false,
+          "type": "boolean"
+        },
+        "turnId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "turnId",
+        "kind",
+        "status"
+      ],
+      "type": "object"
+    },
+    "AgentTurnState": {
+      "enum": [
+        "idle",
+        "running",
+        "completed",
+        "failed",
+        "interrupted",
+        "recovering",
+        "unavailable"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "https://stoa.invalid/schema/v3-agent-daemon-message.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "properties": {
+        "envelope": true,
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "runtimeSequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "streamEpoch": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "streamEpoch",
+        "runtimeSequence",
+        "envelope"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/AgentProviderActionResult"
+        },
+        "type": {
+          "const": "providerActionResult",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "operationId",
+        "result"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "chunkCount": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "chunkIndex": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/AgentRuntimeSnapshot"
+        },
+        "transferId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "snapshot",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "transferId",
+        "chunkIndex",
+        "chunkCount",
+        "snapshot"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/AgentTimelineItem"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "runtimeSequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "streamEpoch": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "itemUpsert",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "streamEpoch",
+        "runtimeSequence",
+        "item"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "completedAt": {
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "runtimeSequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "state": {
+          "$ref": "#/$defs/AgentTurnState"
+        },
+        "streamEpoch": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "turnId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "turnState",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "streamEpoch",
+        "runtimeSequence",
+        "state"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "backgroundTasks": {
+          "description": "The provider's background work as a whole set; only this message changes it.",
+          "items": {
+            "$ref": "#/$defs/AgentBackgroundTask"
+          },
+          "type": "array"
+        },
+        "completedAt": {
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "hostUpdate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentPaneHostUpdate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Present when this Root Agent Pane runs on an outdated Agent Host generation."
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "pendingQuestion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentPendingQuestion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runtimeSequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "state": {
+          "$ref": "#/$defs/AgentTurnState"
+        },
+        "streamEpoch": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "turnId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "statusSnapshot",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "streamEpoch",
+        "runtimeSequence",
+        "state"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "runtimeSequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "streamEpoch": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "attentionResolved",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "streamEpoch",
+        "runtimeSequence",
+        "requestId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "the Host decided the agent needs attention; Stoa delivers the notification.",
+      "properties": {
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "preview": {
+          "description": "the Host's preview of the answer or request; absent when the Host had only fallback text.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/AgentAttentionReason"
+        },
+        "requestId": {
+          "description": "The permission request a `permission` attention asks about.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtimeSequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "streamEpoch": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "timestamp": {
+          "description": "When the Host raised it; one attention keeps one timestamp across replays.",
+          "type": "string"
+        },
+        "turnId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "attention",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "streamEpoch",
+        "runtimeSequence",
+        "reason",
+        "timestamp"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The user saw the agent in the Host, which cleared its attention.",
+      "properties": {
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "runtimeSequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "streamEpoch": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "attentionCleared",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "streamEpoch",
+        "runtimeSequence"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachment": {
+          "$ref": "#/$defs/AgentAttachment"
+        },
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "attachmentReady",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "operationId",
+        "attachment"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Messages whose sent images were stored or whose agent message ID became known.",
+      "properties": {
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/AgentMessageImages"
+          },
+          "type": "array"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "runtimeSequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "streamEpoch": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "messageImages",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "streamEpoch",
+        "runtimeSequence",
+        "messages"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "metadata": {
+          "$ref": "#/$defs/AgentRuntimeMetadata"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "runtimeSequence": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "streamEpoch": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "runtimeMetadataUpdated",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "streamEpoch",
+        "runtimeSequence",
+        "metadata"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "projectionPaneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "projectionCreated",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "operationId",
+        "projectionPaneId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The Root Agent Pane a `forkAgent` command opened.",
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "forkPaneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "forkCreated",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "operationId",
+        "forkPaneId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "accepted": {
+          "type": "boolean"
+        },
+        "attachmentId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "operationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "refusal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentCommandRefusal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Present when a page can act on the kind of refusal."
+        },
+        "type": {
+          "const": "commandReceipt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "attachmentId",
+        "operationId",
+        "accepted",
+        "code"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "attachmentId": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "messageText": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The Host sentence `message` is, which each reader renders in their own language. An\nerror without an attachment reaches every device showing the Pane."
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": {
+          "const": "error",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The title the agent's own CLI keeps for the Pane's session, its rename or the title it\ngenerated; `None` while it keeps none. `named` says whether a person set it (a rename) or\nthe agent made it up itself; it is absent when the agent's record does not tell, as for\nCodex thread names. A named title shows over Stoa's generated one.",
+      "properties": {
+        "named": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "title": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "nativeTitle",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The agent's session accepted a name offered by Stoa. Stage 1 retains the manual title\nin the projection, independent of this relay event.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "const": "sessionNamed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "paneId",
+        "name",
+        "title"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "AgentDaemonMessage"
+}

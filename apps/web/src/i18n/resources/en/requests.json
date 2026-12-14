@@ -1,0 +1,21 @@
+{
+  "deviceChanged": "This device's registration changed. Open the page again.",
+  "serverNotResponding": "The Server isn't responding. Try again in a moment.",
+  "failed": "The request failed ({{status}}).",
+  "responseUnconfirmed": "Couldn't confirm the Server's answer. Trying again checks the earlier request.",
+  "serverUnreachable": "Can't reach the Server. Check your network connection.",
+  "hostReply": {
+    "idMismatch": "The Host's reply doesn't match the request.",
+    "wrongPurpose": "The Host's reply isn't in the expected form.",
+    "sealedIdMismatch": "The Host's sealed reply doesn't match the request.",
+    "empty": "The Host sent no reply."
+  },
+  "titleInvalid": "Enter a title of 80 characters or fewer, without control characters.",
+  "hostMissing": "Couldn't find the Host.",
+  "workHostMissing": "Couldn't find the Host of this work screen.",
+  "workSourceMissing": "Couldn't find the work screen's original Pane.",
+  "draftOnlyWorkspace": "Only a draft can open a new Workspace.",
+  "draftOnlyAgent": "Only a draft can open an agent in its place.",
+  "closeHostMissing": "Couldn't find the Host of the item to close.",
+  "unknownError": "Something went wrong."
+}

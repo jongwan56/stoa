@@ -1,0 +1,135 @@
+name: Android release
+
+# An `android-vX.Y.Z` tag pushed to the release repository: build the APK here, from the tag,
+# attest its build provenance, sign it and publish the release (docs/operations/android-release.md).
+on:
+  push:
+    tags:
+      - 'android-v*'
+      - '!android-v*-*'
+
+concurrency:
+  group: android-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions: {}
+
+# A fork releases its own distribution: the repository variable STOA_DISTRIBUTION names its config
+# (distribution/README.md). Unset, the official config applies.
+env:
+  STOA_DISTRIBUTION: ${{ vars.STOA_DISTRIBUTION }}
+  RELEASE_TAG: ${{ github.ref_name }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      # The workflow definition and the code that runs are the tag's own. The publishing job
+      # checks out the commit the tag named when this run started, so a tag moved meanwhile never
+      # gets it to build or sign a commit this gate did not check; publishing refuses a tag that
+      # moved.
+      - name: Run only from the release tag
+        id: tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/tags/$RELEASE_TAG"
+          stable='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
+          [[ "$RELEASE_TAG" =~ ^android-v${stable}$ ]]
+          echo "version=${RELEASE_TAG#android-v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      # Only in the release repository, from an annotated tag on its main whose CI passed there,
+      # above every other version, so its versionCode is above every other too.
+      - name: Release only what this repository may publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/release_inputs.py check "$RELEASE_TAG" "$GITHUB_REPOSITORY"
+      # The bundled Web build's notices point to these.
+      - name: Release only once the third-party sources are published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/third_party_sources.py require
+
+  publish:
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: android-release
+    permissions:
+      contents: write
+      # The publication repeats the gate's CI check (scripts/release_inputs.py).
+      actions: read
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.gate.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Materialize Firebase client configuration
+        env:
+          ANDROID_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_GOOGLE_SERVICES_JSON_BASE64"
+          umask 077
+          printf '%s' "$ANDROID_GOOGLE_SERVICES_JSON_BASE64" | base64 --decode \
+            > "$RUNNER_TEMP/google-services.json"
+          test -s "$RUNNER_TEMP/google-services.json"
+
+      - name: Build the unsigned APK
+        run: |
+          STOA_ANDROID_BUILD_HOME="$RUNNER_TEMP/stoa-android-release-home" \
+            scripts/build-android-release.sh "$VERSION" "$RUNNER_TEMP/google-services.json" \
+            "$RUNNER_TEMP/release"
+
+      - name: Materialize signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/stoa-release.p12"
+
+      - name: Sign and check the APK
+        env:
+          STOA_ANDROID_KEYSTORE: ${{ runner.temp }}/stoa-release.p12
+          STOA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          STOA_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          STOA_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: python3 -B scripts/release-android.py sign "$VERSION" "$RUNNER_TEMP/release"
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/release/stoa-android-${{ needs.gate.outputs.version }}.apk
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B scripts/release-android.py publish "$RELEASE_TAG" "$RUNNER_TEMP/release" \
+            "$GITHUB_REPOSITORY"
+
+      - name: Remove signing and Firebase credentials
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/stoa-release.p12" "$RUNNER_TEMP/google-services.json" \
+            apps/android/android/app/google-services.json

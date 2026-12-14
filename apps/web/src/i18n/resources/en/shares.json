@@ -1,0 +1,90 @@
+{
+  "guest": {
+    "uploadUnavailable": "Files can't be uploaded from this screen.",
+    "subagentUnavailable": "Open subagent conversations from the original conversation.",
+    "connecting": "Connecting to the Host…"
+  },
+  "entry": {
+    "unavailableTitle": "Link can't be opened",
+    "unavailable": "The link has expired or sharing has ended. Ask the person who shared the conversation for a new link.",
+    "openLinkAction": "Open link",
+    "opening": "Opening the shared conversation",
+    "nameIntro": "You can continue the conversation through this link. Enter your name so the person who shared it knows who joined.",
+    "name": "Name",
+    "submitting": "Opening…",
+    "submit": "Open conversation"
+  },
+  "handoff": {
+    "opening": "Opening the shared screen",
+    "reopenTitle": "Reopen it from the shared conversation",
+    "reopenFromConversation": "The request that opened this screen has ended. Go back to the shared conversation and open it again.",
+    "reopenFromLink": "The request that opened this screen has ended. Open the share link you first received and try again.",
+    "openConversation": "Open shared conversation"
+  },
+  "page": {
+    "sharedConversation": "Shared conversation",
+    "keyMissing": "Couldn't find the share key.",
+    "keyMismatch": "The share key doesn't match.",
+    "forkOpenFailed": "Couldn't open the forked conversation. {{reason}}",
+    "readOnlyFiles": "Files can't be opened from a read-only share.",
+    "noNewConversation": "New conversations can't be started from a shared conversation.",
+    "subagent": "Subagent conversation",
+    "files": "Files",
+    "hostOffline": "Host offline",
+    "expiresAt": "Until {{time}}"
+  },
+  "mode": {
+    "read": "Read-only",
+    "write": "Can write"
+  },
+  "lifetime": {
+    "hour": "1 hour",
+    "day": "1 day",
+    "week": "7 days",
+    "month": "30 days"
+  },
+  "list": {
+    "label": "Shared links",
+    "noGuests": "No one has opened it yet",
+    "guestCount_one": "{{count}} person",
+    "guestCount_other": "{{count}} people",
+    "lastSeen": "{{who}} · last opened {{time}}",
+    "guestFork": "Guest fork",
+    "expiry": "Until {{time}} · {{guests}}",
+    "loadFailed": "Couldn't load the shares."
+  },
+  "revoke": {
+    "failed": "Couldn't stop sharing.",
+    "labelNamed": "Stop sharing …{{hint}}",
+    "title": "Stop sharing the link …{{hint}}?",
+    "description": "Anyone viewing through this link is disconnected right away, and the link won't open again.",
+    "cancel": "Cancel",
+    "revoking": "Stopping…",
+    "confirm": "Stop sharing"
+  },
+  "created": {
+    "copied": "Link copied.",
+    "copyFailed": "Couldn't copy. Select the link and copy it yourself.",
+    "copy": "Copy share link",
+    "copyOnce": "The link can be copied only now. Anyone with the link can open this conversation."
+  },
+  "dialog": {
+    "title": "Share conversation",
+    "description": "Anyone with the link can view just this conversation in a browser, without registering a device.",
+    "temporaryAccess": "Share links can't be created from temporary access. Share from a device registered to remember this browser.",
+    "mode": "Permission",
+    "lifetime": "Expires",
+    "writeDescription": "What people who open the link type runs on this Host with your permissions. Within this conversation they can do what you can, from sending messages and approving to changing the model and viewing files.",
+    "readDescription": "People who open the link can only read the conversation and its subagent conversations.",
+    "createFailed": "Couldn't create the share link.",
+    "creating": "Creating…",
+    "create": "Create link"
+  },
+  "host": {
+    "title": "Share links",
+    "description": "Create share links from a conversation's menu and stop sharing them here. A link ends when it expires or the conversation is closed.",
+    "reload": "Reload",
+    "loading": "Loading…",
+    "empty": "No conversations are being shared."
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "sync": {
+    "resume": "Resume sync",
+    "discardPending": "Use remote draft without pending files",
+    "waiting": "Waiting for the original device to finish uploading.",
+    "pair": "Use Add a device on a synced device to connect this one.",
+    "local": "Saved locally · Sync unavailable",
+    "conflict": "Another device edited this draft",
+    "claimed": "Check whether this was sent before restoring it.",
+    "context": "Extra context is only on the original device. Continue without it?",
+    "continue": "Continue",
+    "mine": "Keep this draft",
+    "theirs": "Use other draft",
+    "retry": "Check the current message and try sending again.",
+    "review": "Review the other draft before sending.",
+    "orphaned": "No paired device remains. Existing server drafts cannot be recovered without a key.",
+    "confirmReset": "Delete all encrypted server drafts and start over?",
+    "direct": "Next send uses files on this device.",
+    "useDirect": "Use local files for next send",
+    "reset": "Reset drafts",
+    "erase": "Delete server drafts and reset",
+    "cancel": "Cancel"
+  },
+  "kind": {
+    "agent": "Agent",
+    "subagent": "Subagent",
+    "terminal": "Terminal",
+    "browser": "Web preview"
+  },
+  "htmlPreview": "HTML preview",
+  "hostAgentEnabled": "Use {{name}}",
+  "drag": {
+    "instructions": "Press Space to pick up and the arrow keys to move. Press Enter to drop or Escape to cancel."
+  },
+  "accessibleName": "{{kind}} Pane {{position}}",
+  "header": {
+    "handle": "{{kind}} Pane {{position}}",
+    "handleMovable": "Move {{kind}} Pane {{position}}",
+    "menu": "{{kind}} Pane {{position}} menu"
+  },
+  "opening": "Opening {{kind}}",
+  "tools": {
+    "searchConversation": "Search conversation",
+    "searchTerminal": "Search Terminal",
+    "openIn": "Open in {{app}}",
+    "revealIn": "Show in {{app}}",
+    "download": "Download",
+    "downloadDescription": "Sent through the Server without encryption",
+    "openDefault": "Open with default app"
+  },
+  "error": {
+    "title": "Couldn't show this Pane",
+    "description": "Something went wrong while drawing it. Try again or close the Pane."
+  },
+  "host": {
+    "sleepingTitle": "The Host is asleep",
+    "sleepingDescription": "It reconnects automatically when the Host wakes up.",
+    "reconnectingTitle": "Reconnecting to the Host",
+    "reconnectingDescription": "This Pane is available again once the connection is back.",
+    "offlineTitle": "The Host is offline",
+    "offlineDescription": "Check the Host's power and network connection."
+  },
+  "resize": {
+    "sideBySide": "Resize side-by-side Panes",
+    "stacked": "Resize stacked Panes",
+    "firstArea": "First area {{percent}}%"
+  },
+  "notifications": {
+    "turnOn": "Turn on completion alerts",
+    "turnOff": "Turn off completion alerts",
+    "mutedHint": "Completion alerts off · questions and approvals still alert · click to turn on",
+    "activeHint": "Turn off completion alerts · questions and approval requests still alert"
+  },
+  "split": {
+    "otherKinds": "Right-click: other kinds"
+  },
+  "mobile": {
+    "switch": "Switch Pane",
+    "open": "Open Panes",
+    "currentMenu": "Current Pane menu"
+  },
+  "sessions": {
+    "untitled": "Untitled session",
+    "openElsewhere": "This session is open in another Pane.",
+    "resumeAgent": "Resume {{agent}} session",
+    "resume": "Resume {{name}}",
+    "allDirectories": "All directories",
+    "thisDirectory": "This directory",
+    "search": "Search sessions",
+    "searchPlaceholder": "Search names, first requests, IDs",
+    "loading": "Loading sessions",
+    "empty": "No sessions to resume.",
+    "openedAt": "Open · {{when}}"
+  }
+}

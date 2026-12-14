@@ -1,0 +1,197 @@
+apply plugin: 'com.android.application'
+
+def androidPackage = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+
+// The distribution config (distribution/README.md): distribution/official.json, or the file in
+// distribution/ that STOA_DISTRIBUTION names relative to the repository root.
+def repositoryRoot = file('../../../..')
+def distributionChoice = System.getenv('STOA_DISTRIBUTION')?.trim() ?: 'distribution/official.json'
+if (!(distributionChoice ==~ /distribution\/[A-Za-z0-9][A-Za-z0-9._-]*\.json/)) {
+    throw new GradleException("STOA_DISTRIBUTION ${distributionChoice} must name a .json file directly in distribution/, such as distribution/mine.json")
+}
+def distributionFile = new File(repositoryRoot, distributionChoice)
+def distribution = new groovy.json.JsonSlurper().parse(distributionFile)
+// https:// and a lowercase DNS host name, as crates/distribution/src/host_name.rs requires: the
+// manifest declares the host alone, Android verifies it on port 443 and matches it case-sensitively.
+// At most 253 characters, and the last label is not a number, which the Web's URL parser would
+// read as an IPv4 address.
+def hostLabel = /[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?/
+def appLinkMatch = distribution.appLinkOrigin =~ /^https:\/\/((?=.{1,253}$)(?:${hostLabel}\.)*(?![0-9]+$|0x[0-9a-f]*$)${hostLabel})$/
+if (!appLinkMatch.matches()) {
+    throw new GradleException("${distributionFile}: appLinkOrigin must be https:// and a lowercase host name without a port, such as https://stoa.example.com")
+}
+def appLinkHost = appLinkMatch.group(1)
+// The app's own URL scheme, as crates/distribution/src/url_scheme.rs requires: lowercase, since
+// Android matches schemes case-sensitively, and none that browsers or the system handle themselves.
+def appUrlScheme = distribution.appUrlScheme
+def reservedSchemes = ['about', 'android-app', 'blob', 'chrome', 'content', 'data', 'file', 'ftp', 'http',
+                       'https', 'intent', 'javascript', 'mailto', 'market', 'sms', 'tel', 'ws', 'wss']
+if (!(appUrlScheme instanceof String) || !(appUrlScheme ==~ /[a-z][a-z0-9+.-]{0,31}/) || appUrlScheme in reservedSchemes) {
+    throw new GradleException("${distributionFile}: appUrlScheme must be a URL scheme of its own: a lowercase letter, then lowercase letters, digits, `+`, `-` or `.`, and none that browsers or the system handle themselves")
+}
+
+// The third-party notices of the app, the Web build it bundles included, which
+// tooling/licenses.ts generates; the APK carries them as assets/THIRD_PARTY_NOTICES.md, naming the
+// distribution's release repository where they say `{releaseRepository}`.
+def thirdPartyNotices = new File(repositoryRoot, 'third_party/notices/android/THIRD_PARTY_NOTICES.md')
+if (!thirdPartyNotices.isFile()) {
+    throw new GradleException("${thirdPartyNotices} is missing; run mise run licenses")
+}
+
+abstract class RenderThirdPartyNotices extends DefaultTask {
+    @InputFile abstract RegularFileProperty getNotices()
+    @Input abstract Property<String> getReleaseRepository()
+    @OutputDirectory abstract DirectoryProperty getOutputDirectory()
+
+    @TaskAction
+    void render() {
+        outputDirectory.file('THIRD_PARTY_NOTICES.md').get().asFile.text =
+            notices.get().asFile.text.replace('{releaseRepository}', releaseRepository.get())
+    }
+}
+def renderThirdPartyNotices = tasks.register('renderThirdPartyNotices', RenderThirdPartyNotices) {
+    notices = thirdPartyNotices
+    releaseRepository = distribution.releaseRepository
+}
+
+// The version the app reports: package.json's, or a release build's prerelease of it,
+// `<version>-alpha.N`, in STOA_ANDROID_VERSION. Its versionCode follows from it, in version order
+// with room for 98 prereleases before each version, above every code published before this scheme
+// (docs/operations/android-release.md#versions). scripts/release_inputs.py computes the same codes
+// and the release build checks the APK's against them.
+def androidVersion = System.getenv('STOA_ANDROID_VERSION')?.trim() ?: androidPackage.version
+def versionMatch = androidVersion =~ /^((0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*))(?:-alpha\.([1-9]\d?))?$/
+if (!versionMatch.matches() || versionMatch.group(1) != androidPackage.version) {
+    throw new GradleException("STOA_ANDROID_VERSION ${androidVersion} must be the version of apps/android/package.json, ${androidPackage.version}, or a prerelease <version>-alpha.N of it")
+}
+def (versionMajor, versionMinor, versionPatch) = (2..4).collect { versionMatch.group(it) as long }
+// The stable version takes 99, after its prereleases.
+def versionPrerelease = versionMatch.group(5) == null ? 99 : versionMatch.group(5) as long
+if (versionMinor >= 100 || versionPatch >= 1000 || (versionMatch.group(5) != null && versionPrerelease > 98)) {
+    throw new GradleException("${androidVersion}: Android versionCodes need MINOR below 100, PATCH below 1000 and N up to 98")
+}
+def androidVersionCode = ((versionMajor * 100 + versionMinor) * 1000 + versionPatch) * 100 + versionPrerelease
+if (androidVersionCode > 2100000000L) {
+    throw new GradleException("${androidVersion}: the versionCode ${androidVersionCode} exceeds Android's limit")
+}
+
+android {
+    namespace = "app.stoa"
+    compileSdk = rootProject.ext.compileSdkVersion
+    buildFeatures {
+        buildConfig true
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
+    defaultConfig {
+        applicationId distribution.appId
+        manifestPlaceholders = [appLinkHost: appLinkHost, appUrlScheme: appUrlScheme]
+        buildConfigField "String", "APP_LINK_ORIGIN", "\"https://${appLinkHost}\""
+        buildConfigField "String", "APP_URL_SCHEME", "\"${appUrlScheme}\""
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode androidVersionCode as int
+        versionName androidVersion
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildTypes {
+        // Unsigned: a release is signed afterwards, with the keystore only the release workflow
+        // holds (scripts/release-android.py sign).
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets.addGeneratedSourceDirectory(renderThirdPartyNotices) { it.outputDirectory }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "androidx.webkit:webkit:$androidxWebkitVersion"
+    implementation project(':capacitor-android')
+    implementation "com.google.firebase:firebase-messaging:25.0.1"
+    testImplementation "junit:junit:$junitVersion"
+    testImplementation "org.robolectric:robolectric:4.16.1"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+// The Maven libraries the release APK packages, resolved as Gradle builds it, each with the license
+// names its POM states. tooling/licenses.ts generates the app's notices from this committed list,
+// and a release build stops when it resolves anything else: run `./gradlew writeRuntimeDependencies`
+// and `mise run licenses` after changing a dependency.
+def runtimeDependencyList = file('../runtime-dependencies.txt')
+def resolvedRuntimeDependencies = { ->
+    def ids = configurations.getByName('releaseRuntimeClasspath').incoming.resolutionResult.allComponents
+        .collect { it.id }
+        .findAll { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+    def poms = dependencies.createArtifactResolutionQuery()
+        .forComponents(ids)
+        .withArtifacts(org.gradle.maven.MavenModule, org.gradle.maven.MavenPomArtifact)
+        .execute()
+    def lines = poms.resolvedComponents.collect { component ->
+        def id = component.id
+        def pom = component.getArtifacts(org.gradle.maven.MavenPomArtifact)
+            .find { it instanceof org.gradle.api.artifacts.result.ResolvedArtifactResult }
+        def licenses = pom ? new groovy.xml.XmlSlurper().parse(pom.file).licenses.license.name*.text()*.trim() : []
+        "${id.group}:${id.module}:${id.version}\t${licenses.join('; ')}"
+    }
+    if (lines.size() != ids.size()) {
+        throw new GradleException('Gradle resolved no POM for some runtime dependencies')
+    }
+    // Every module's local jars (`fileTree(dir: 'libs')`) reach the APK without a POM; they are
+    // listed as `local:<module>:<jar>`, which the notices refuse until someone covers them.
+    def localJars = rootProject.allprojects.collectMany { module ->
+        module.configurations
+            .findAll { it.name in ['api', 'implementation', 'runtimeOnly', 'releaseApi', 'releaseImplementation', 'releaseRuntimeOnly'] }
+            .collectMany { configuration ->
+                configuration.dependencies.withType(FileCollectionDependency).collectMany { it.files.files as List }
+            }
+            .findAll { it.isFile() }
+            .collect { "local:${module.path}:${it.name}\t" }
+    }
+    (lines + localJars).unique().sort().join('\n') + '\n'
+}
+tasks.register('writeRuntimeDependencies') {
+    doLast { runtimeDependencyList.text = resolvedRuntimeDependencies() }
+}
+tasks.register('checkRuntimeDependencies') {
+    doLast {
+        if (!runtimeDependencyList.isFile() || runtimeDependencyList.text != resolvedRuntimeDependencies()) {
+            throw new GradleException("${runtimeDependencyList} differs from what the release resolves; run ./gradlew writeRuntimeDependencies and mise run licenses")
+        }
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn 'checkRuntimeDependencies' }
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from design-system/stoa/brand/mark.svg; bun run brand:generate -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <group android:pivotX="50" android:pivotY="50" android:scaleX="1.34" android:scaleY="1.34">
+        <group android:translateX="0" android:translateY="0">
+            <path android:fillColor="#ffffff" android:pathData="M26.4 19H73.6A8.4 8.4 0 0 1 82 27.4V27.8A2.4 2.4 0 0 1 79.6 30.2H20.4A2.4 2.4 0 0 1 18 27.8V27.4A8.4 8.4 0 0 1 26.4 19Z" />
+            <path android:fillColor="#ffffff" android:pathData="M20.4 36.6H40A2.4 2.4 0 0 1 42.4 39V78.6A2.4 2.4 0 0 1 40 81H26.4A8.4 8.4 0 0 1 18 72.6V39A2.4 2.4 0 0 1 20.4 36.6Z" />
+            <path android:fillColor="#ffffff" android:pathData="M51.2 36.6H62A2.4 2.4 0 0 1 64.4 39V78.6A2.4 2.4 0 0 1 62 81H51.2A2.4 2.4 0 0 1 48.8 78.6V39A2.4 2.4 0 0 1 51.2 36.6Z" />
+            <path android:fillColor="#ffffff" android:pathData="M73.2 36.6H79.6A2.4 2.4 0 0 1 82 39V72.6A8.4 8.4 0 0 1 73.6 81H73.2A2.4 2.4 0 0 1 70.8 78.6V39A2.4 2.4 0 0 1 73.2 36.6Z" />
+        </group>
+    </group>
+</vector>

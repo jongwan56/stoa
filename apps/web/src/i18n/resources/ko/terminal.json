@@ -1,0 +1,47 @@
+{
+  "status": {
+    "connecting": "터미널에 연결하는 중…",
+    "reconnecting": "터미널에 다시 연결하는 중…",
+    "hostKeyRotating": "Host가 키를 바꾸는 중입니다",
+    "hostKeyChecking": "Host 키를 다시 확인하는 중입니다",
+    "unavailable": "터미널 연결을 열 수 없습니다.",
+    "restoringState": "터미널 상태를 복원하는 중…",
+    "resyncing": "출력 순서를 다시 동기화하는 중…",
+    "restoringScreen": "터미널 화면을 복원하는 중…",
+    "exited": "터미널 프로세스가 종료되었습니다.",
+    "exitedWithCode": "터미널 프로세스가 종료되었습니다 (code {{code}}).",
+    "unrecoverable": "이 터미널의 화면을 더는 복구할 수 없습니다.",
+    "invalidData": "터미널 데이터 형식이 올바르지 않습니다.",
+    "starting": "새 터미널을 시작하는 중…"
+  },
+  "restart": "새 터미널 시작",
+  "clipboard": {
+    "denied": "클립보드에 접근할 수 없습니다. 브라우저 권한을 확인한 뒤 다시 시도하세요.",
+    "copy": "복사",
+    "paste": "붙여넣기",
+    "remoteCopy": "터미널에서 보낸 텍스트를 복사할 수 있습니다.",
+    "dismissRequest": "클립보드 요청 닫기"
+  },
+  "search": {
+    "field": "터미널 출력 검색",
+    "previous": "이전 검색 결과",
+    "next": "다음 검색 결과",
+    "close": "검색 닫기"
+  },
+  "keyboard": {
+    "open": "터미널 키보드",
+    "label": "터미널 가상 키보드",
+    "moreKeys": "추가 터미널 키",
+    "systemKeyboard": "기본 키보드로 전환",
+    "hide": "키보드 내리기",
+    "navigationKeys": "터미널 보조 키",
+    "symbolsLayout": "추가 기호 배열",
+    "numbersLayout": "숫자 배열",
+    "capsLock": "Shift 대문자 잠금",
+    "lettersLayout": "영문 배열",
+    "numbersAndSymbolsLayout": "숫자 및 기호 배열"
+  },
+  "links": {
+    "remoteHostFile": "다른 컴퓨터에 있는 Host의 파일은 터미널 링크로 열 수 없습니다. 우클릭해서 경로를 복사할 수 있습니다."
+  }
+}

@@ -1,0 +1,6 @@
+EMF for GWT 2.12.4 (com.genmymodel.emf.gwt:emf-common and emf-ecore 2.12.4, a port of the Eclipse
+Modeling Framework), compiled into elkjs. Copyright the Eclipse Modeling Framework contributors and
+Axellience. Licensed under the Eclipse Public License 1.0. Source code: the sources jars
+emf-common-2.12.4-sources.jar and emf-ecore-2.12.4-sources.jar on Maven Central
+(https://repo1.maven.org/maven2/com/genmymodel/emf/gwt/), which elkjs's build compiles, and
+https://github.com/Axellience/emfgwt.

@@ -1,0 +1,87 @@
+[package]
+name = "stoa-daemon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "stoa"
+path = "src/main.rs"
+
+[features]
+# Builds `runtime::test_support` for the tests that run this Daemon against the real Server
+# (tests/integration). Release and Host source builds never enable it.
+test-support = []
+
+[dependencies]
+aws-lc-rs.workspace = true
+aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc"] }
+stoa-transport = { path = "../../crates/transport" }
+axum.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+clap.workspace = true
+croner = { version = "4.0.2", default-features = false, features = ["jiff"] }
+directories.workspace = true
+ed25519-dalek = { version = "2", features = ["pem", "pkcs8"] }
+flate2 = "1"
+fs2 = "0.4"
+futures-util.workspace = true
+glob = "0.3.3"
+hkdf = "0.13.0"
+hmac = "0.13.0"
+hpke = { version = "0.15.2", default-features = false, features = ["aes", "alloc", "getrandom", "nistp"] }
+jiff = "0.2.38"
+libc.workspace = true
+notify = "8.2.1"
+open.workspace = true
+opentelemetry = { version = "0.33.1", default-features = false, features = ["metrics"] }
+p256 = { version = "0.14.0", features = ["ecdh", "ecdsa"] }
+portable-pty.workspace = true
+qrcode = { version = "0.14.1", default-features = false }
+rand.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+semver = "1"
+serde.workspace = true
+serde-saphyr = { version = "2.0.0", default-features = false, features = ["deserialize", "serialize"] }
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+stoa-distribution = { path = "../../crates/distribution" }
+stoa-domain = { path = "../../crates/domain" }
+stoa-server = { path = "../server" }
+stoa-protocol = { path = "../../crates/protocol" }
+stoa-telemetry = { path = "../../crates/telemetry" }
+stoa-text = { path = "../../crates/text" }
+sysinfo = { version = "0.40.4", default-features = false, features = ["system"] }
+tar = "0.4"
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+tracing-appender = "0.2"
+tracing-subscriber.workspace = true
+uuid.workspace = true
+url.workspace = true
+unicode-normalization = "0.1.25"
+vt100.workspace = true
+webrtc.workspace = true
+
+pulldown-cmark = { version = "0.13", default-features = false }
+regex = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Authentication_Identity", "Win32_Security_Authorization", "Win32_System_Threading", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Pipes", "Win32_UI_WindowsAndMessaging"] }
+winreg = "0.55"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

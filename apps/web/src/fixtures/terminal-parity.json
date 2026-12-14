@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "name": "ansi-cjk",
+      "rows": 4,
+      "cols": 20,
+      "chunksHex": ["68656c6c6f0d0a1b5b33316d7265641b5b306d20ed959ceab880"],
+      "stateHex": "1b5b3f3235681b5b6d1b5b481b5b4a68656c6c6f0d0a1b5b33316d7265641b5b6d20ed959ceab8801b3e1b5b3f316c1b5b3f323030346c",
+      "lines": ["hello", "red 한글", "", ""],
+      "cursor": [1, 8],
+      "redCell": [1, 0]
+    },
+    {
+      "name": "split-wide-utf8",
+      "rows": 3,
+      "cols": 10,
+      "chunksHex": ["ed95", "9c"],
+      "stateHex": "1b5b3f3235681b5b6d1b5b481b5b4aed959c1b3e1b5b3f316c1b5b3f323030346c",
+      "lines": ["한", "", ""],
+      "cursor": [0, 2]
+    },
+    {
+      "name": "alternate-screen-roundtrip",
+      "rows": 4,
+      "cols": 20,
+      "chunksHex": ["6265666f72650d0a1b5b3f3130343968414c541b5b3f313034396c"],
+      "stateHex": "1b5b3f3235681b5b6d1b5b481b5b4a6265666f72650d0a1b3e1b5b3f316c1b5b3f323030346c",
+      "lines": ["before", "", "", ""],
+      "cursor": [1, 0]
+    }
+  ]
+}

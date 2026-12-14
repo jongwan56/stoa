@@ -1,0 +1,32 @@
+[
+  {
+    "name": "full-untitled",
+    "upToMessageId": null,
+    "title": null
+  },
+  {
+    "name": "up-to-before",
+    "upToMessageId": "00000008-0000-4000-8000-000000000003",
+    "title": "Before the compaction"
+  },
+  {
+    "name": "up-to-attachment-before-boundary",
+    "upToMessageId": "00000008-0000-4000-8000-00000000000a",
+    "title": "Attachment before the boundary"
+  },
+  {
+    "name": "up-to-boundary",
+    "upToMessageId": "00000008-0000-4000-8000-00000000000d",
+    "title": "At the boundary"
+  },
+  {
+    "name": "up-to-summary",
+    "upToMessageId": "00000008-0000-4000-8000-00000000000b",
+    "title": "At the summary"
+  },
+  {
+    "name": "up-to-last",
+    "upToMessageId": "00000008-0000-4000-8000-00000000000f",
+    "title": "After the compaction"
+  }
+]

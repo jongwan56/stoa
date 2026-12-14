@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "@stoa/view",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "noEmit": true,
+    "types": ["vite/client", "vitest/globals", "node"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@stoa/agent-protocol/*": ["../../packages/agent-protocol/src/*"],
+      "@stoa/agent-core/*": ["../../packages/agent-core/src/*"]
+    },
+    "target": "ES2023"
+  },
+  "include": [
+    "src",
+    "vite.config.ts",
+    "vite.demo.config.ts",
+    "../../packages/agent-core/src/*.d.ts"
+  ]
+}

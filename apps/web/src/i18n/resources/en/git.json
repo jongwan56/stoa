@@ -1,0 +1,85 @@
+{
+  "stage": {
+    "staged": "Staged",
+    "unstaged": "Unstaged"
+  },
+  "refs": {
+    "local": "Branches",
+    "remote": "Remotes",
+    "tag": "Tags"
+  },
+  "actions": {
+    "fetch": "Fetch",
+    "pull": "Pull",
+    "push": "Push",
+    "fetchFailed": "Couldn't fetch: {{reason}}",
+    "pullFailed": "Couldn't pull: {{reason}}",
+    "pushFailed": "Couldn't push: {{reason}}"
+  },
+  "availability": {
+    "head": "Go to current HEAD",
+    "noHead": "There's no commit to go to.",
+    "operationRunning": "A Git operation is running.",
+    "loading": "Loading the repository.",
+    "refresh": "Refresh Git",
+    "notLoaded": "Load the repository first.",
+    "fetch": "Fetch changes from all remotes.",
+    "noRemote": "No remote is configured.",
+    "needsBranch": "Needs a local branch with commits.",
+    "needsUpstream": "Needs an upstream",
+    "dirtyPull": "Clean up your local changes before you pull.",
+    "pull": "Pull · {{upstream}} (fast-forward only)",
+    "push": "Push · {{upstream}}"
+  },
+  "errors": {
+    "hostMissing": "Couldn't find the Git Pane's Host.",
+    "unreadable": "Can't read the Git response. Update Stoa and the Host to the latest version.",
+    "loadFailed": "Couldn't load",
+    "unknown": "Unknown error"
+  },
+  "repository": "Git repository",
+  "toolbar": {
+    "branches": "Branch list",
+    "detachedHead": "Detached HEAD",
+    "loading": "Loading repository"
+  },
+  "operation": {
+    "inProgress": "{{action}} in progress…"
+  },
+  "nav": {
+    "label": "Repository navigation",
+    "localChanges": "Local changes",
+    "allCommits": "All commits",
+    "filter": "Filter branches and tags",
+    "none": "None"
+  },
+  "history": {
+    "label": "Commit graph",
+    "graph_one": "Graph · {{count}} commit",
+    "graph_other": "Graph · {{count}} commits",
+    "author": "Author",
+    "commit": "Commit",
+    "date": "Date",
+    "loading": "Loading commit history…",
+    "empty": "No commits yet.",
+    "retry": "Try again",
+    "loadingOlder": "Loading older commits…",
+    "limit": "Showing up to the latest 5,000 commits",
+    "scrollForMore": "Scroll down to load older commits",
+    "outOfRange": "The selected commit isn't in the range shown (up to 5,000 commits)."
+  },
+  "changes": {
+    "title": "Changes",
+    "loadingLocal": "Loading local changes…",
+    "filesFailed": "Couldn't load the file list",
+    "diffFailed": "Couldn't load the changes",
+    "none": "No changes",
+    "commitLabel": "Commit changes",
+    "changedFiles": "Changed files",
+    "selectFile": "Select a file",
+    "loadingDiff": "Loading changes…",
+    "noFiles": "No files changed.",
+    "noText": "No text changes to show.",
+    "diffLabel": "File changes"
+  }
+}

@@ -1,0 +1,951 @@
+{
+  "$defs": {
+    "AgentBackgroundTask": {
+      "description": "Work an agent's provider keeps running after its turn ends and that wakes the agent when it\nfinishes, such as a background shell or subagent.",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "description": "The provider's kind of work, such as Claude's `local_bash` or `local_agent`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "description"
+      ],
+      "type": "object"
+    },
+    "AgentNotificationMode": {
+      "description": "Which notifications a Root Agent Pane delivers to Desktop and Android devices.\n`All` delivers every attention event; `Questions` delivers only permission and question\nrequests while keeping completion, new-response and error notifications quiet.",
+      "enum": [
+        "all",
+        "questions"
+      ],
+      "type": "string"
+    },
+    "AgentPaneHostUpdate": {
+      "description": "Status of a Root Agent Pane running on an outdated Agent Host generation.",
+      "properties": {
+        "canMove": {
+          "type": "boolean"
+        },
+        "compatible": {
+          "type": "boolean"
+        },
+        "generation": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "resumable": {
+          "type": "boolean"
+        },
+        "targetGeneration": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "generation",
+        "targetGeneration",
+        "compatible",
+        "canMove",
+        "resumable"
+      ],
+      "type": "object"
+    },
+    "AgentPaneStatus": {
+      "properties": {
+        "backgroundTasks": {
+          "description": "Work the agent's provider keeps running after the turn and will wake the agent for.",
+          "items": {
+            "$ref": "#/$defs/AgentBackgroundTask"
+          },
+          "type": "array"
+        },
+        "completedAt": {
+          "description": "Unix milliseconds when the turn ended, if reported by the Host.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "completionKey": {
+          "description": "The key of the finished, failed or interrupted turn the Pane shows.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completionTurnId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "handled": {
+          "description": "The user is done with the finished turn; a read one that is not still waits on the user.",
+          "type": "boolean"
+        },
+        "hostUpdate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentPaneHostUpdate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Present when this Root Agent Pane runs on an outdated Agent Host generation."
+        },
+        "notificationCursor": {
+          "description": "Newest unseen receipt of the requesting person. A look acknowledges only through this ID.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "notifications": {
+          "$ref": "#/$defs/AgentNotificationMode",
+          "description": "Which notifications this Root Agent Pane delivers to Desktop and Android devices."
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "pendingQuestion": {
+          "default": false,
+          "type": "boolean"
+        },
+        "pendingQuestionSince": {
+          "description": "Unix milliseconds when the oldest pending question or approval was requested, if known.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "read": {
+          "default": false,
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/AgentTurnState"
+        }
+      },
+      "required": [
+        "paneId",
+        "state"
+      ],
+      "type": "object"
+    },
+    "AgentText": {
+      "description": "A sentence of the Host's catalogs (`crates/text/resources`) beside the words an Agent Pane or\nthe person's conversation also receives in the Host's language: its full key as `kind` (such\nas `daemonAgents.recovery.reconnecting`) and its slot values. A page renders it in its own\nlanguage with `agentText()`, which reads the Host's catalogs by full key, and shows the words\nsent beside it for a key it does not know. A field holding one is named after the words it\nrenders with a `Text` suffix (`blockedReason`, `blockedReasonText`).",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "AgentTurnState": {
+      "enum": [
+        "idle",
+        "running",
+        "completed",
+        "failed",
+        "interrupted",
+        "recovering",
+        "unavailable"
+      ],
+      "type": "string"
+    },
+    "DaemonConnectionStatus": {
+      "enum": [
+        "online",
+        "reconnecting",
+        "offline"
+      ],
+      "type": "string"
+    },
+    "DaemonHostAgents": {
+      "description": "The last agents one Daemon reported.",
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "inventory": {
+          "$ref": "#/$defs/HostAgentInventory"
+        }
+      },
+      "required": [
+        "daemonId",
+        "inventory"
+      ],
+      "type": "object"
+    },
+    "DaemonHostJobsSummary": {
+      "description": "The last job summary one Daemon reported.",
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/$defs/HostJobsSummary"
+        }
+      },
+      "required": [
+        "daemonId",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "DaemonProjection": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "lastSeenAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "sleeping": {
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/DaemonConnectionStatus"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "revision",
+        "status"
+      ],
+      "type": "object"
+    },
+    "DaemonTerminalCommands": {
+      "description": "Every Terminal command one Daemon currently reports; an empty list means none are running.",
+      "properties": {
+        "commands": {
+          "items": {
+            "$ref": "#/$defs/TerminalCommand"
+          },
+          "type": "array"
+        },
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "daemonId",
+        "commands"
+      ],
+      "type": "object"
+    },
+    "DaemonTerminalDirectories": {
+      "description": "Every Terminal working directory one Daemon currently reports.",
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "directories": {
+          "items": {
+            "$ref": "#/$defs/TerminalDirectory"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "daemonId",
+        "directories"
+      ],
+      "type": "object"
+    },
+    "GlobalSequence": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "HostAgent": {
+      "description": "One agent of a Host's provider registry.",
+      "properties": {
+        "available": {
+          "description": "Whether the agent can launch on the Host: the Host's own launch check under the Host's PATH.",
+          "type": "boolean"
+        },
+        "cli": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HostCli"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Present on an explicit version check or update."
+        },
+        "command": {
+          "description": "A user-defined agent's launch command.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "custom": {
+          "default": false,
+          "description": "A user-defined ACP agent, the only kind that can be removed.",
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "error": {
+          "description": "Why the launch check itself failed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "errorText": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The Host sentence `error` is, which each device renders in its own language: the\ninventory reaches every device of the Host."
+        },
+        "id": {
+          "description": "The Host provider ID, which an Agent Pane names as its provider.",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "enabled",
+        "available"
+      ],
+      "type": "object"
+    },
+    "HostAgentInventory": {
+      "description": "The agents a Host can run, in its the Host registry's order.",
+      "properties": {
+        "agents": {
+          "items": {
+            "$ref": "#/$defs/HostAgent"
+          },
+          "type": "array"
+        },
+        "searchPathError": {
+          "description": "Why the user's login shell PATH could not be read; agents were looked up with the Host's\ninherited PATH instead.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "titles": {
+          "$ref": "#/$defs/HostTitles",
+          "description": "How the Host names Workspaces, Tabs and Panes."
+        }
+      },
+      "required": [
+        "agents",
+        "titles"
+      ],
+      "type": "object"
+    },
+    "HostCli": {
+      "description": "The executable and release the person saw before choosing to update.",
+      "properties": {
+        "installed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "latest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outdated": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "string"
+        },
+        "updater": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "outdated"
+      ],
+      "type": "object"
+    },
+    "HostJobsSummary": {
+      "description": "Lightweight summary of a Host's configured jobs, pushed over control sockets to keep sidebar\nindicators current without polling or persisting job definitions on the Server.",
+      "properties": {
+        "enabled": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "failed": {
+          "description": "Enabled or one-shot jobs whose most recent run failed.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "invalid": {
+          "description": "Markdown files in `<config>/jobs/` that failed to parse or validate.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "running": {
+          "description": "Currently active or waiting job runs on the Host.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "enabled",
+        "running",
+        "failed",
+        "invalid"
+      ],
+      "type": "object"
+    },
+    "HostTitles": {
+      "description": "The Host's Titles setting: whether it generates titles and descriptions, and with which of\nits agents, model and effort. Stoa's own setting, kept in the Daemon's state.",
+      "properties": {
+        "agent": {
+          "description": "The Host provider ID: `codex` or `claude`.",
+          "type": "string"
+        },
+        "effort": {
+          "description": "The model's reasoning effort ID; `None` uses the model's default.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "model": {
+          "description": "The agent's model ID; `None` uses the agent's default model.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "enabled",
+        "agent"
+      ],
+      "type": "object"
+    },
+    "LayoutNode": {
+      "oneOf": [
+        {
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "leaf",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/SplitAxis"
+            },
+            "first": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "ratio": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "second": {
+              "$ref": "#/$defs/LayoutNode"
+            },
+            "type": {
+              "const": "split",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "axis",
+            "ratio",
+            "first",
+            "second"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Name": {
+      "type": "string"
+    },
+    "Pane": {
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/PaneContent"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "content"
+      ],
+      "type": "object"
+    },
+    "PaneContent": {
+      "oneOf": [
+        {
+          "description": "A work screen placed in Stoa's synchronized layout.",
+          "properties": {
+            "cwd": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "sourcePaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "target": true,
+            "type": {
+              "const": "work",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sourcePaneId",
+            "provider",
+            "cwd",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A Host preview. The Host marks every one it creates.",
+          "properties": {
+            "hostPreview": {
+              "type": "boolean"
+            },
+            "type": {
+              "const": "browser",
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "url"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "type": {
+              "const": "git",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "terminal",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "providerSessionId": {
+              "description": "Starts with [`PENDING_PROVIDER_SESSION_PREFIX`] until the provider allocates its own.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "const": "rootAgent",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "provider"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "parentPaneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "providerSubagentId": {
+              "type": "string"
+            },
+            "type": {
+              "const": "subagentProjection",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "parentPaneId",
+            "provider",
+            "providerSubagentId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "Sealed": {
+      "description": "An opaque, versioned value. Only endpoints have the key to authenticate its contents.",
+      "type": "string"
+    },
+    "SealedRuntimeProjection": {
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "sealed": {
+          "$ref": "#/$defs/Sealed"
+        }
+      },
+      "required": [
+        "daemonId",
+        "sealed"
+      ],
+      "type": "object"
+    },
+    "SplitAxis": {
+      "enum": [
+        "horizontal",
+        "vertical"
+      ],
+      "type": "string"
+    },
+    "Tab": {
+      "properties": {
+        "forked": {
+          "description": "Whether to use the fork label when the device opens an unnamed item.",
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "layout": {
+          "$ref": "#/$defs/LayoutNode"
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "panes": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Pane"
+          },
+          "type": "object"
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "workspaceId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "workspaceId",
+        "name",
+        "revision",
+        "panes",
+        "layout"
+      ],
+      "type": "object"
+    },
+    "TerminalCommand": {
+      "description": "The executable a Terminal Pane runs in its foreground instead of its shell. Only the name is\nshared, never arguments or environment.",
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "paneId",
+        "command"
+      ],
+      "type": "object"
+    },
+    "TerminalDirectory": {
+      "description": "The working directory of a Terminal Pane's shell, with the Host user's home directory written\nas `~`, the way shell prompts show it.",
+      "properties": {
+        "directory": {
+          "type": "string"
+        },
+        "paneId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "paneId",
+        "directory"
+      ],
+      "type": "object"
+    },
+    "Workspace": {
+      "properties": {
+        "daemonId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "forked": {
+          "description": "Whether to use the fork label when the device opens an unnamed item.",
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "tabIds": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "daemonId",
+        "name",
+        "revision",
+        "tabIds"
+      ],
+      "type": "object"
+    },
+    "WorkspaceIndex": {
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "workspaceIds": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "revision",
+        "workspaceIds"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://stoa.invalid/schema/v3-bootstrap.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "agentStatuses": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AgentPaneStatus"
+      },
+      "type": "array"
+    },
+    "daemons": {
+      "items": {
+        "$ref": "#/$defs/DaemonProjection"
+      },
+      "type": "array"
+    },
+    "hostAgents": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DaemonHostAgents"
+      },
+      "type": "array"
+    },
+    "hostJobs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DaemonHostJobsSummary"
+      },
+      "type": "array"
+    },
+    "hostPreviewEmbedEnabled": {
+      "description": "Whether preview sessions can be authenticated in a frame under the Stoa origin.",
+      "type": "boolean"
+    },
+    "hostPreviewEnabled": {
+      "description": "Whether this Server has a preview base origin configured (`STOA_BROWSER_BASE`).",
+      "type": "boolean"
+    },
+    "sealedRuntime": {
+      "items": {
+        "$ref": "#/$defs/SealedRuntimeProjection"
+      },
+      "type": "array"
+    },
+    "sequence": {
+      "$ref": "#/$defs/GlobalSequence"
+    },
+    "tabs": {
+      "items": {
+        "$ref": "#/$defs/Tab"
+      },
+      "type": "array"
+    },
+    "terminalCommands": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DaemonTerminalCommands"
+      },
+      "type": "array"
+    },
+    "terminalDirectories": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DaemonTerminalDirectories"
+      },
+      "type": "array"
+    },
+    "workspaceIndex": {
+      "$ref": "#/$defs/WorkspaceIndex"
+    },
+    "workspaces": {
+      "items": {
+        "$ref": "#/$defs/Workspace"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "sequence",
+    "workspaceIndex",
+    "daemons",
+    "workspaces",
+    "tabs"
+  ],
+  "title": "BootstrapSnapshot",
+  "type": "object"
+}

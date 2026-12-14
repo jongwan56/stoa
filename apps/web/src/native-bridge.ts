@@ -44,6 +44,7 @@ export type NativeCapability =
   | "deepLinkV1"
   | "fileOpenV1"
   | "localMediaV1"
+  | "localPreviewV1"
   | "downloadV1"
   | "imageDownloadV1"
   | "downloadStatusV1"
@@ -165,6 +166,7 @@ const CAPABILITIES = new Set<NativeCapability>([
   "deepLinkV1",
   "fileOpenV1",
   "localMediaV1",
+  "localPreviewV1",
   "downloadV1",
   "imageDownloadV1",
   "downloadStatusV1",
@@ -246,6 +248,7 @@ export function desktopRelayState(
 }
 
 let environmentPromise: Promise<NativeEnvironment | null> | null = null;
+let resolvedEnvironment: NativeEnvironment | null = null;
 
 export function nativeEnvironment(): Promise<NativeEnvironment | null> {
   if (environmentPromise) return environmentPromise;
@@ -256,6 +259,7 @@ export function nativeEnvironment(): Promise<NativeEnvironment | null> {
       value = await capacitorNative.environment();
     else return null;
     const environment = parseNativeEnvironment(value);
+    resolvedEnvironment = environment;
     setClientEnvironment(
       environment.platform === "android" ? "android" : "desktop",
       environment.platform,
@@ -936,16 +940,49 @@ export async function canStreamLocalHostMedia(daemonId: string | undefined): Pro
   if (!daemonId || !isTauri()) return false;
   const environment = await nativeEnvironment().catch(() => null);
   return (
-    !!environment?.capabilities.includes("localMediaV1") && environment.localDaemonId === daemonId
+    (!!environment?.capabilities.includes("localPreviewV1") ||
+      !!environment?.capabilities.includes("localMediaV1")) &&
+    environment.localDaemonId === daemonId
+  );
+}
+
+/** Maximum image size served directly by Desktop's `stoa-media` protocol without Range reads. */
+export const LOCAL_IMAGE_MAX_BYTES = 64 * 1024 * 1024;
+/** Bounded per-IPC read size for local PDF range reads (stays well within Desktop's 2 MiB cap). */
+export const LOCAL_PREVIEW_READ_CHUNK_BYTES = 1024 * 1024;
+
+/**
+ * Synchronous check using the already-resolved native handshake: true when this Desktop app
+ * advertises `localPreviewV1` for `daemonId`.
+ */
+export function hasLocalPreviewForDaemon(daemonId: string | undefined): boolean {
+  return (
+    !!daemonId &&
+    isTauri() &&
+    !!resolvedEnvironment?.capabilities.includes("localPreviewV1") &&
+    resolvedEnvironment.localDaemonId === daemonId
+  );
+}
+
+/**
+ * Whether this Desktop app can stream local images and read local PDF ranges directly from
+ * `daemonId`'s Host disk (requires `localPreviewV1`, which also covers media).
+ */
+export async function canStreamLocalHostPreview(daemonId: string | undefined): Promise<boolean> {
+  if (!daemonId || !isTauri()) return false;
+  const environment = await nativeEnvironment().catch(() => null);
+  return (
+    !!environment?.capabilities.includes("localPreviewV1") && environment.localDaemonId === daemonId
   );
 }
 
 export interface LocalHostMediaHandle {
   token: string;
   url: string;
+  size?: number;
 }
 
-/** Opens a direct Range-streamable handle for a playable media file on this computer's Host. */
+/** Opens a direct preview handle for a playable media, image or PDF file on this computer's Host. */
 export async function openLocalHostMedia(request: {
   cwd?: string;
   path: string;
@@ -953,7 +990,58 @@ export async function openLocalHostMedia(request: {
   return await invoke<LocalHostMediaHandle>("host_media_open", { request });
 }
 
-/** Releases a previously opened direct media handle on this Desktop app. */
+function base64ToBytes(encoded: string): Uint8Array {
+  const binary = atob(encoded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+/**
+ * Reads an exact `[start, end)` byte range from an open local PDF handle over Tauri IPC.
+ * Coalesced PDF.js requests larger than `LOCAL_PREVIEW_READ_CHUNK_BYTES` are split into bounded
+ * sequential base64 IPC reads so they never exceed Desktop's per-read limit or trigger JSON
+ * number-array serialization under `postMessage` fallback.
+ */
+export async function readLocalHostMediaRange(request: {
+  token: string;
+  start: number;
+  end: number;
+  signal?: AbortSignal;
+}): Promise<Uint8Array> {
+  const { token, start, end, signal } = request;
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  const total = end - start;
+  if (total <= 0) return new Uint8Array(0);
+  if (total <= LOCAL_PREVIEW_READ_CHUNK_BYTES) {
+    const encoded = await invoke<string>("host_media_read", {
+      request: { token, start, end },
+    });
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    const chunk = base64ToBytes(encoded);
+    if (chunk.byteLength !== total) throw new Error(text("keys.preview.interrupted"));
+    return chunk;
+  }
+  const combined = new Uint8Array(total);
+  let offset = start;
+  while (offset < end) {
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    const chunkEnd = Math.min(end, offset + LOCAL_PREVIEW_READ_CHUNK_BYTES);
+    const encoded = await invoke<string>("host_media_read", {
+      request: { token, start: offset, end: chunkEnd },
+    });
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    const chunk = base64ToBytes(encoded);
+    if (chunk.byteLength !== chunkEnd - offset) throw new Error(text("keys.preview.interrupted"));
+    combined.set(chunk, offset - start);
+    offset = chunkEnd;
+  }
+  return combined;
+}
+
+/** Releases a previously opened direct preview handle on this Desktop app. */
 export async function closeLocalHostMedia(token: string): Promise<void> {
   await invoke("host_media_close", { token });
 }

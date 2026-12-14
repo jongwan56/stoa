@@ -606,6 +606,9 @@ pub enum AgentDaemonMessage {
         operation_id: Uuid,
         accepted: bool,
         code: String,
+        /// Contiguous bytes already stored when resuming an uploadStart.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        upload_offset: Option<u64>,
         /// Present when a page can act on the kind of refusal.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         refusal: Option<AgentCommandRefusal>,

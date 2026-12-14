@@ -160,6 +160,7 @@ impl AgentSealedRoute {
                         operation_id: operation_id.ok_or(())?,
                         accepted: false,
                         code: "share_forbidden".into(),
+                        upload_offset: None,
                         refusal: None,
                     };
                     let json = serde_json::to_value(receipt).map_err(|_| ())?;

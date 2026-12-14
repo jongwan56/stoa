@@ -1,10 +1,10 @@
 import { taskCopyMarks } from "@stoa/agent-core/assistant-selection-copy/markup";
 import { isNarrowWindow } from "@stoa/agent-core/constants/layout";
+import type { WebLinkTarget } from "@stoa/agent-core/external-link";
 import { text } from "@stoa/agent-core/i18n/text";
 import { type ASTNode, type NodeType, streamingMarkdown } from "@stoa/agent-core/markdown-parser";
-import type { WebLinkTarget } from "@stoa/agent-core/external-link";
 import type { LinkOrigin } from "@stoa/agent-core/markdown-source";
-import { type Accessor, type Child, computed, For, Show, untrack } from "@stoa/view";
+import { type Accessor, type Child, computed, effect, For, Show, untrack } from "@stoa/view";
 import { jsx } from "@stoa/view/jsx-runtime";
 import { cn } from "@/lib/utils";
 import { Hint } from "@/ui/hint";
@@ -197,15 +197,28 @@ function Blocks(props: {
 }): Child {
   return (
     <For each={props.nodes} keyBy={(node, index) => `${index}:${shapeOf(node)}`}>
-      {(node, index) => (
-        <Node
-          doc={props.doc}
-          node={node}
-          parent={props.parent}
-          index={untrack(index)}
-          gap={computed(() => props.gaps(untrack(index), props.nodes()?.length ?? 0))}
-        />
-      )}
+      {(node, index) => {
+        // The keyed row already owns the text node's position and lifetime.
+        // It needs neither a second pair of DOM markers nor a block gap.
+        const first = untrack(node);
+        if (first.type === "Text") {
+          const leaf = document.createTextNode(first.content ?? "");
+          effect(() => {
+            const value = node().content ?? "";
+            if (leaf.data !== value) leaf.data = value;
+          });
+          return leaf;
+        }
+        return (
+          <Node
+            doc={props.doc}
+            node={node}
+            parent={props.parent}
+            index={untrack(index)}
+            gap={computed(() => props.gaps(untrack(index), props.nodes()?.length ?? 0))}
+          />
+        );
+      }}
     </For>
   );
 }
@@ -226,8 +239,6 @@ function Node(props: NodeProps): Child {
   const { doc, node, gap } = props;
   const first = untrack(node);
   switch (first.type) {
-    case "Text":
-      return () => node().content ?? "";
     case "LineBreak":
       return <br />;
     case "SoftBreak":

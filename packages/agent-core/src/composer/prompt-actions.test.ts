@@ -1,5 +1,4 @@
 import type { KeptAttachment, TrayAttachment } from "@stoa/agent-core/attachments/types";
-import { UPLOAD_LIMIT_BYTES } from "@stoa/agent-core/file-formats";
 import { createPaneModel, type PaneModel } from "@stoa/agent-core/pane-model";
 import {
   cancelTurn,
@@ -261,9 +260,9 @@ describe("attachments", () => {
     expect(open.external).toHaveBeenCalledExactlyOnceWith(pullRequest.url);
   });
 
-  test("uploads a file after reading it and returns once the Host has it", async () => {
+  test("passes a Blob to the Host without reading the whole file", async () => {
     const client = host();
-    const bytes = new Uint8Array([1, 2, 3]);
+    const blob = new Blob(["abc"]);
     const stored: UploadedFileAttachment = {
       type: "uploaded_file",
       id: "f",
@@ -272,50 +271,20 @@ describe("attachments", () => {
       size: 3,
       mimeType: "application/octet-stream",
     };
-    let read!: (bytes: Uint8Array) => void;
     client.uploadFile.mockResolvedValue({ requestId: "r", file: stored, error: null });
-    const upload = uploadFiles(client, [
-      {
-        fileName: "log.bin",
-        mimeType: "application/octet-stream",
-        readBytes: () => new Promise((resolve) => (read = resolve)),
-      },
-    ]);
-    expect(client.uploadFile).not.toHaveBeenCalled();
-    read(bytes);
-    expect(await upload).toEqual([{ kind: "file", attachment: stored }]);
-    expect(client.uploadFile).toHaveBeenCalledWith({
-      fileName: "log.bin",
-      mimeType: "application/octet-stream",
-      bytes,
-    });
+    const file = { fileName: stored.fileName, mimeType: stored.mimeType, blob };
+    const result = await uploadFiles(client, [file]);
+    expect(result).toEqual([{ kind: "file", attachment: stored }]);
+    expect(client.uploadFile.mock.calls[0]?.[0].blob).toBe(blob);
   });
 
-  test.each(["too large", "unreadable"])("a %s file keeps the whole batch back", async (kind) => {
+  test("cancelling a batch prevents the next upload", async () => {
+    const controller = new AbortController();
     const client = host();
-    const file = (fileName: string, readBytes: () => Promise<Uint8Array>) => ({
-      fileName,
-      mimeType: "application/octet-stream",
-      readBytes,
-    });
-    const upload = uploadFiles(client, [
-      file("fine.bin", async () => new Uint8Array([1])),
-      file("bad.bin", async () => {
-        if (kind === "too large") return new Uint8Array(UPLOAD_LIMIT_BYTES + 1);
-        throw new Error("Read failed");
-      }),
-    ]);
-    await expect(upload).rejects.toThrow(
-      kind === "too large" ? "bad.bin이 용량 제한 50MB을 초과합니다" : "Read failed",
-    );
+    const file = { fileName: "log.bin", mimeType: "", blob: new Blob() };
+    controller.abort(new Error("cancelled"));
+    await expect(uploadFiles(client, [file], controller.signal)).rejects.toThrow("cancelled");
     expect(client.uploadFile).not.toHaveBeenCalled();
-  });
-
-  test("turns away a file the chooser reports too large before reading it", async () => {
-    const readBytes = vi.fn(async () => new Uint8Array());
-    const big = { fileName: "big.bin", mimeType: "", size: UPLOAD_LIMIT_BYTES + 1, readBytes };
-    await expect(uploadFiles(host(), [big])).rejects.toThrow("big.bin");
-    expect(readBytes).not.toHaveBeenCalled();
   });
 });
 

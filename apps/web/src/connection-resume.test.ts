@@ -278,7 +278,7 @@ test("a file chosen in the system file picker uploads once the resumed Agent Pan
   const upload = t.agent.uploadFile({
     fileName: "clip.mp4",
     mimeType: "video/mp4",
-    bytes: new Uint8Array([1, 2, 3]),
+    blob: new Blob([new Uint8Array([1, 2, 3])]),
   });
   await vi.advanceTimersByTimeAsync(60_000);
   picker(false);

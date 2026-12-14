@@ -1215,9 +1215,9 @@ English.
   sends, so it is refused.
 - The draft defaults to `clear` while sending: the submission writer empties the editor and restores it
   on failure.
-- Attachment choice, formats and size limits (50 MiB for ordinary files,
-  `packages/agent-core/src/file-formats.ts`) and error messages are the Composer's. There is no separate
-  retry or cancel UI.
+- Ordinary files have no fixed size limit. The Composer shows upload progress when sending or
+  queuing. Cancel keeps the prompt and its attachments in the editor. See
+  [attachment transfers](agent-transport.md#attachments) and [draft sync](personal-drafts.md).
 - Slash commands pass the agent's native slash commands. Agent commands named like a built-in
   (`/clear`, `/new`, `/exit`, `/quit`, `/q`; for Claude Code `/exit`, `/quit`, `/q`) are not listed.
   There are no Stoa-only goal, review or side-session commands. A `/` mid-message suggests, as in the

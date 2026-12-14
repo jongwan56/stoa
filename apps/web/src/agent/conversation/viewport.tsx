@@ -370,13 +370,15 @@ export function ConversationViewport(props: ViewportProps): Child {
     return changed;
   }
 
-  /** Every drawn row's box, in list coordinates; their heights are remembered too. */
-  function readRows(): RowBox[] | null {
+  /** Measure the named row or all drawn rows in list coordinates, remembering their heights. */
+  function readRows(only: string | null = null): RowBox[] | null {
     if (!list || !column) return null;
     const origin = list.scrollTop - list.getBoundingClientRect().top;
     const width = column.getBoundingClientRect().width;
     const boxes: RowBox[] = [];
-    for (const element of column.querySelectorAll<HTMLElement>("[data-history-row-id]")) {
+    const selector =
+      only === null ? "[data-history-row-id]" : `[data-history-row-id="${CSS.escape(only)}"]`;
+    for (const element of column.querySelectorAll<HTMLElement>(selector)) {
       const id = element.dataset.historyRowId;
       if (id === undefined) continue;
       const { top, height } = element.getBoundingClientRect();
@@ -394,13 +396,13 @@ export function ConversationViewport(props: ViewportProps): Child {
   }
 
   /** Puts the row being read back where it was, unless the list follows the end or lands a jump. */
-  function keepReadingPosition() {
+  function keepReadingPosition(only: string | null = null) {
     if (!list || !shown()) return;
     if (following.peek() || navigation.settling()) {
       anchor.observe([]);
       return;
     }
-    const rows = readRows();
+    const rows = readRows(only);
     if (!rows) return;
     const top = anchor.reconcile(list.scrollTop, rows, false, replacements());
     if (Math.abs(top - list.scrollTop) > 0.5) moveTo(top);
@@ -526,10 +528,16 @@ export function ConversationViewport(props: ViewportProps): Child {
       alignStreamingTiles();
       sizes = boxSizes(list);
     }
-    keepReadingPosition();
+    // A streaming resize only needs the current landmark. A user scroll reads all
+    // rows again before choosing the next one, as does a change in the row list.
+    keepReadingPosition(isStreaming() ? anchor.getRowId(replacements()) : null);
     reportEnd();
     pages.check();
-    if (following.peek()) output.settle();
+    if (!following.peek()) return;
+    // The column observer reports each new size before paint. A second jump on the
+    // next frame can force layout of the next batch of streaming text.
+    if (isStreaming()) output.jump();
+    else output.settle();
   }
 
   /** After the rows or what is below them changed. */

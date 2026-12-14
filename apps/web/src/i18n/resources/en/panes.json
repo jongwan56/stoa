@@ -15,6 +15,7 @@
     "review": "Review the other draft before sending.",
     "orphaned": "No paired device remains. Existing server drafts cannot be recovered without a key.",
     "confirmReset": "Delete all encrypted server drafts and start over?",
+    "localFiles": "Attachments exceed draft sync storage. Send from this device.",
     "direct": "Next send uses files on this device.",
     "useDirect": "Use local files for next send",
     "reset": "Reset drafts",

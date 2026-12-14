@@ -479,6 +479,7 @@
   },
   "composer": {
     "attachments": {
+      "uploadProgress": "{{name}} 업로드 중 · {{percent}}%",
       "addFile": "파일 업로드",
       "addImage": "이미지 추가",
       "conversionFailed": "바꾸지 못한 이미지를 빼고 보내 주세요",
@@ -529,7 +530,6 @@
     },
     "errors": {
       "alreadyLoading": "이미 불러오는 중입니다",
-      "fileTooLarge": "{{fileName}}이 용량 제한 {{size}}을 초과합니다",
       "initialPromptRequired": "세션을 시작하려면 메시지를 작성하세요",
       "noHostSelected": "선택된 호스트가 없습니다",
       "daemonClientDisconnected": "호스트 연결이 끊겼습니다",

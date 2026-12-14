@@ -16,6 +16,6 @@ test("a mixed browser drop sends each file through the intended attachment route
     ["status.txt", "text/plain"],
     ["mark.svg", "image/svg+xml"],
   ]);
-  expect(new TextDecoder().decode(await uploads[0]?.readBytes())).toBe("Status: Ready");
+  expect(uploads[0]?.blob).toBe(report);
   expect(imagesAmong(files)).toEqual([{ file: image, mimeType: "image/png" }]);
 });

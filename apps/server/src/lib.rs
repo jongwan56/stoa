@@ -808,7 +808,7 @@ async fn response_policy(
     }
     // The markdown renderer parses with a bundled WebAssembly module; compiling it
     // needs 'wasm-unsafe-eval', which still refuses JavaScript eval.
-    let mut csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ws: wss: blob: data:; img-src 'self' data: blob:; media-src 'self' blob: stoa-media: http://stoa-media.localhost; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'self'".to_owned();
+    let mut csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ws: wss: blob: data:; img-src 'self' data: blob: stoa-media: http://stoa-media.localhost; media-src 'self' blob: stoa-media: http://stoa-media.localhost; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'self'".to_owned();
     if let Some(base) = &state.config.browser_base
         && state.config.can_embed_host_preview()
     {

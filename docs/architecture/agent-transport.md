@@ -204,7 +204,7 @@ key and sequence. Large transfers retain their existing chunking and size checks
   slower than `4g`, opening may take longer, so the window does not apply.
 - A reconnected Agent Pane is ready after its snapshot, a work Pane after `workspaceReady`. Only
   Agent `send` is resent with the same operation ID; a work request with an unknown outcome is not
-  resent. An attachment upload is not resent either: it starts over as a new attempt
+  resent. An interrupted attachment resumes from the prefix the Daemon reports
   ([Attachments](#attachments)).
 - When the Daemon's Agent relay reconnects with the same runtime, the Server resends the attaches
   it kept and the Browser simply gets new snapshots. With a new runtime the Server closes those
@@ -299,30 +299,34 @@ depends on that browser's local network policy.
 
 ## Attachments
 
-The Composer owns choosing, pasting and dropping attachments, their types and size limits, keeping
+The Composer owns choosing, pasting and dropping attachments, their types, keeping
 them in drafts, and showing errors. Stoa moves the bytes to the Host and keeps them as the user's
 files: the agent reads the path as it would a file named in a terminal, and the file stays there
-when the same conversation continues in the CLI. Stoa adds no attachment count or size limit and no
-upload UI of its own.
+when the same conversation continues in the CLI. Ordinary files have no per-file size limit.
+The Composer stores Blobs in IndexedDB, shows progress for each file and lets the user cancel
+without clearing the draft. Available browser storage and Host disk space still matter.
 
 **Upload.** When the Composer asks to upload, the Browser sends to the Pane's Daemon:
 
-1. It makes an attachment ID (UUIDv7) and computes the whole file's SHA-256.
+1. It makes an attachment ID (UUIDv7) and computes SHA-256 in 1 MiB slices.
 2. It waits until the Pane's channel is ready: an Agent Pane after a snapshot, a draft Pane after
    `workspaceReady`. The Composer uploads ordinary files when sending or queuing. On Android the
    channel closed while the picker was in front may still be reopening. The wait
    counts only while connecting is possible (the Android app is active and the network online);
    if the channel is not ready within 20 seconds, the upload fails.
-3. Each attempt sends `uploadStart` with a new upload attempt ID (UUIDv7), announcing the ID, name,
+3. The Browser sends `uploadStart` with an upload attempt ID (UUIDv7), announcing the ID, name,
    declared MIME type, size and SHA-256. Agent and draft Panes both normalize the name to NFC and
    send an empty MIME type as `application/octet-stream`.
-4. `uploadChunk` sends 64 KiB chunks in offset order, waiting for each answer.
+4. `uploadChunk` sends 64 KiB chunks in offset order. The Browser reads a 512 KiB window at a time,
+   sends up to eight chunks and waits for all their receipts before reading another window.
 5. After `uploadComplete`, the Composer gets an `uploaded_file` DTO whose path holds the attachment
    ID instead of a Host path.
 
-If the channel drops mid-upload, the Browser waits for it to be ready again and starts over with
-the same attachment ID and a new attempt ID. The Daemon deletes unfinished attempts of the same
-attachment, and returns the existing descriptor for an attachment already stored with the same
+If the channel drops mid-upload, the Browser repeats `uploadStart` with both IDs unchanged
+once the channel is ready. For the same Pane, attempt and file metadata the Daemon returns
+`uploadOffset` in the receipt for a nonempty staged prefix. Without this field (older Daemon,
+lost staging or completed upload), the Browser starts at zero. The Daemon returns the
+existing descriptor for an attachment already stored with the same
 size and SHA-256, so even an `uploadComplete` whose answer was lost stores the file once. The
 upload fails after a third dropped attempt. A step the Host refused and a cancellation by the user
 are not retried.
@@ -330,15 +334,15 @@ are not retried.
 A draft Pane sends the same commands over its work connection, which has no durable receipt. The
 Server passes Host upload chunks through without storing them. The encrypted
 [personal draft](personal-drafts.md) copy has a separate lifetime. When the user cancels, the Browser stops and the
-draft is left as it is. The Daemon is not told, so the partial file is removed on retry, when the
-Pane closes or when the Daemon restarts.
+draft is left as it is. A cancelled upload can leave a partial file until the Pane closes or
+the Daemon restarts.
 
 **Host storage.** The uploads root is `~/.stoa/uploads`; a development Daemon uses
 `<root>/uploads`. On Unix, directories under it are 0700 and files 0600.
 
 - `uploadStart` checks the SHA-256 format and that the Pane is an Agent runtime or an open work
-  Pane. It creates `.staging/<attachment ID>-<attempt ID>.part` and deletes the previous attempt's
-  file for the same attachment ID.
+  Pane. For a new attempt it creates `.staging/<attachment ID>-<attempt ID>.part`
+  and deletes the previous attempt’s file for the same attachment ID.
 - `uploadChunk` checks the attempt, offset and declared size, and appends in order; anything out of
   line is refused.
 - `uploadComplete` checks the size and SHA-256 and deletes the partial file if either fails. On

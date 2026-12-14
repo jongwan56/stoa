@@ -95,7 +95,8 @@ interface NativeEnvironment {
 | `agentLoopbackV1` | macOS, Windows | Agent direct carrier to the local Daemon ([Agent transport](agent-transport.md)) |
 | `opaqueAgentCarrierV1` | macOS, Windows | The Agent carrier checks only the routing header and passes the rest to the Daemon unchanged |
 | `fileOpenV1` | macOS, Windows | Open a file of this computer's Host in its default app, or show it in the file manager ([File downloads](file-downloads.md)) |
-| `localMediaV1` | macOS, Windows | Stream playable video and audio files of this computer's Host directly from disk via `host_media_open`/`host_media_close` and the `stoa-media` protocol ([File downloads](file-downloads.md#video-and-audio-preview)) |
+| `localMediaV1` | macOS, Windows | Stream playable video and audio files of this computer's Host directly from disk via `host_media_open`/`host_media_close` and the `stoa-media` protocol ([File downloads](file-downloads.md#video-audio-image-and-pdf-local-preview)) |
+| `localPreviewV1` | macOS, Windows | Extends `localMediaV1` to all local binary file previews: images over `stoa-media` (`img-src`), file size in `host_media_open`, and bounded PDF range reads over base64 IPC (`host_media_read`) ([File downloads](file-downloads.md#video-audio-image-and-pdf-local-preview)) |
 | `downloadV1` | macOS, Android | Save downloads: macOS with a completion event, Android through `DownloadManager` |
 | `downloadStatusV1` | Android | Status of system downloads for the download panel ([File downloads](file-downloads.md)) |
 | `imageDownloadV1` | macOS, Android | Save the original an image viewer loaded. macOS takes a blob URL from a registered Server's page and saves it to Downloads; Android saves the bytes it gets through `saveImage` to the public Downloads (Android 10 and later) or the app's own Downloads |
@@ -122,7 +123,7 @@ The bridge offers no generic filesystem, process execution, shell commands, arbi
 sockets, clipboard reads, or opening of arbitrary URLs.
 
 - Desktop registers each command in the `server-bridge` capability: `native_environment`,
-  `external_url_open`, `host_file_open`, `host_media_open`, `host_media_close`, `browser_pane`, `control_*`, `terminal_*`, `agent_*`,
+  `external_url_open`, `host_file_open`, `host_media_open`, `host_media_read`, `host_media_close`, `browser_pane`, `control_*`, `terminal_*`, `agent_*`,
   `notification_*`, `deep_link_take`, `servers_list`, `server_open`, `launcher_open`, `daemon_picker_open`,
   `diagnostics_heartbeat`, `webview_process_metrics`, `system_idle_ms`, `app_update_check`,
   `app_update_install`, event listening, and the core permissions to close, minimize, maximize, drag
@@ -130,7 +131,7 @@ sockets, clipboard reads, or opening of arbitrary URLs.
 - The bundled start page gets `servers_list`, `server_add`, `server_remove` and `server_open` from the
   `start-servers` capability, and on macOS window dragging and double-click zoom from the `start-page`
   capability. The bundled Daemon picker window gets its own `daemon-picker` capability.
-- Commands that reach this computer (`terminal_open`, `agent_open`, `host_file_open`, `host_media_open`, `host_media_close`) work only when
+- Commands that reach this computer (`terminal_open`, `agent_open`, `host_file_open`, `host_media_open`, `host_media_read`, `host_media_close`) work only when
   the calling page has the same origin as `server_url` in this computer's Daemon `config.json`.
   Another Server's pages cannot reach this computer's Daemon or files directly.
 - Android plugin methods are `environment`, `browserPane`, `keyboardHaptic`, `haptic`, `download`,

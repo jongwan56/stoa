@@ -479,6 +479,7 @@
   },
   "composer": {
     "attachments": {
+      "uploadProgress": "Uploading {{name}} · {{percent}}%",
       "addFile": "Upload file",
       "addImage": "Add image",
       "conversionFailed": "Remove the image that could not be converted, then send",
@@ -529,7 +530,6 @@
     },
     "errors": {
       "alreadyLoading": "Already loading",
-      "fileTooLarge": "{{fileName}} exceeds the {{size}} limit",
       "initialPromptRequired": "Write a message to start the session",
       "noHostSelected": "No host selected",
       "daemonClientDisconnected": "The Host connection was lost",

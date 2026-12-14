@@ -53,14 +53,17 @@ async function drawnOpacity(locator: Locator) {
 /** Drags `files` over the composer and, unless `drop` is false, drops them there. */
 async function dragFiles(
   fixture: Fixture,
-  files: { name: string; type: string; base64: string }[],
+  files: ({ name: string; type: string } & ({ base64: string } | { size: number }))[],
   phase: "enter" | "drop",
 ) {
   await fixture.composer().evaluate(
     (field, { files, phase }) => {
       const transfer = new DataTransfer();
       for (const file of files) {
-        const bytes = Uint8Array.from(atob(file.base64), (char) => char.charCodeAt(0));
+        const bytes =
+          "size" in file
+            ? new Uint8Array(file.size)
+            : Uint8Array.from(atob(file.base64), (char) => char.charCodeAt(0));
         transfer.items.add(new File([bytes], file.name, { type: file.type }));
       }
       const fire = (type: string) =>
@@ -618,6 +621,30 @@ for (const profile of selectedProfiles())
             (upload) => (upload.attachment as { name: string }).name,
           );
           expect(uploads).toEqual(["끌어온 메모.txt"]);
+        }));
+
+    if (profile.name === "desktop")
+      test("a large file can be cancelled and sent again from the draft", () =>
+        withFixture(profile, "reasoning", async (fixture) => {
+          const { page } = fixture;
+          const file = { name: "session.m4a", type: "audio/mp4", size: 51 * 1024 * 1024 };
+          await dragFiles(fixture, [file], "enter");
+          await dragFiles(fixture, [file], "drop");
+          const pill = page.getByRole("button", { name: file.name });
+          await pill.waitFor();
+          const send = page.getByRole("button", { name: SEND });
+          await fixture.press(send);
+          const status = page.getByRole("status").filter({ hasText: file.name });
+          await status.waitFor();
+          await page.getByRole("button", { name: "취소", exact: true }).click();
+          await status.waitFor({ state: "detached" });
+          await pill.waitFor();
+          expect(await fixture.sends()).toEqual([]);
+          await fixture.press(send);
+          await eventually(async () => expect(await fixture.sends()).toHaveLength(1), 20000);
+          const uploads = await fixture.protocol("uploadStart");
+          expect(uploads.at(-1)?.attachment).toMatchObject({ name: file.name, size: file.size });
+          await pill.waitFor({ state: "detached" });
         }));
 
     // Stoa: an image its agent does not take is converted on this device before it is sent;

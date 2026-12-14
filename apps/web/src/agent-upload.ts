@@ -1,3 +1,4 @@
+import type { HostUpload } from "@stoa/agent-core/client";
 import { hashAgentFile } from "./agent-file-hash";
 import { AgentChannelLost } from "./agent-message-receipt";
 import { watchConnectionActivity } from "./connection-activity";
@@ -7,7 +8,8 @@ import { text } from "./i18n/text";
 import { uuidV7 } from "./ids";
 
 const UPLOAD_CHUNK_BYTES = 64 * 1024;
-/** Each attempt after a lost channel sends the whole file again. */
+/** At most half a MiB of file data in flight, in wire order. */
+const WINDOW_BYTES = 8 * UPLOAD_CHUNK_BYTES;
 const UPLOAD_ATTEMPTS = 3;
 /** How long an upload waits for its channel, counted only while the client can connect. */
 const UPLOAD_CHANNEL_WAIT_MS = 20_000;
@@ -28,12 +30,7 @@ export interface UploadChannel {
   send(command: UploadCommand, signal: AbortSignal): Promise<unknown>;
 }
 
-export interface UploadInput {
-  fileName: string;
-  mimeType: string;
-  bytes: Uint8Array;
-  signal?: AbortSignal;
-}
+export type UploadInput = HostUpload;
 
 /**
  * The name and declared type an upload reports to the Host. Names are NFC, so a macOS NFD name
@@ -44,58 +41,69 @@ export function uploadMetadata(fileName: string, mimeType: string) {
   return { name: fileName.normalize("NFC"), mime: mimeType || "application/octet-stream" };
 }
 
-/**
- * Stores a file for the Pane on its Host. A send can start while an Android Pane is still
- * reopening its channel after a file picker, so the upload waits for the channel. A lost channel starts the upload over: the
- * Daemon replaces an unfinished attempt for the same attachment and returns a finished one, so a
- * new attempt never stores the file twice.
- */
+/** Keep both IDs across reconnects so the Host can recognize its staged bytes. */
 export async function uploadAttachment(
   channel: UploadChannel,
-  { fileName, mimeType, bytes, signal = new AbortController().signal }: UploadInput,
+  { fileName, mimeType, blob, progress, signal = new AbortController().signal }: UploadInput,
 ): Promise<AgentAttachment> {
   const attachment: AgentAttachment = {
     id: uuidV7(),
     ...uploadMetadata(fileName, mimeType),
-    size: bytes.length,
-    sha256: await hashAgentFile(new Blob([bytes as Uint8Array<ArrayBuffer>])),
+    size: blob.size,
+    sha256: await hashAgentFile(blob, signal),
   };
+  const uploadAttemptId = uuidV7();
   for (let attempt = 1; ; attempt++) {
+    signal.throwIfAborted();
     await waitForChannel(channel, signal);
     try {
-      return await sendAttempt(channel, attachment, bytes, signal);
+      const resume = await channel.send(
+        { type: "uploadStart", uploadAttemptId, attachment },
+        signal,
+      );
+      // A fresh upload and a pre-resume Daemon both omit the offset.
+      let offset = resume === undefined ? 0 : resume;
+      if (
+        typeof offset !== "number" ||
+        !Number.isSafeInteger(offset) ||
+        offset < 0 ||
+        offset > blob.size
+      )
+        throw new Error("Invalid upload offset");
+      progress?.(offset);
+      while (offset < blob.size) {
+        signal.throwIfAborted();
+        const bytes = new Uint8Array(await blob.slice(offset, offset + WINDOW_BYTES).arrayBuffer());
+        signal.throwIfAborted();
+        if (!bytes.length) throw new Error("Truncated upload");
+        const receipts = [];
+        for (let i = 0; i < bytes.length; i += UPLOAD_CHUNK_BYTES) {
+          receipts.push(
+            channel.send(
+              {
+                type: "uploadChunk",
+                uploadAttemptId,
+                fileId: attachment.id,
+                offset: offset + i,
+                data: bytesBase64(bytes.subarray(i, i + UPLOAD_CHUNK_BYTES)),
+              },
+              signal,
+            ),
+          );
+        }
+        await Promise.all(receipts);
+        offset += bytes.length;
+        progress?.(offset);
+      }
+      signal.throwIfAborted();
+      return (await channel.send(
+        { type: "uploadComplete", uploadAttemptId, fileId: attachment.id },
+        signal,
+      )) as AgentAttachment;
     } catch (error) {
       if (!(error instanceof AgentChannelLost) || attempt === UPLOAD_ATTEMPTS) throw error;
     }
   }
-}
-
-async function sendAttempt(
-  channel: UploadChannel,
-  attachment: AgentAttachment,
-  bytes: Uint8Array,
-  signal: AbortSignal,
-) {
-  const uploadAttemptId = uuidV7();
-  await channel.send({ type: "uploadStart", uploadAttemptId, attachment }, signal);
-  for (let offset = 0; offset < bytes.length; offset += UPLOAD_CHUNK_BYTES) {
-    signal.throwIfAborted();
-    await channel.send(
-      {
-        type: "uploadChunk",
-        uploadAttemptId,
-        fileId: attachment.id,
-        offset,
-        data: bytesBase64(bytes.subarray(offset, offset + UPLOAD_CHUNK_BYTES)),
-      },
-      signal,
-    );
-  }
-  signal.throwIfAborted();
-  return (await channel.send(
-    { type: "uploadComplete", uploadAttemptId, fileId: attachment.id },
-    signal,
-  )) as AgentAttachment;
 }
 
 /** Android pauses Pane channels while another app, such as the file picker, is in front, and the

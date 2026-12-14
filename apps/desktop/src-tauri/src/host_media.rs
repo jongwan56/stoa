@@ -1,12 +1,13 @@
-//! Direct local-disk Range streaming for playable media files belonging to this computer's Host.
+//! Direct local-disk preview streaming for media, images and PDFs belonging to this computer's Host.
 //!
-//! Only the main window while showing this computer's Daemon's Server origin can open a media
-//! handle (`host_media_open`), and only playable media extensions are allowed. Paths are resolved
-//! with the same lexical normalization and canonical scope containment checks as the Daemon, and
-//! opened with `O_NOFOLLOW | O_NONBLOCK` (Unix) / `FILE_FLAG_OPEN_REPARSE_POINT` (Windows) so
-//! replacement races and FIFOs cannot bypass validation or hang a worker. Each handle is bound to
-//! its opening size and modification time, served over the custom `stoa-media` protocol with
-//! bounded 2 MiB `206 Partial Content` slices, and invalidated on navigation.
+//! Only the main window while showing this computer's Daemon's Server origin can open a preview
+//! handle (`host_media_open`), and only previewable media, image and PDF extensions are allowed.
+//! Paths are resolved with the same lexical normalization and canonical scope containment checks as
+//! the Daemon, and opened with `O_NOFOLLOW_ANY | O_NONBLOCK` (macOS) /
+//! `FILE_FLAG_OPEN_REPARSE_POINT` + final-path verification (Windows) so replacement races and
+//! FIFOs cannot bypass validation or hang a worker. Each handle is bound to its opening size and
+//! modification time, invalidated on navigation, and served either over the custom `stoa-media`
+//! protocol (video, audio, images) or via bounded binary IPC range reads (`host_media_read`, PDFs).
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{HashMap, VecDeque},
@@ -27,10 +28,14 @@ use crate::i18n::Phrase;
 pub(crate) const SCHEME: &str = "stoa-media";
 const HOST: &str = "localhost";
 const MAX_OPEN_HANDLES: usize = 32;
-/// Maximum bytes returned in a single `206 Partial Content` response (bounds memory per request).
+/// Maximum bytes returned in a single `206 Partial Content` response or binary range IPC read.
 const MAX_RANGE_CHUNK: u64 = 2 * 1024 * 1024;
-/// Maximum file size served to a non-Range `GET` without requiring a `Range` header.
+/// Maximum file size served to a non-Range `GET` for media without requiring a `Range` header.
 const MAX_FULL_BODY: u64 = 16 * 1024 * 1024;
+/// Maximum file size served to a non-Range `GET` for `image/*` elements.
+const MAX_FULL_IMAGE_BODY: u64 = 64 * 1024 * 1024;
+/// Defense-in-depth CSP attached to `image/svg+xml` responses served by `stoa-media`.
+const SVG_CSP: &str = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
 
 #[derive(Clone)]
 struct MediaEntry {
@@ -45,6 +50,22 @@ impl MediaEntry {
         metadata.is_file()
             && metadata.len() == self.size
             && metadata.modified().ok() == self.modified
+    }
+
+    /// Video, audio and images render via the `stoa-media` protocol; PDFs use binary range IPC
+    /// (`host_media_read`) and are never served directly over the custom URI scheme.
+    fn is_protocol_streamable(&self) -> bool {
+        self.mime_type.starts_with("video/")
+            || self.mime_type.starts_with("audio/")
+            || self.mime_type.starts_with("image/")
+    }
+
+    fn max_full_body(&self) -> u64 {
+        if self.mime_type.starts_with("image/") {
+            MAX_FULL_IMAGE_BODY
+        } else {
+            MAX_FULL_BODY
+        }
     }
 }
 
@@ -135,15 +156,24 @@ pub struct HostMediaOpenRequest {
     path: String,
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HostMediaReadRequest {
+    token: String,
+    start: u64,
+    end: u64,
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HostMediaHandle {
     token: String,
     url: String,
+    size: u64,
 }
 
-/// Maps browser-playable video and audio extensions (matching `apps/web/src/media-file.ts`) to
-/// their MIME types. Rejects all other files so this protocol cannot expose arbitrary local files.
+/// Maps previewable video, audio, image and PDF extensions to their MIME types. Rejects all other
+/// files so this bridge cannot expose arbitrary local files.
 pub(crate) fn media_mime_type(path: &Path) -> Option<&'static str> {
     let extension = path.extension()?.to_str()?.to_ascii_lowercase();
     match extension.as_str() {
@@ -157,6 +187,18 @@ pub(crate) fn media_mime_type(path: &Path) -> Option<&'static str> {
         "opus" => Some("audio/opus"),
         "aac" => Some("audio/aac"),
         "flac" => Some("audio/flac"),
+        "png" => Some("image/png"),
+        "jpg" | "jpeg" => Some("image/jpeg"),
+        "gif" => Some("image/gif"),
+        "webp" => Some("image/webp"),
+        "svg" => Some("image/svg+xml"),
+        "avif" => Some("image/avif"),
+        "bmp" => Some("image/bmp"),
+        "ico" => Some("image/x-icon"),
+        "heic" => Some("image/heic"),
+        "heif" => Some("image/heif"),
+        "tif" | "tiff" => Some("image/tiff"),
+        "pdf" => Some("application/pdf"),
         _ => None,
     }
 }
@@ -435,6 +477,7 @@ pub(crate) fn dispatch_open(invoke: tauri::ipc::Invoke) -> bool {
         .map_err(|error| error.to_string())??;
 
         ensure_local_daemon_url(webview.url())?;
+        let size = entry.size;
         let token = app
             .state::<HostMediaHandles>()
             .insert_if_generation(open_generation, entry)
@@ -442,9 +485,74 @@ pub(crate) fn dispatch_open(invoke: tauri::ipc::Invoke) -> bool {
         Ok::<_, tauri::ipc::InvokeError>(HostMediaHandle {
             token: token.to_string(),
             url: media_url(token),
+            size,
         })
     });
     true
+}
+
+/// Reads an exact bounded `[start, end)` byte range from an open PDF preview handle, validating
+/// the handle's opening revision before and after reading so truncated or overwritten files fail
+/// loudly. Only PDFs use binary range IPC; media and images stream through `stoa-media://`.
+fn read_entry_range(
+    entry: &MediaEntry,
+    start: u64,
+    end: u64,
+    max_chunk: u64,
+) -> Result<Vec<u8>, String> {
+    if entry.mime_type != "application/pdf" {
+        return Err(Phrase::UnsupportedMediaFile.text().into());
+    }
+    if start > end || end > entry.size || (end - start) > max_chunk {
+        return Err(Phrase::FileNotFound.text().into());
+    }
+    let metadata = entry
+        .file
+        .metadata()
+        .map_err(|_| Phrase::FileNotFound.text().to_owned())?;
+    if !entry.matches_revision(&metadata) {
+        return Err(Phrase::FileNotFound.text().into());
+    }
+    if start == end {
+        return Ok(Vec::new());
+    }
+    let bytes = read_exact_slice_at(&entry.file, start, (end - start) as usize)
+        .map_err(|_| Phrase::FileNotFound.text().to_owned())?;
+    if !entry
+        .file
+        .metadata()
+        .is_ok_and(|after| entry.matches_revision(&after))
+    {
+        return Err(Phrase::FileNotFound.text().into());
+    }
+    Ok(bytes)
+}
+
+#[tauri::command]
+pub async fn host_media_read(
+    webview: tauri::Webview,
+    handles: State<'_, HostMediaHandles>,
+    request: HostMediaReadRequest,
+) -> Result<String, String> {
+    use base64::Engine as _;
+
+    ensure_local_daemon_url(webview.url())?;
+    let token =
+        Uuid::parse_str(&request.token).map_err(|_| Phrase::FileNotFound.text().to_owned())?;
+    let entry = handles
+        .get(&token)
+        .ok_or_else(|| Phrase::FileNotFound.text().to_owned())?;
+    let start = request.start;
+    let end = request.end;
+    let bytes =
+        tokio::task::spawn_blocking(move || read_entry_range(&entry, start, end, MAX_RANGE_CHUNK))
+            .await
+            .map_err(|error| error.to_string())??;
+    ensure_local_daemon_url(webview.url())?;
+    if handles.get(&token).is_none() {
+        return Err(Phrase::FileNotFound.text().into());
+    }
+    Ok(base64::engine::general_purpose::STANDARD.encode(&bytes))
 }
 
 #[tauri::command]
@@ -551,6 +659,21 @@ fn range_not_satisfiable(file_len: u64) -> Response<Vec<u8>> {
         .expect("416 response")
 }
 
+fn with_common_headers(
+    mut builder: tauri::http::response::Builder,
+    mime_type: &str,
+) -> tauri::http::response::Builder {
+    builder = builder
+        .header(header::CONTENT_TYPE, mime_type)
+        .header(header::ACCEPT_RANGES, "bytes")
+        .header(header::CACHE_CONTROL, "no-store")
+        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff");
+    if mime_type == "image/svg+xml" {
+        builder = builder.header(header::CONTENT_SECURITY_POLICY, SVG_CSP);
+    }
+    builder
+}
+
 fn serve_file_request(
     entry: &MediaEntry,
     method: &Method,
@@ -558,6 +681,9 @@ fn serve_file_request(
     max_chunk: u64,
     max_full_body: u64,
 ) -> Response<Vec<u8>> {
+    if !entry.is_protocol_streamable() {
+        return empty_response(StatusCode::NOT_FOUND);
+    }
     if *method != Method::GET && *method != Method::HEAD {
         return Response::builder()
             .status(StatusCode::METHOD_NOT_ALLOWED)
@@ -577,13 +703,8 @@ fn serve_file_request(
     let file_len = entry.size;
 
     if *method == Method::HEAD {
-        return Response::builder()
-            .status(StatusCode::OK)
-            .header(header::CONTENT_TYPE, entry.mime_type)
-            .header(header::ACCEPT_RANGES, "bytes")
+        return with_common_headers(Response::builder().status(StatusCode::OK), entry.mime_type)
             .header(header::CONTENT_LENGTH, file_len)
-            .header(header::CACHE_CONTROL, "no-store")
-            .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
             .body(Vec::new())
             .expect("HEAD response");
     }
@@ -607,29 +728,22 @@ fn serve_file_request(
         {
             return empty_response(StatusCode::GONE);
         }
-        return Response::builder()
-            .status(StatusCode::PARTIAL_CONTENT)
-            .header(header::CONTENT_TYPE, entry.mime_type)
-            .header(header::ACCEPT_RANGES, "bytes")
-            .header(
-                header::CONTENT_RANGE,
-                format!("bytes {start}-{end}/{file_len}"),
-            )
-            .header(header::CONTENT_LENGTH, bytes.len())
-            .header(header::CACHE_CONTROL, "no-store")
-            .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
-            .body(bytes)
-            .expect("206 response");
+        return with_common_headers(
+            Response::builder().status(StatusCode::PARTIAL_CONTENT),
+            entry.mime_type,
+        )
+        .header(
+            header::CONTENT_RANGE,
+            format!("bytes {start}-{end}/{file_len}"),
+        )
+        .header(header::CONTENT_LENGTH, bytes.len())
+        .body(bytes)
+        .expect("206 response");
     }
 
     if file_len == 0 {
-        return Response::builder()
-            .status(StatusCode::OK)
-            .header(header::CONTENT_TYPE, entry.mime_type)
-            .header(header::ACCEPT_RANGES, "bytes")
+        return with_common_headers(Response::builder().status(StatusCode::OK), entry.mime_type)
             .header(header::CONTENT_LENGTH, 0)
-            .header(header::CACHE_CONTROL, "no-store")
-            .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
             .body(Vec::new())
             .expect("empty 200 response");
     }
@@ -652,13 +766,8 @@ fn serve_file_request(
     {
         return empty_response(StatusCode::GONE);
     }
-    Response::builder()
-        .status(StatusCode::OK)
-        .header(header::CONTENT_TYPE, entry.mime_type)
-        .header(header::ACCEPT_RANGES, "bytes")
+    with_common_headers(Response::builder().status(StatusCode::OK), entry.mime_type)
         .header(header::CONTENT_LENGTH, bytes.len())
-        .header(header::CACHE_CONTROL, "no-store")
-        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
         .body(bytes)
         .expect("200 response")
 }
@@ -721,12 +830,13 @@ pub(crate) fn handle_protocol_request(
         .map(str::to_owned);
 
     tauri::async_runtime::spawn_blocking(move || {
+        let max_full = entry.max_full_body();
         let response = serve_file_request(
             &entry,
             &method,
             range_header.as_deref(),
             MAX_RANGE_CHUNK,
-            MAX_FULL_BODY,
+            max_full,
         );
         responder.respond(response);
     });
@@ -778,9 +888,56 @@ mod tests {
             media_mime_type(Path::new("/a/song.opus")),
             Some("audio/opus")
         );
+        assert_eq!(media_mime_type(Path::new("/a/shot.PNG")), Some("image/png"));
+        assert_eq!(
+            media_mime_type(Path::new("/a/vector.svg")),
+            Some("image/svg+xml")
+        );
+        assert_eq!(
+            media_mime_type(Path::new("/a/report.PDF")),
+            Some("application/pdf")
+        );
         assert_eq!(media_mime_type(Path::new("/a/video.mkv")), None);
         assert_eq!(media_mime_type(Path::new("/a/secret.key")), None);
         assert_eq!(media_mime_type(Path::new("/etc/passwd")), None);
+    }
+
+    #[test]
+    fn image_svg_csp_and_pdf_ipc_range_isolation() {
+        let (svg_dir, _, svg_entry) = temp_entry("icon.svg", b"<svg/>");
+        let svg_resp = serve_file_request(&svg_entry, &Method::GET, None, 16, MAX_FULL_IMAGE_BODY);
+        assert_eq!(svg_resp.status(), StatusCode::OK);
+        assert_eq!(svg_resp.headers()[header::CONTENT_TYPE], "image/svg+xml");
+        assert_eq!(svg_resp.headers()[header::CONTENT_SECURITY_POLICY], SVG_CSP);
+        assert!(read_entry_range(&svg_entry, 0, 2, 16).is_err());
+
+        let (pdf_dir, pdf_path, pdf_entry) = temp_entry("doc.pdf", b"%PDF-1.4\n0123456789");
+        // PDFs are never served directly over the custom URI scheme.
+        let pdf_uri_resp = serve_file_request(&pdf_entry, &Method::GET, None, 16, MAX_FULL_BODY);
+        assert_eq!(pdf_uri_resp.status(), StatusCode::NOT_FOUND);
+        // Binary IPC range reads return exact slices and reject invalid/oversized/changed ranges.
+        assert_eq!(read_entry_range(&pdf_entry, 0, 8, 16).unwrap(), b"%PDF-1.4");
+        assert_eq!(
+            read_entry_range(&pdf_entry, 9, 19, 16).unwrap(),
+            b"0123456789"
+        );
+        assert!(read_entry_range(&pdf_entry, 5, 5, 16).unwrap().is_empty());
+        assert!(read_entry_range(&pdf_entry, 10, 5, 16).is_err());
+        assert!(read_entry_range(&pdf_entry, 0, 100, 16).is_err());
+        assert!(read_entry_range(&pdf_entry, 0, 19, 8).is_err());
+
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&pdf_path)
+            .unwrap()
+            .set_len(5)
+            .unwrap();
+        assert!(read_entry_range(&pdf_entry, 0, 4, 16).is_err());
+
+        drop(svg_entry);
+        drop(pdf_entry);
+        let _ = std::fs::remove_dir_all(svg_dir);
+        let _ = std::fs::remove_dir_all(pdf_dir);
     }
 
     #[test]

@@ -42,14 +42,19 @@ import { forgetPreview, openPreviewImage, previewSession, rememberPreview } from
 import { hostDownloadUrl, installLocalFileOpener, startHostDownload } from "../host-files";
 import { registerPaneDaemon } from "../host-preview";
 import { isHtmlBrowserTarget } from "../html-file-target";
+import { isLocalPreviewImageFile } from "../image-file";
 import { mediaFileInfo } from "../media-file";
 import {
   canOpenHostFiles,
   canStreamLocalHostMedia,
+  canStreamLocalHostPreview,
   closeLocalHostMedia,
+  hasLocalPreviewForDaemon,
   isDesktopShell,
+  LOCAL_IMAGE_MAX_BYTES,
   openHostFile,
   openLocalHostMedia,
+  readLocalHostMediaRange,
 } from "../native-bridge";
 import { isPdfFile } from "../pdf-file";
 import { AgentLaunch } from "./agent-launch";
@@ -188,24 +193,58 @@ export function AgentWorkSurface(props: AgentWorkSurfaceProps): Child {
     const target = untrack(fileTarget);
     const getUrl = () => fileUrl(target);
     const initial = untrack(file);
-    if (isPdfFile(initial)) return <PdfPreviewLoader file={file} getUrl={() => getUrl} />;
+    const openLocalHandle = async (scope: "media" | "preview") => {
+      if (!target || !isDesktopShell()) return null;
+      const daemon = untrack(daemonId);
+      const supported =
+        scope === "media"
+          ? await canStreamLocalHostMedia(daemon)
+          : await canStreamLocalHostPreview(daemon);
+      if (!supported) return null;
+      const handle = await openLocalHostMedia({ cwd: target.cwd, path: target.path });
+      let closed = false;
+      return {
+        ...handle,
+        release() {
+          if (closed) return;
+          closed = true;
+          void closeLocalHostMedia(handle.token).catch(() => undefined);
+        },
+      };
+    };
+    if (isPdfFile(initial)) {
+      const openLocalPdf =
+        target && isDesktopShell()
+          ? async () => {
+              const handle = await openLocalHandle("preview");
+              if (!handle) return null;
+              if (typeof handle.size !== "number") {
+                handle.release();
+                throw new Error(text("connection.files.pdfFailed"));
+              }
+              return {
+                size: handle.size,
+                readRange(begin: number, end: number, signal?: AbortSignal) {
+                  return readLocalHostMediaRange({
+                    token: handle.token,
+                    start: begin,
+                    end,
+                    signal,
+                  });
+                },
+                release: handle.release,
+              };
+            }
+          : undefined;
+      return <PdfPreviewLoader file={file} getUrl={() => getUrl} openLocalPdf={openLocalPdf} />;
+    }
     const media = mediaFileInfo(initial);
     if (media) {
       const openLocalMedia =
         target && isDesktopShell()
           ? async () => {
-              const daemon = untrack(daemonId);
-              if (!(await canStreamLocalHostMedia(daemon))) return null;
-              const handle = await openLocalHostMedia({ cwd: target.cwd, path: target.path });
-              let closed = false;
-              return {
-                url: handle.url,
-                release() {
-                  if (closed) return;
-                  closed = true;
-                  void closeLocalHostMedia(handle.token).catch(() => undefined);
-                },
-              };
+              const handle = await openLocalHandle("media");
+              return handle ? { url: handle.url, release: handle.release } : null;
             }
           : undefined;
       return (
@@ -218,32 +257,66 @@ export function AgentWorkSurface(props: AgentWorkSurfaceProps): Child {
         />
       );
     }
-    if (initial.mimeType.startsWith("image/")) {
+    const isImage =
+      initial.mimeType.startsWith("image/") ||
+      (Boolean(target) &&
+        hasLocalPreviewForDaemon(untrack(daemonId)) &&
+        isLocalPreviewImageFile(initial));
+    if (isImage) {
       const image = signal<string | null>(null);
       const problem = signal<string | null>(null);
+      let activeRelease: (() => void) | null = null;
+      let imageRun = 0;
       effect(() => {
         file();
+        const run = ++imageRun;
         const abort = new AbortController();
         let blob: string | undefined;
+        let localRelease: (() => void) | undefined;
+        activeRelease = null;
         image.set(null);
         problem.set(null);
-        void getUrl()
-          .then(async (url) => {
-            if (abort.signal.aborted) {
-              forgetPreview(url);
+        void (async () => {
+          const local = await openLocalHandle("preview");
+          if (abort.signal.aborted || run !== imageRun) {
+            local?.release();
+            return;
+          }
+          if (local) {
+            if (typeof local.size === "number" && local.size > LOCAL_IMAGE_MAX_BYTES) {
+              local.release();
+              problem.set(text("connection.files.imageTooLarge"));
               return;
             }
-            const session = previewSession(url);
-            if (!session) throw new Error(text("connection.files.noSealedPreview"));
-            blob = await openPreviewImage(url, session, abort.signal);
-            if (abort.signal.aborted) URL.revokeObjectURL(blob);
-            else image.set(blob);
-          })
-          .catch((error: unknown) => {
-            if (!abort.signal.aborted) problem.set(toErrorMessage(error));
-          });
+            localRelease = local.release;
+            activeRelease = local.release;
+            image.set(local.url);
+            return;
+          }
+          const url = await getUrl();
+          if (abort.signal.aborted || run !== imageRun) {
+            forgetPreview(url);
+            return;
+          }
+          const session = previewSession(url);
+          if (!session) throw new Error(text("connection.files.noSealedPreview"));
+          blob = await openPreviewImage(url, session, abort.signal);
+          if (abort.signal.aborted || run !== imageRun) URL.revokeObjectURL(blob);
+          else {
+            const activeBlob = blob;
+            activeRelease = () => {
+              URL.revokeObjectURL(activeBlob);
+              blob = undefined;
+            };
+            image.set(activeBlob);
+          }
+        })().catch((error: unknown) => {
+          if (!abort.signal.aborted && run === imageRun) problem.set(toErrorMessage(error));
+        });
         onCleanup(() => {
           abort.abort();
+          activeRelease = null;
+          localRelease?.();
           if (blob) URL.revokeObjectURL(blob);
         });
       });
@@ -255,7 +328,22 @@ export function AgentWorkSurface(props: AgentWorkSurfaceProps): Child {
               <p role="status">{() => problem() ?? text("connection.files.openingImagePreview")}</p>
             }
           >
-            {(url) => <ZoomableImage uri={url()} testID="image-file-preview" />}
+            {(url) => {
+              const expectedRun = imageRun;
+              return (
+                <ZoomableImage
+                  uri={url()}
+                  testID="image-file-preview"
+                  onError={() => {
+                    if (expectedRun !== imageRun) return;
+                    activeRelease?.();
+                    activeRelease = null;
+                    image.set(null);
+                    problem.set(text("connection.files.imagePreviewFailed"));
+                  }}
+                />
+              );
+            }}
           </Show>
         </div>
       );

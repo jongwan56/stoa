@@ -47,11 +47,15 @@ viewer. A file counts as PDF by its MIME type or a `.pdf` extension in any case;
 their panel or the binary-file notice.
 
 The viewer gets a download token through the Pane client and creates a sealed download session as
-described below. PDF.js reads it through a range transport that fetches 256 KiB ranges with the
+described below on remote clients. On a same-machine Desktop shell advertising `localPreviewV1`,
+the viewer opens the file locally via `host_media_open` and reads slices directly from disk over
+base64 Tauri IPC (`host_media_read`, chunked to 1 MiB per IPC call when PDF.js coalesces larger
+ranges), bypassing the Server and E2E decryption. On remote clients,
+PDF.js reads it through a range transport that fetches 256 KiB ranges with the
 device cookie and opens the sealed records; whole-file prefetching is off. `Content-Disposition:
 attachment` stays as it is and no Host path appears in the HTTP URL. When the file Pane's watcher
-reports a new version, the viewer opens it again with a new session. A failure can be retried
-inside the Pane, and downloading uses the Pane's usual action.
+reports a new version, the viewer opens it again with a new session or handle. A failure can be
+retried inside the Pane, and downloading uses the Pane's usual action.
 
 The viewer offers page navigation and page number input, zoom (25–400%) and fit to Pane width. It
 renders one page to a canvas, limited to 12 million pixels and 4,096 pixels per side. Changing pages
@@ -65,36 +69,47 @@ no external CDN is used. Web, Desktop and Android share this Web viewer, so it n
 `/?agentFixtures=pdf` under `mise run web:dev` shows portrait and landscape documents, errors, other
 binaries and Markdown without an account.
 
-## Video and audio preview
+## Video, audio, image and PDF local preview
 
-Browser-playable video (`.mp4`, `.m4v`, `.webm`, `.mov`) and audio (`.mp3`, `.m4a`, `.wav`, `.ogg`,
-`.opus`, `.aac`, `.flac`) files open through `FilePane.renderUnsupportedFile`.
+Browser-playable video (`.mp4`, `.m4v`, `.webm`, `.mov`), audio (`.mp3`, `.m4a`, `.wav`, `.ogg`,
+`.opus`, `.aac`, `.flac`), image (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`, `.avif`, `.bmp`,
+`.ico`, `.heic`, `.heif`, `.tif`, `.tiff`) and PDF (`.pdf`) files open through
+`FilePane.renderUnsupportedFile`.
 
-- **Same-machine Desktop app (`localMediaV1`):** When the Pane's Host matches `localDaemonId` on a
-  Desktop shell advertising `localMediaV1`, the Web calls `host_media_open {cwd?, path}` to resolve
-  the path with the same lexical normalization and canonical scope containment as the Daemon, open
-  the extension-checked regular file without following a replacement symlink or blocking on a FIFO,
-  and bind a random UUID token to its opening size and modification time. Playback streams directly
-  over Desktop's `stoa-media` custom protocol (`stoa-media://localhost/<token>` on macOS,
-  `http://stoa-media.localhost/<token>` on Windows) in bounded 2 MiB `206 Partial Content` slices
-  (returning `410` if the file changes or shrinks), bypassing the remote Server, OPFS copy, 20 MiB
-  confirmation prompt and 500 MiB size cap. Handles are released via `host_media_close` on unmount,
-  playback failure or file revision change, capped at 32 open handles, and invalidated by navigation
-  generation on `PageLoadEvent::Started`.
+- **Same-machine Desktop app (`localPreviewV1`, plus `localMediaV1` for earlier media-only shells):**
+  When the Pane's Host matches `localDaemonId` on a Desktop shell advertising `localPreviewV1`, the
+  Web opens the file via `host_media_open {cwd?, path}` (which returns `{token, url, size}`). Paths
+  are resolved with the same lexical normalization and canonical scope containment as the Daemon,
+  opened without following a replacement symlink (`O_NOFOLLOW_ANY | O_NONBLOCK` on macOS,
+  `FILE_FLAG_OPEN_REPARSE_POINT` + final-path verification on Windows), and bound to their opening
+  size and modification time.
+  - Video, audio and images stream directly over Desktop's `stoa-media` custom protocol
+    (`stoa-media://localhost/<token>` on macOS, `http://stoa-media.localhost/<token>` on Windows) in
+    bounded 2 MiB `206 Partial Content` slices (up to 64 MiB non-Range for images, with a sandbox
+    CSP on `image/svg+xml` and an explicit 64 MB size-limit message on larger images), returning
+    `410` if the file changes or shrinks, and bypassing the remote Server, OPFS copy, 20 MiB
+    confirmation prompt and 500 MiB size cap.
+  - PDFs are never served over the custom URI scheme; instead `PdfFilePreview` reads ranges through
+    base64 Tauri IPC (`host_media_read`, chunked to 1 MiB per call on the client and capped at 2 MiB
+    on Desktop), validating the handle's opening revision before and after each read.
+  - Handles are released via `host_media_close` on unmount, playback/image failure or file revision
+    change, capped at 32 open handles, and invalidated by navigation generation on
+    `PageLoadEvent::Started`.
 - **Remote clients (Web, Android, or Desktop on another Host):** Files use a sealed E2E download
-  session. Decrypted 2 MiB chunks (up to 2 concurrent requests, staying within the Host's 4-stream
-  limit) stream in order into an Origin Private File System (OPFS) temporary file and play from a
-  disk-backed object URL, keeping JS memory usage bounded. Files up to 20 MiB start loading
-  automatically; files between 20 MiB and 500 MiB ask before loading; files above 500 MiB (or above
-  100 MiB when OPFS is unavailable) offer a download instead. Closing the Pane or receiving a new
-  file revision aborts any in-flight load, revokes the object URL and removes the temporary OPFS
-  file; each active OPFS file holds a Web Lock (`navigator.locks`) so stale cleanup only removes
-  orphaned files from closed or crashed tabs, never another open tab's active preview.
+  session. Images decrypt into an object URL; PDFs read 256 KiB sealed ranges; video and audio
+  decrypt 2 MiB chunks (up to 2 concurrent requests, staying within the Host's 4-stream limit) in
+  order into an Origin Private File System (OPFS) temporary file and play from a disk-backed object
+  URL, keeping JS memory usage bounded. Media files up to 20 MiB start loading automatically; files
+  between 20 MiB and 500 MiB ask before loading; files above 500 MiB (or above 100 MiB when OPFS is
+  unavailable) offer a download instead. Closing the Pane or receiving a new file revision aborts
+  any in-flight load, revokes the object URL and removes the temporary OPFS file; each active OPFS
+  file holds a Web Lock (`navigator.locks`) so stale cleanup only removes orphaned files from closed
+  or crashed tabs, never another open tab's active preview.
 
-The Server's Content-Security-Policy allows `media-src 'self' blob: stoa-media: http://stoa-media.localhost;`
-for these sources, and inline Download fallbacks carry the standard unencrypted-download disclosure
-(`UnencryptedNote`). Non-browser formats such as `.mkv` and `.avi` remain unviewable and offer
-download or open-with-default-app.
+The Server's Content-Security-Policy allows `img-src 'self' data: blob: stoa-media: http://stoa-media.localhost;`
+and `media-src 'self' blob: stoa-media: http://stoa-media.localhost;` for these sources, and inline
+Download fallbacks carry the standard unencrypted-download disclosure (`UnencryptedNote`). Non-browser
+formats such as `.mkv` and `.avi` remain unviewable and offer download or open-with-default-app.
 
 ## Download flow
 

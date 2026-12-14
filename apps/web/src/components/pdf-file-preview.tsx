@@ -49,12 +49,21 @@ const sameVersion = (previous: WorkFilePreview, next: WorkFilePreview) =>
   previous.modifiedAt === next.modifiedAt &&
   previous.revision === next.revision;
 
+export interface LocalPdfPreviewHandle {
+  size: number;
+  readRange: (begin: number, end: number, signal?: AbortSignal) => Promise<Uint8Array>;
+  release(): void;
+}
+
 /** A single rendered page keeps long and scanned documents bounded in memory. File versions
- * come from the Host's existing observation; bytes use Stoa's authenticated HTTP range route. */
+ * come from the Host's existing observation; same-machine Desktop reads local ranges over binary
+ * IPC while remote clients use Stoa's sealed HTTP range route. */
 export default function PdfFilePreview(props: {
   file: MaybeAccessor<WorkFilePreview>;
   /** The function that makes a file's URL, as an accessor: a new one opens the file again. */
   getUrl: Accessor<(path: string) => Promise<string>>;
+  /** When present (same-machine Desktop app), reads PDF ranges directly from local disk. */
+  openLocalPdf?: () => Promise<LocalPdfPreviewHandle | null>;
   /** The development fixture serves a public sample PDF. */
   fixtureSource?: true;
 }): Child {
@@ -77,37 +86,65 @@ export default function PdfFilePreview(props: {
     let loading: PDFDocumentLoadingTask | undefined;
     const abort = new AbortController();
     let previewUrl: string | undefined;
+    let localHandle: LocalPdfPreviewHandle | undefined;
     batch(() => {
       pdf.set(null);
       error.set(null);
       page.set(1);
       pageInput.set("1");
     });
+    const attachRange = (
+      size: number,
+      readRange: (begin: number, end: number, signal: AbortSignal) => Promise<Uint8Array>,
+    ) => {
+      const range = new PDFDataRangeTransport(size, new Uint8Array());
+      range.requestDataRange = (begin, end) => {
+        void readRange(begin, end, abort.signal)
+          .then((bytes) => {
+            if (!closed) range.onDataRange(begin, bytes);
+          })
+          .catch((reason: unknown) => {
+            if (!closed) {
+              abort.abort();
+              error.set(pdfError(reason));
+              void loading?.destroy().catch(() => {});
+            }
+          });
+      };
+      range.abort = () => abort.abort();
+      return range;
+    };
     void (async () => {
-      const url = await urlFor(path);
-      if (closed) {
-        forgetPreview(url);
-        return;
+      let range: PDFDataRangeTransport | undefined;
+      let url: string | undefined;
+      if (props.openLocalPdf) {
+        const local = await props.openLocalPdf();
+        if (closed) {
+          local?.release();
+          return;
+        }
+        if (local) {
+          localHandle = local;
+          range = attachRange(local.size, (begin, end, signal) =>
+            local.readRange(begin, end, signal),
+          );
+        }
       }
-      const session = previewSession(url);
-      if (!session && !props.fixtureSource) throw new Error(text("previews.pdf.noSession"));
-      if (session) previewUrl = url;
-      const range = session ? new PDFDataRangeTransport(session.size, new Uint8Array()) : undefined;
-      if (range && session) {
-        range.requestDataRange = (begin, end) => {
-          void readPreview(url, session, begin, end, abort.signal)
-            .then((bytes) => {
-              if (!closed) range.onDataRange(begin, bytes);
-            })
-            .catch((reason: unknown) => {
-              if (!closed) {
-                abort.abort();
-                error.set(pdfError(reason));
-                void loading?.destroy().catch(() => {});
-              }
-            });
-        };
-        range.abort = () => abort.abort();
+      if (!range) {
+        url = await urlFor(path);
+        if (closed) {
+          forgetPreview(url);
+          return;
+        }
+        const session = previewSession(url);
+        if (!session && !props.fixtureSource) throw new Error(text("previews.pdf.noSession"));
+        if (session) {
+          previewUrl = url;
+          const sealedUrl = url;
+          range = attachRange(session.size, (begin, end, signal) =>
+            readPreview(sealedUrl, session, begin, end, signal),
+          );
+        }
       }
       loading = getDocument({
         ...(range ? { range } : { url }),
@@ -131,6 +168,7 @@ export default function PdfFilePreview(props: {
     onCleanup(() => {
       closed = true;
       abort.abort();
+      localHandle?.release();
       if (previewUrl) forgetPreview(previewUrl);
       // Also stops outstanding range requests and releases the worker's document resources.
       void loading?.destroy().catch(() => {});

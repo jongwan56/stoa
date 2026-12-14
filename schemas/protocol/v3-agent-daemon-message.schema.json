@@ -1221,6 +1221,15 @@
         "type": {
           "const": "commandReceipt",
           "type": "string"
+        },
+        "uploadOffset": {
+          "description": "Contiguous bytes already stored when resuming an uploadStart.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
         }
       },
       "required": [

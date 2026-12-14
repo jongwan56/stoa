@@ -171,6 +171,10 @@ function asAutolink(source: string, match: LinkMatch): LinkMatch | null {
   const raw = source.slice(match.index, end);
   return { ...match, lastIndex: end, raw, text: raw, url: scheme ? raw : `http://${raw}` };
 }
+// markdown-it tests the whole inline block before its text tokens. Skip the domain
+// scan when none of our autolinks can occur. Let it handle escapes and entities.
+const testLinks = parser.linkify.test.bind(parser.linkify);
+parser.linkify.test = (source) => /[:@&\\]|www\./i.test(source) && testLinks(source);
 const matchLinks = parser.linkify.match.bind(parser.linkify);
 parser.linkify.match = (source) =>
   (matchLinks(source) ?? []).flatMap((match) => asAutolink(source, match) ?? []);

@@ -100,7 +100,7 @@ test("an empty Composer has no tray; one appears with the first attachment or up
       file: {
         fileName: "큰 파일.zip",
         mimeType: "application/zip",
-        readBytes: async () => new Uint8Array(),
+        blob: new Blob(),
       },
     },
   ]);

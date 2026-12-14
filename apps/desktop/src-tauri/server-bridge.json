@@ -15,6 +15,7 @@
     "allow-external-url-open",
     "allow-host-file-open",
     "allow-host-media-open",
+    "allow-host-media-read",
     "allow-host-media-close",
     "allow-terminal-open",
     "allow-terminal-send",

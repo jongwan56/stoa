@@ -15,7 +15,9 @@
     "locationUnknown": "The file's location is unknown.",
     "pdfFailed": "Couldn't prepare the PDF.",
     "noSealedPreview": "No sealed image preview is available.",
-    "openingImagePreview": "Opening image preview…"
+    "openingImagePreview": "Opening image preview…",
+    "imagePreviewFailed": "Couldn't open the image preview.",
+    "imageTooLarge": "Images over 64 MB can't be previewed here. Download the file or open it with its default app."
   },
   "errors": {
     "hostLostDraftKept": "The Host connection was lost. Your draft was kept.",

@@ -212,7 +212,8 @@ profile, which only a distribution's service Server runs
 - The container listens in plain HTTP on `0.0.0.0:8080` and is published only on
   `127.0.0.1:${STOA_HOST_PORT:-57321}:8080`.
 - The root filesystem is read-only, `/tmp` is a 16 MiB tmpfs and `/var/lib/stoa` is the volume
-  `stoa-data`. The volume `stoa-releases`, which the `releases` service writes, is mounted
+  `stoa-data`. The image sets `SQLITE_TMPDIR=/var/lib/stoa` so SQLite can journal changes to
+  large draft attachments on the database volume without exhausting `/tmp`. The volume `stoa-releases`, which the `releases` service writes, is mounted
   read-only at `/var/lib/stoa-releases`. Every capability is dropped, with `no-new-privileges`, an init process,
   `restart: unless-stopped` and a 20-second stop grace period.
 - The healthcheck calls `/api/healthz` every 15 seconds through `stoa-server healthcheck`, so the

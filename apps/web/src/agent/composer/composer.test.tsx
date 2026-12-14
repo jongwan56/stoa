@@ -216,6 +216,7 @@ test("a paired Composer picks up encrypted text and preserves both edits across 
     .spyOn(keys, "draftKeys")
     .mockResolvedValue({ root, commitment: "same", historical: new Map() });
   let row: Awaited<ReturnType<typeof api.personalDraft>> = { revision: 0 };
+  let attempts = 0;
   let complete!: () => void;
   const firstSave = new Promise<void>((resolve) => {
     complete = resolve;
@@ -231,6 +232,7 @@ test("a paired Composer picks up encrypted text and preserves both edits across 
         sending: boolean;
       };
       if (value.action === "read") return row;
+      if (++attempts === 1) throw new Error("draft save failed");
       if (!row.revision) await firstSave;
       if (value.revision !== row.revision) throw new Error("conflict");
       row = {
@@ -256,7 +258,11 @@ test("a paired Composer picks up encrypted text and preserves both edits across 
         ),
       { timeout: 3000 },
     );
-    expect(status()).toBeNull();
+    await vi.waitFor(() => expect(status()).not.toBeNull());
+    const failure = status();
+    window.dispatchEvent(new Event("online"));
+    await vi.waitFor(() => expect(attempts).toBe(2));
+    expect(status()).toBe(failure);
     complete();
     await vi.waitFor(() => expect(row.revision).toBe(1), { timeout: 3000 });
     expect(status()).toBeNull();
@@ -297,13 +303,14 @@ async function pairedPhone(rejectClaim = false) {
   const root = await importRootKey(new Uint8Array(32));
   const getKeys = vi
     .spyOn(keys, "draftKeys")
-    .mockResolvedValue({ root, commitment: "active", historical: new Map() });
+    .mockResolvedValue({ root, commitment: draftKey, historical: new Map() });
   let revision = 0;
 
   const endpoint = vi
     .spyOn(api, "personalDraft")
     .mockImplementation(async (_device, _pane, body) => {
-      const value = body as { action: string; sending?: boolean };
+      const value = body as { action: string; sending?: boolean; operation?: string };
+      if (value.action === "reserve") return { revision, claim: value.operation };
       if (value.action === "save") {
         if (rejectClaim && value.sending) throw new Error("claim refused");
         revision++;
@@ -324,6 +331,55 @@ async function pairedPhone(rejectClaim = false) {
     },
   };
 }
+
+test("an attachment larger than the draft store reserves the revision and goes only to the Host", async () => {
+  const phone = await pairedPhone();
+  const bytes = await import("@stoa/agent-core/attachment-bytes");
+  const blob = new Blob();
+  const size = 600 * 1024 * 1024;
+  Object.defineProperty(blob, "size", { value: size });
+  const read = vi.spyOn(bytes, "readAttachment").mockResolvedValue(blob);
+  try {
+    const fileName = "session.m4a";
+    const mimeType = "audio/mp4";
+    const uploadFile = vi.fn(async () => ({
+      requestId: "r",
+      error: null,
+      file: { type: "uploaded_file" as const, id: "kept", fileName, mimeType, size, path: "kept" },
+    }));
+    const sendAgentMessage = vi.fn(async () => ({}) as never);
+    const editor = composer(paneModel({ client: clientFixture({ uploadFile, sendAgentMessage }) }));
+    editor.draft.setAttachments([
+      {
+        kind: "local_file",
+        metadata: {
+          id: "local",
+          fileName,
+          mimeType,
+          byteSize: size,
+          storageType: "web-indexeddb",
+          storageKey: "local",
+          createdAt: 0,
+        },
+      },
+    ]);
+    await vi.waitFor(
+      () => expect(editor.view.container.textContent).toContain("초안 동기화 용량을 넘어"),
+      { timeout: 3000 },
+    );
+    editor.key({ key: "Enter", code: "Enter" });
+    await vi.waitFor(() => expect(sendAgentMessage).toHaveBeenCalledOnce());
+    expect(uploadFile).toHaveBeenCalledWith(expect.objectContaining({ blob, fileName }));
+    const actions = phone.endpoint.mock.calls.map(
+      ([, , body]) => (body as { action: string }).action,
+    );
+    expect(actions).toContain("reserve");
+    expect(actions).not.toContain("put");
+  } finally {
+    read.mockRestore();
+    phone.close();
+  }
+});
 
 test("a failed queue claim keeps the editor usable until a retry hands off the draft", async () => {
   const phone = await pairedPhone(true);

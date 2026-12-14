@@ -28,7 +28,7 @@ impl AgentManager {
         pane_id: PaneId,
         attempt_id: Uuid,
         attachment: AgentAttachment,
-    ) -> DaemonResult<()> {
+    ) -> DaemonResult<u64> {
         if attachment.sha256.len() != 64
             || !attachment
                 .sha256
@@ -46,6 +46,15 @@ impl AgentManager {
                 .any(|(pane, _)| *pane == pane_id)
         {
             return Err(unknown_pane());
+        }
+        // Only a reconnect of the very same upload can continue its staged prefix.
+        if let Some(upload) = self.staging.lock().await.get(&attachment.id) {
+            if upload.pane_id != pane_id || upload.attachment != attachment {
+                return Err(DaemonError::configuration("attachment ID already in use"));
+            }
+            if upload.attempt_id == attempt_id {
+                return Ok(upload.received);
+            }
         }
         let staging_root = self.uploads_root.join(STAGING);
         create_private_dirs(&self.uploads_root, &staging_root).await?;
@@ -68,7 +77,7 @@ impl AgentManager {
         {
             let _ = fs::remove_file(previous.path).await;
         }
-        Ok(())
+        Ok(0)
     }
 
     pub(super) async fn upload_chunk(
@@ -86,9 +95,9 @@ impl AgentManager {
             return Err(DaemonError::configuration("invalid attachment chunk size"));
         }
         let path = {
-            let mut staging = self.staging.lock().await;
+            let staging = self.staging.lock().await;
             let upload = staging
-                .get_mut(&file_id)
+                .get(&file_id)
                 .ok_or_else(|| DaemonError::configuration("unknown attachment upload"))?;
             if upload.pane_id != pane_id
                 || upload.attempt_id != attempt_id
@@ -99,12 +108,18 @@ impl AgentManager {
                     "attachment chunk is out of order",
                 ));
             }
-            upload.received += bytes.len() as u64;
             upload.path.clone()
         };
         let mut file = fs::OpenOptions::new().append(true).open(path).await?;
         file.write_all(&bytes).await?;
         file.flush().await?;
+        // Never advertise bytes until the write has succeeded.
+        let mut staging = self.staging.lock().await;
+        let upload = staging
+            .get_mut(&file_id)
+            .filter(|upload| upload.attempt_id == attempt_id && upload.received == offset)
+            .ok_or_else(|| DaemonError::configuration("attachment upload changed"))?;
+        upload.received += bytes.len() as u64;
         Ok(())
     }
 
@@ -389,7 +404,25 @@ mod tests {
         let staged = manager.staging.lock().await[&attachment.id].path.clone();
         assert_eq!(staged.parent().unwrap(), manager.uploads_root.join(STAGING));
         manager
-            .upload_chunk(pane, attempt, attachment.id, 0, BASE64.encode(bytes))
+            .upload_chunk(pane, attempt, attachment.id, 0, BASE64.encode(&bytes[..4]))
+            .await
+            .unwrap();
+        let mut changed = attachment.clone();
+        changed.size += 1;
+        assert!(manager.upload_start(pane, attempt, changed).await.is_err());
+        let offset = manager
+            .upload_start(pane, attempt, attachment.clone())
+            .await
+            .unwrap();
+        assert_eq!(offset, 4);
+        manager
+            .upload_chunk(
+                pane,
+                attempt,
+                attachment.id,
+                offset,
+                BASE64.encode(&bytes[4..]),
+            )
             .await
             .unwrap();
         manager

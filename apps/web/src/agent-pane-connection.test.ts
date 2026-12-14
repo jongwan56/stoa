@@ -739,7 +739,7 @@ test("rejected attachment downloads reject inline without popping a Pane toast a
   expect(options.notify).not.toHaveBeenCalled();
 });
 
-test("uploads in 64 KiB chunks, each after the previous receipt, and resolves with the ready attachment", async () => {
+test("uploads in 64 KiB chunks, with overlapping receipts, and resolves with the ready attachment", async () => {
   vi.stubGlobal("Blob", NodeBlob);
   const { connection, sockets } = setup();
   const ws = required(sockets[0]);
@@ -748,7 +748,7 @@ test("uploads in 64 KiB chunks, each after the previous receipt, and resolves wi
   const upload = connection.uploadFile({
     fileName: "보고서.xlsx".normalize("NFD"),
     mimeType: "",
-    bytes,
+    blob: new Blob([bytes]),
   });
   const start = await until(() => ws.sent.find((message) => message.type === "uploadStart"));
   const attachment = start.attachment as { id: string };
@@ -769,8 +769,8 @@ test("uploads in 64 KiB chunks, each after the previous receipt, and resolves wi
     offset: 0,
   });
   expect(atob(String(first.data))).toHaveLength(64 * 1024);
-  ws.receive(receipt(first));
   const second = await until(() => ws.sent.filter((message) => message.type === "uploadChunk")[1]);
+  ws.receive(receipt(first));
   expect(second.offset).toBe(64 * 1024);
   expect(atob(String(second.data))).toHaveLength(6 * 1024);
   expect(ws.sent.some((message) => message.type === "uploadComplete")).toBe(false);
@@ -792,7 +792,11 @@ test("an upload stops at a step the Host rejects and at a cancel", async () => {
   const { connection, sockets, options } = setup();
   const ws = required(sockets[0]);
   ready(ws);
-  const file = { fileName: "notes.txt", mimeType: "text/plain", bytes: new Uint8Array(10) };
+  const file = {
+    fileName: "notes.txt",
+    mimeType: "text/plain",
+    blob: new Blob([new Uint8Array(10)]),
+  };
   const sentAfter = (mark: number, type: string) => () =>
     ws.sent.slice(mark).find((message) => message.type === type);
 
@@ -857,7 +861,7 @@ test("an upload started while the Pane reconnects waits for the replacement snap
   const upload = connection.uploadFile({
     fileName: "clip.mp4",
     mimeType: "video/mp4",
-    bytes: new Uint8Array(3),
+    blob: new Blob([new Uint8Array(3)]),
   });
   await vi.advanceTimersByTimeAsync(500);
   const ws = required(sockets[1]);
@@ -870,7 +874,43 @@ test("an upload started while the Pane reconnects waits for the replacement snap
   await expect(upload).resolves.toEqual(start.attachment);
 });
 
-test("a lost channel starts the upload over as a new attempt of the same attachment", async () => {
+test("a lost chunk receipt resumes at the Host's stored prefix without whole-file reads", async () => {
+  vi.stubGlobal("Blob", NodeBlob);
+  const { connection, sockets } = setup();
+  const first = required(sockets[0]);
+  ready(first);
+  const blob = new Blob([new Uint8Array(64 * 1024), "tail"]);
+  blob.arrayBuffer = async () => {
+    throw new Error("whole-file read");
+  };
+  const progress = vi.fn();
+  const upload = connection.uploadFile({
+    fileName: "recording.m4a",
+    mimeType: "audio/mp4",
+    blob,
+    progress,
+  });
+  const start = await until(() => first.sent.find((m) => m.type === "uploadStart"));
+  first.receive(receipt(start));
+  await until(() => first.sent.find((m) => m.type === "uploadChunk"));
+  first.close();
+  await vi.advanceTimersByTimeAsync(500);
+  const ws = required(sockets[1]);
+  ready(ws);
+  const restart = await until(() => ws.sent.find((m) => m.type === "uploadStart"));
+  expect(restart.uploadAttemptId).toBe(start.uploadAttemptId);
+  ws.receive({ ...receipt(restart), uploadOffset: 64 * 1024 });
+  const chunk = await until(() => ws.sent.find((m) => m.type === "uploadChunk"));
+  expect(chunk.offset).toBe(64 * 1024);
+  expect(atob(String(chunk.data))).toBe("tail");
+  ws.receive(receipt(chunk));
+  const complete = await until(() => ws.sent.find((m) => m.type === "uploadComplete"));
+  attachmentReady(ws, complete, start.attachment);
+  await expect(upload).resolves.toEqual(start.attachment);
+  expect(progress).toHaveBeenLastCalledWith(blob.size);
+});
+
+test("a lost completion retries from zero when the Host has no staged prefix", async () => {
   vi.stubGlobal("Blob", NodeBlob);
   const { connection, sockets } = setup();
   const first = required(sockets[0]);
@@ -878,7 +918,7 @@ test("a lost channel starts the upload over as a new attempt of the same attachm
   const upload = connection.uploadFile({
     fileName: "clip.mp4",
     mimeType: "video/mp4",
-    bytes: new Uint8Array(3).fill(7),
+    blob: new Blob([new Uint8Array(3).fill(7)]),
   });
   const lost = await answerUploadSteps(first);
   // The Host may have stored the file already; its attachmentReady is lost with the channel.
@@ -888,7 +928,7 @@ test("a lost channel starts the upload over as a new attempt of the same attachm
   ready(ws);
   const retry = await answerUploadSteps(ws);
   expect(retry.start.attachment).toEqual(lost.start.attachment);
-  expect(retry.start.uploadAttemptId).not.toBe(lost.start.uploadAttemptId);
+  expect(retry.start.uploadAttemptId).toBe(lost.start.uploadAttemptId);
   expect(retry.chunk).toMatchObject({ uploadAttemptId: retry.start.uploadAttemptId, offset: 0 });
   expect(retry.chunk.data).toBe(lost.chunk.data);
   attachmentReady(ws, retry.complete, lost.start.attachment);
@@ -898,7 +938,7 @@ test("a lost channel starts the upload over as a new attempt of the same attachm
 test("an upload ends with its third lost channel, after 20 seconds without one, or with the Pane", async () => {
   vi.stubGlobal("Blob", NodeBlob);
   const { connection, sockets } = setup();
-  const file = { fileName: "clip.mp4", mimeType: "video/mp4", bytes: new Uint8Array(3) };
+  const file = { fileName: "clip.mp4", mimeType: "video/mp4", blob: new Blob([new Uint8Array(3)]) };
   ready(required(sockets[0]));
   const lost = expect(connection.uploadFile(file)).rejects.toThrow(
     "Host 연결이 끊겼습니다. 초안은 보존했습니다.",

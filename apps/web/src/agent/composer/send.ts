@@ -67,6 +67,8 @@ export function composerSend(input: {
   const context = attachments.context;
   const busy = signal(false);
   const preparing = signal(false);
+  const uploadStatus = signal("");
+  let upload: AbortController | undefined;
   const error = signal<string | null>(null);
   const deliver = createPromptDelivery();
   const queue = model?.queue ?? noQueue;
@@ -76,6 +78,7 @@ export function composerSend(input: {
   let hostLost = false;
   onCleanup(() => {
     live = false;
+    upload?.abort();
   });
   const fail = (cause: unknown) => {
     hostLost = cause instanceof HostLost;
@@ -164,15 +167,27 @@ export function composerSend(input: {
     const nextMessage = () => !!input.currentText() || attachments.own().length > 0;
     let uncertain = false;
     let complete: Awaited<ReturnType<PersonalDraft["claim"]>>;
-    if (input.sync?.active() || items.some((item) => item.kind === "local_file")) {
+    const firstFile = items.find((item) => item.kind === "local_file");
+    if (input.sync?.active() || firstFile) {
+      const controller = new AbortController();
+      const progress = (name: string, sent: number, total: number) => {
+        const percent = total ? Math.floor((100 * sent) / total) : 0;
+        uploadStatus.set(text("composer.attachments.uploadProgress", { name, percent }));
+      };
+      if (firstFile) {
+        upload = controller;
+        progress(firstFile.metadata.fileName ?? firstFile.metadata.mimeType, 0, 0);
+      }
       busy.set(true);
       preparing.set(true);
       try {
         complete = await input.sync?.claim();
-        if (items.some((item) => item.kind === "local_file")) {
+        if (firstFile) {
           const client = untrack(input.client);
           if (!client) throw new HostLost(text("composer.errors.hostDisconnectedOnSend"));
-          items = await prepareFiles(client, items);
+          controller.signal.throwIfAborted();
+          items = await prepareFiles(client, items, controller.signal, progress);
+          controller.signal.throwIfAborted();
         }
         if (
           !live ||
@@ -184,9 +199,11 @@ export function composerSend(input: {
         }
       } catch (cause) {
         await complete?.(false);
-        fail(cause);
+        if (!controller.signal.aborted) fail(cause);
         return;
       } finally {
+        upload = undefined;
+        uploadStatus.set("");
         preparing.set(false);
         busy.set(false);
       }
@@ -239,6 +256,8 @@ export function composerSend(input: {
 
   return {
     preparing,
+    uploadStatus,
+    cancelUpload: () => upload?.abort(),
     busy: busy as Accessor<boolean>,
     error: error as Accessor<string | null>,
     runCommand,

@@ -50,7 +50,11 @@ function channel(open = false) {
   };
 }
 
-const file = { fileName: "clip.mp4", mimeType: "video/mp4", bytes: new Uint8Array([1, 2, 3]) };
+const file = () => ({
+  fileName: "clip.mp4",
+  mimeType: "video/mp4",
+  blob: new Blob([new Uint8Array([1, 2, 3])]),
+});
 
 function native(isActive: boolean) {
   window.dispatchEvent(new CustomEvent("stoa-native-lifecycle", { detail: { isActive } }));
@@ -72,7 +76,7 @@ test("an Android upload waits for its channel only while the app can connect", a
   platform.android = true;
   const pane = channel();
   let settled = false;
-  const upload = uploadAttachment(pane, file).finally(() => {
+  const upload = uploadAttachment(pane, file()).finally(() => {
     settled = true;
   });
   await vi.waitFor(() => expect(pane.whenReady).toHaveBeenCalled());
@@ -90,7 +94,7 @@ test("an Android upload waits for its channel only while the app can connect", a
     "uploadComplete",
   ]);
 
-  const expired = expect(uploadAttachment(channel(), file)).rejects.toThrow(
+  const expired = expect(uploadAttachment(channel(), file())).rejects.toThrow(
     "Host에 연결되지 않아 파일을 올리지 못했습니다.",
   );
   await vi.advanceTimersByTimeAsync(10_000);
@@ -108,12 +112,12 @@ test("a step the Host rejects ends the upload without another attempt, and a can
     pane.sent.push(command);
     if (command.type === "uploadChunk") throw new AgentCommandRejected("attachment chunk refused");
   });
-  await expect(uploadAttachment(pane, file)).rejects.toThrow("attachment chunk refused");
+  await expect(uploadAttachment(pane, file())).rejects.toThrow("attachment chunk refused");
   expect(pane.sent.map((command) => command.type)).toEqual(["uploadStart", "uploadChunk"]);
 
   const controller = new AbortController();
   const cancelled = expect(
-    uploadAttachment(channel(), { ...file, signal: controller.signal }),
+    uploadAttachment(channel(), { ...file(), signal: controller.signal }),
   ).rejects.toThrow("cancelled by user");
   await vi.advanceTimersByTimeAsync(0);
   controller.abort(new Error("cancelled by user"));

@@ -406,6 +406,20 @@ test("a row above the reader that grows leaves the row being read where it was",
   await resize();
   expect(conversation.screenTop("row9")).toBe(before);
   expect(list.scrollTop).toBe(1200);
+
+  conversation.streaming.set(true);
+  const other = conversation.row("row3");
+  if (!other) throw new Error("Missing history row");
+  const reads = vi.mocked(HTMLElement.prototype.getBoundingClientRect).mock.contexts;
+  const start = reads.length;
+  layout.rows.set("row19", 450);
+  await resize();
+  expect(reads.slice(start)).not.toContain(other);
+  expect(conversation.screenTop("row9")).toBe(before);
+  layout.rows.set("row2", 350);
+  await resize();
+  expect(conversation.screenTop("row9")).toBe(before);
+  expect(list.scrollTop).toBe(1250);
 });
 
 test("a disclosure keeps the edge of its row it was pressed on, and the end follows again", async () => {
@@ -564,6 +578,17 @@ test("streaming aligns scrollHeight to 512px tile boundaries without exposing sl
   expect(slackHeight()).toBeGreaterThan(0);
   expect(list.scrollTop).toBe(conversation.end());
   expect(conversation.nearEnd).toHaveBeenLastCalledWith(true);
+
+  // Each observed growth follows once, even if the next frame has no new content.
+  await frame();
+  const scroll = vi.spyOn(list, "scrollTo");
+  for (const height of [180, 250]) {
+    layout.rows.set("row19", height);
+    await resize();
+    expect(list.scrollTop).toBe(conversation.end());
+    await frame();
+  }
+  expect(scroll).toHaveBeenCalledTimes(2);
 
   // User wheel up immediately drops trailing slack and leaves the end.
   await conversation.wheelUp(200);

@@ -49,12 +49,7 @@ export interface ConversationTransport {
   call(method: string, args: unknown[]): Promise<unknown>;
   /** Stores a file on the Pane's Host. It waits for the Pane's channel, which can still be
    * reconnecting when the Composer starts the upload. */
-  uploadFile?(input: {
-    signal?: AbortSignal;
-    fileName: string;
-    mimeType: string;
-    bytes: Uint8Array;
-  }): Promise<{ id: string; name: string; mime: string; size: number }>;
+  uploadFile?(input: HostUpload): Promise<{ id: string; name: string; mime: string; size: number }>;
   /** Where the client reads one of the Pane's attachments on its Host, such as a sent image. */
   attachmentUrl?(attachment: PaneAttachmentRef): Promise<string>;
   openSubagent(id: string): Promise<void>;
@@ -390,13 +385,10 @@ export class ConversationController {
   }
 
   /** Stores a file on the Host for a prompt, answering as the client's upload does. */
-  async uploadFile(input: HostUpload & { signal?: AbortSignal }) {
+  async uploadFile(input: HostUpload) {
     const upload = this.needTransport().uploadFile;
     if (!upload) throw new Error("File upload is unavailable on this Host");
-    const bytes = input.bytes instanceof Uint8Array ? input.bytes : new Uint8Array(input.bytes);
-    // The Composer uploads as soon as the file picker returns, maybe before an Android Pane has
-    // reconnected; the transport waits for its channel rather than failing here.
-    const stored = await this.track(() => upload({ ...input, bytes }));
+    const stored = await this.track(() => upload(input));
     return {
       requestId: crypto.randomUUID(),
       error: null,

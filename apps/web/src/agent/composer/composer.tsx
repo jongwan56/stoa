@@ -40,6 +40,7 @@ import {
 } from "@stoa/view";
 import { coarsePointer } from "@/touch-input";
 import { Alert } from "@/ui/alert";
+import { Button } from "@/ui/button";
 import { Image, Paperclip } from "@/ui/icons";
 import { mediaQuery } from "@/ui/media";
 import { surfaceActive } from "@/ui/surface";
@@ -321,6 +322,16 @@ export function Composer(props: ComposerProps): Child {
           {failure}
         </Show>
         {sync?.status()}
+        <Show when={() => !!send.uploadStatus()}>
+          <div class="flex min-w-0 items-center gap-2 px-3 text-caption text-muted-foreground">
+            <span class="min-w-0 flex-1 truncate" role="status">
+              {send.uploadStatus}
+            </span>
+            <Button variant="ghost" size="xs" onClick={send.cancelUpload}>
+              {text("common.actions.cancel")}
+            </Button>
+          </div>
+        </Show>
         <SuggestionPopover
           visible={() => suggesting() && suggestions.visible()}
           class={() => inputAnchorClass(session.fullscreen())}

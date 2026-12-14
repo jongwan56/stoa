@@ -23,9 +23,6 @@ const typeByExtension = new Map(
   ),
 );
 
-/** The largest file the Composer uploads. */
-export const UPLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
-
 /** The extension of a path or address, lowercase without the dot; "" for none. */
 function extensionOf(path: string): string {
   const name = path.split(/[?#]/, 1)[0] ?? "";

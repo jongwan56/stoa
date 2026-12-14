@@ -108,14 +108,18 @@ impl AgentManager {
                 upload_attempt_id,
                 attachment,
             } => {
+                let mut offset = None;
                 let accepted = self
                     .run_command(pane_id, attachment_id, operation_id, sequence, || async {
-                        self.upload_start(pane_id, upload_attempt_id, attachment)
-                            .await
-                            .map_err(uploads::unsaved)
+                        offset = Some(
+                            self.upload_start(pane_id, upload_attempt_id, attachment)
+                                .await
+                                .map_err(uploads::unsaved)?,
+                        );
+                        Ok(())
                     })
                     .await;
-                self.emit_receipt(pane_id, attachment_id, operation_id, accepted);
+                self.emit_upload_receipt(pane_id, attachment_id, operation_id, accepted, offset);
             }
             AgentClientMessage::UploadChunk {
                 pane_id,
@@ -380,7 +384,19 @@ impl AgentManager {
         operation_id: Uuid,
         result: OperationResult,
     ) {
+        self.emit_upload_receipt(pane_id, attachment_id, operation_id, result, None);
+    }
+
+    pub(super) fn emit_upload_receipt(
+        &self,
+        pane_id: PaneId,
+        attachment_id: Uuid,
+        operation_id: Uuid,
+        result: OperationResult,
+        offset: Option<u64>,
+    ) {
         self.emit(AgentDaemonMessage::CommandReceipt {
+            upload_offset: offset.filter(|&n| result.accepted && n > 0),
             pane_id,
             attachment_id,
             operation_id,

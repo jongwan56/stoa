@@ -10,19 +10,23 @@ import { base64url, fromBase64url, utf8 } from "../../e2e/bytes";
 import { deriveAesKey, label, openSalted, sealSalted } from "../../e2e/crypto";
 import { RefreshKeys } from "../../e2e/draft-key";
 
-export async function prepareFiles(client: StoaDaemonClient, items: TrayAttachment[]) {
+export async function prepareFiles(
+  client: StoaDaemonClient,
+  items: TrayAttachment[],
+  signal: AbortSignal,
+  progress: Parameters<typeof uploadFiles>[3],
+) {
   const files = items
     .filter((item) => item.kind === "local_file")
-    .map(({ metadata }) => {
+    .map(async ({ metadata }) => {
       if (!metadata.fileName) throw new Error("Missing file name");
       return {
         fileName: metadata.fileName,
         mimeType: metadata.mimeType,
-        readBytes: async () =>
-          new Uint8Array(await (await readAttachment(metadata.storageKey)).arrayBuffer()),
+        blob: await readAttachment(metadata.storageKey),
       };
     });
-  const uploaded = await uploadFiles(client, files);
+  const uploaded = await uploadFiles(client, await Promise.all(files), signal, progress);
   let index = 0;
   return items.map((item) => {
     if (item.kind !== "local_file") return item;
@@ -35,6 +39,7 @@ export async function prepareFiles(client: StoaDaemonClient, items: TrayAttachme
 const chunkSize = 512 * 1024;
 
 export type Snapshot = DraftContent & { context: boolean };
+export class SyncPaused extends Error {}
 export class PendingFiles extends Error {
   constructor(readonly preview: string) {
     super("Draft upload in progress");
@@ -60,7 +65,7 @@ export function draftTransfer(
     return reply;
   }
   const uploading = new Map<string, { started: number; ids: string[] }>();
-  async function upload(file: KeptAttachment) {
+  async function upload(file: KeptAttachment, pause?: () => boolean) {
     const previous = parts.get(file.id);
     if (previous) return previous;
     const blob = await readAttachment(file.storageKey);
@@ -71,6 +76,7 @@ export function draftTransfer(
     }
     const { ids } = progress;
     for (let offset = ids.length * chunkSize; offset < blob.size; offset += chunkSize) {
+      if (pause?.()) throw new SyncPaused();
       const id = crypto.randomUUID();
       const bytes = new Uint8Array(await blob.slice(offset, offset + chunkSize).arrayBuffer());
       const data = base64url(await sealSalted(derive, utf8(`part/${id}`), bytes));
@@ -94,17 +100,20 @@ export function draftTransfer(
       (item) =>
         !(item.kind === "image" || item.kind === "local_file") || parts.has(item.metadata.id),
     );
-    return (await save({ ...input, attachments: ready }, revision, false, undefined, pending))
-      .revision;
+    return (await save({ ...input, attachments: ready }, revision, { pending })).revision;
   }
   async function save(
     input: Snapshot,
     revision: number,
-    sending = false,
-    claim?: string,
-    pending?: string[],
-    retry = true,
+    options: {
+      sending?: boolean;
+      claim?: string;
+      pending?: string[];
+      pause?: () => boolean;
+      retry?: boolean;
+    },
   ): Promise<{ revision: number; operation: string }> {
+    const { sending = false, claim, pending, pause, retry = true } = options;
     const operation = crypto.randomUUID();
     const refs = new Set<string>();
     const attachments = [];
@@ -113,7 +122,7 @@ export function draftTransfer(
         attachments.push(item);
         continue;
       }
-      const ids = await upload(item.metadata);
+      const ids = await upload(item.metadata, pause);
       for (const id of ids) refs.add(id);
       const { fileName, mimeType, byteSize } = item.metadata;
       attachments.push({ kind: item.kind, fileName, mimeType, byteSize, ids });
@@ -135,7 +144,7 @@ export function draftTransfer(
     if (result.missingParts && retry) {
       parts.clear();
       uploading.clear();
-      return save(input, revision, sending, claim, pending, false);
+      return save(input, revision, { ...options, retry: false });
     }
     if (result.revision !== revision + 1) throw new Error("Invalid draft revision");
     return { revision: result.revision, operation };
@@ -171,11 +180,11 @@ export function draftTransfer(
         if (read.success) attachments.push(read.data);
         continue;
       }
-      const chunks: BlobPart[] = [];
+      const chunks: Blob[] = [];
       for (const id of item.ids) {
         const { data } = await request({ action: "get", id });
         if (!data) throw new Error("Missing draft part");
-        chunks.push(await openSalted(decrypt, utf8(`part/${id}`), fromBase64url(data)));
+        chunks.push(new Blob([await openSalted(decrypt, utf8(`part/${id}`), fromBase64url(data))]));
       }
       const blob = new Blob(chunks, { type: item.mimeType });
       if (blob.size !== item.byteSize) throw new Error("Truncated draft attachment");

@@ -83,7 +83,7 @@ export interface AgentPaneConnectionOptions {
  * transfers, validates stream positions and settles command receipts, reconnecting with
  * backoff until closed. How the channel stands (socket, readiness, runtime state, metadata and
  * errors) goes into the Pane's model. Only the Host send is replayed after a disconnect, with its
- * original operation ID; an upload starts over as a new attempt, and other commands fail with the
+ * original operation ID; an upload asks for its stored offset, and other commands fail with the
  * channel. */
 export class AgentPaneConnection
   implements
@@ -122,7 +122,7 @@ export class AgentPaneConnection
   /** Settles a waiting command: null once the Host accepts it, or why it failed. */
   private readonly receipts = new Map<
     string,
-    { settle: (error: Error | null) => void; notify: boolean }
+    { settle: (error: Error | null, offset?: number) => void; notify: boolean }
   >();
   private readonly readyUploads = new Map<
     string,
@@ -625,7 +625,10 @@ export class AgentPaneConnection
       }
       const pending = this.receipts.get(message.operationId);
       const refusal = message.accepted ? null : this.refusal(message.code, message.refusal);
-      pending?.settle(refusal === null ? null : new AgentCommandRejected(refusal));
+      pending?.settle(
+        refusal === null ? null : new AgentCommandRejected(refusal),
+        message.uploadOffset ?? undefined,
+      );
       if (refusal !== null) {
         this.readyUploads.get(message.operationId)?.reject(new Error(refusal));
         this.readyUploads.delete(message.operationId);
@@ -737,9 +740,9 @@ export class AgentPaneConnection
       }
       return;
     }
-    const accepted = new Promise<void>((resolve, reject) =>
+    const accepted = new Promise<number | undefined>((resolve, reject) =>
       this.receipts.set(operationId, {
-        settle: (error) => (error ? reject(error) : resolve()),
+        settle: (error, offset) => (error ? reject(error) : resolve(offset)),
         notify,
       }),
     );
@@ -757,9 +760,9 @@ export class AgentPaneConnection
     try {
       if (!this.post(message, operationId))
         throw new AgentChannelLost(text("connection.errors.waitForHost"));
-      if (signal) await accepted;
-      else await withTimeout(accepted, timeoutMs);
+      const offset = signal ? await accepted : await withTimeout(accepted, timeoutMs);
       finish({ tags: { result: "accepted" } });
+      return offset;
     } catch (error) {
       finish({ tags: { result: error instanceof AgentCommandRejected ? "rejected" : "failed" } });
       throw error;

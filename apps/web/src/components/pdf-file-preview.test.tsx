@@ -14,6 +14,15 @@ const state = vi.hoisted(() => ({
 vi.mock("pdfjs-dist/legacy/build/pdf.mjs", () => ({
   GlobalWorkerOptions: {},
   getDocument: state.load,
+  PDFDataRangeTransport: class {
+    requestDataRange?: (begin: number, end: number) => void;
+    abort?: () => void;
+    onDataRange = vi.fn();
+    constructor(
+      readonly length: number,
+      readonly initialData: Uint8Array,
+    ) {}
+  },
 }));
 
 let shown: Signal<typeof file> | null = null;
@@ -202,4 +211,52 @@ test("closing while a source URL is being prepared does not start a document wor
   await act(() => unmount());
   await act(async () => resolve("https://stoa.test/late"));
   expect(state.load).not.toHaveBeenCalled();
+});
+
+test("reads PDF ranges directly from a local Desktop handle without calling getUrl and releases it", async () => {
+  const releaseFirst = vi.fn();
+  const releaseSecond = vi.fn();
+  const readRange = vi.fn(async (begin: number, end: number) =>
+    new Uint8Array(end - begin).fill(0x25),
+  );
+  let opens = 0;
+  const openLocalPdf = vi.fn(async () => {
+    opens += 1;
+    return {
+      size: 1024,
+      readRange,
+      release: opens === 1 ? releaseFirst : releaseSecond,
+    };
+  });
+
+  const current = signal(file);
+  await act(() => {
+    unmount = mountView(
+      <PdfFilePreview file={current} getUrl={() => getUrl} openLocalPdf={openLocalPdf} />,
+      container,
+    );
+  });
+
+  expect(getUrl).not.toHaveBeenCalled();
+  expect(openLocalPdf).toHaveBeenCalledOnce();
+  const [{ range }] = state.load.mock.calls[0] as [
+    {
+      range: {
+        length: number;
+        requestDataRange: (begin: number, end: number) => void;
+        onDataRange: ReturnType<typeof vi.fn>;
+      };
+    },
+  ];
+  expect(range.length).toBe(1024);
+  await act(() => range.requestDataRange(0, 16));
+  expect(readRange).toHaveBeenCalledWith(0, 16, expect.any(AbortSignal));
+  expect(range.onDataRange).toHaveBeenCalledWith(0, expect.any(Uint8Array));
+
+  await act(() => current.set({ ...file, revision: "v2" }));
+  expect(releaseFirst).toHaveBeenCalledOnce();
+  expect(openLocalPdf).toHaveBeenCalledTimes(2);
+
+  await act(() => unmount());
+  expect(releaseSecond).toHaveBeenCalledOnce();
 });

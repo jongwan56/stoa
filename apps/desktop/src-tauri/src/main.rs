@@ -214,6 +214,7 @@ mod platform {
             "opaqueAgentCarrierV1",
             "fileOpenV1",
             "localMediaV1",
+            "localPreviewV1",
             "serversV1",
             "sealedDaemonPickerV1",
             "processMetricsV1",
@@ -239,7 +240,7 @@ mod platform {
             .map(|config| config.daemon_id);
         Ok(NativeEnvironment {
             protocol_major: 2,
-            protocol_minor: 16,
+            protocol_minor: 17,
             shell_version: env!("STOA_DESKTOP_VERSION"),
             platform: if cfg!(target_os = "macos") {
                 "macos"
@@ -739,6 +740,7 @@ mod platform {
                 crate::browser_pane::browser_pane,
                 external_url_open,
                 crate::host_files::platform::host_file_open,
+                crate::host_media::host_media_read,
                 crate::host_media::host_media_close,
                 crate::control_transport::control_open,
                 crate::control_transport::control_send,

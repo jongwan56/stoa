@@ -288,7 +288,7 @@ describe("as an answer streams in", () => {
     const { root, write } = draw("# Plan\n\nFirst step");
     const heading = one(root, "h1");
     const paragraph = one(root, "p");
-    const words = paragraph.firstChild;
+    const words = [...paragraph.childNodes].find((child) => child.nodeType === Node.TEXT_NODE);
     expect(classes(paragraph)).toContain("mb-0");
 
     write("# Plan\n\nFirst step done");
@@ -301,6 +301,7 @@ describe("as an answer streams in", () => {
     expect(one(root, "p")).toBe(paragraph);
     expect(classes(paragraph)).toContain("mb-4");
     expect(words?.isConnected).toBe(true);
+    expect(words?.textContent).toBe("First step done");
     expect(texts(root, "li")).toEqual(["next"]);
   });
 

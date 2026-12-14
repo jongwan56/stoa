@@ -175,6 +175,7 @@ fn main() {
                 "external_url_open",
                 "host_file_open",
                 "host_media_open",
+                "host_media_read",
                 "host_media_close",
                 "terminal_open",
                 "terminal_send",

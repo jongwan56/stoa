@@ -1,7 +1,20 @@
 import { existsSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { NativeBridgeError, parseNativeEnvironment } from "./native-bridge";
+const tauriMocks = vi.hoisted(() => ({
+  invoke: vi.fn(),
+}));
+vi.mock("@tauri-apps/api/core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@tauri-apps/api/core")>();
+  return { ...actual, invoke: tauriMocks.invoke };
+});
+
+import {
+  LOCAL_PREVIEW_READ_CHUNK_BYTES,
+  NativeBridgeError,
+  parseNativeEnvironment,
+  readLocalHostMediaRange,
+} from "./native-bridge";
 
 const desktopSource = new URL("../../desktop/src-tauri/src/main.rs", import.meta.url);
 const androidSource = new URL(
@@ -101,5 +114,55 @@ describe("native bridge handshake", () => {
       parseNativeEnvironment({ ...valid, windowChrome: { kind: "overlay" } }, valid.appOrigin),
     ).toThrow("fields");
     expect(() => parseNativeEnvironment(null, valid.appOrigin)).toThrow("invalid");
+  });
+
+  it("splits coalesced PDF range reads into bounded base64 IPC chunks and honors abort", async () => {
+    const total = 3 * LOCAL_PREVIEW_READ_CHUNK_BYTES + 524_288; // 3.5 MiB (3,670,016 bytes)
+    const calls: { start: number; end: number }[] = [];
+    tauriMocks.invoke
+      .mockReset()
+      .mockImplementation(
+        async (_cmd: string, args: { request: { start: number; end: number } }) => {
+          const { start, end } = args.request;
+          calls.push({ start, end });
+          expect(end - start).toBeLessThanOrEqual(LOCAL_PREVIEW_READ_CHUNK_BYTES);
+          const buf = Buffer.alloc(end - start, (calls.length * 17) & 0xff);
+          return buf.toString("base64");
+        },
+      );
+
+    const bytes = await readLocalHostMediaRange({ token: "pdf-tok", start: 0, end: total });
+    expect(calls).toEqual([
+      { start: 0, end: LOCAL_PREVIEW_READ_CHUNK_BYTES },
+      { start: LOCAL_PREVIEW_READ_CHUNK_BYTES, end: 2 * LOCAL_PREVIEW_READ_CHUNK_BYTES },
+      { start: 2 * LOCAL_PREVIEW_READ_CHUNK_BYTES, end: 3 * LOCAL_PREVIEW_READ_CHUNK_BYTES },
+      { start: 3 * LOCAL_PREVIEW_READ_CHUNK_BYTES, end: total },
+    ]);
+    expect(bytes.byteLength).toBe(total);
+    expect(bytes[0]).toBe(17);
+    expect(bytes[LOCAL_PREVIEW_READ_CHUNK_BYTES]).toBe(34);
+    expect(bytes[total - 1]).toBe(68);
+
+    // Aborting mid-range stops issuing further IPC reads.
+    const abort = new AbortController();
+    calls.length = 0;
+    tauriMocks.invoke
+      .mockReset()
+      .mockImplementation(
+        async (_cmd: string, args: { request: { start: number; end: number } }) => {
+          calls.push({ start: args.request.start, end: args.request.end });
+          abort.abort();
+          return Buffer.alloc(args.request.end - args.request.start, 1).toString("base64");
+        },
+      );
+    await expect(
+      readLocalHostMediaRange({
+        token: "pdf-tok",
+        start: 0,
+        end: total,
+        signal: abort.signal,
+      }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    expect(calls).toHaveLength(1);
   });
 });

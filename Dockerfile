@@ -124,6 +124,7 @@ RUN mkdir -p /var/lib/stoa /var/lib/stoa-releases \
 USER stoa:stoa
 EXPOSE 8080
 ENV STOA_LISTEN=0.0.0.0:8080 \
+    SQLITE_TMPDIR=/var/lib/stoa \
     STOA_DATABASE_URL=sqlite:///var/lib/stoa/stoa.db \
     STOA_WEB_ROOT=/opt/stoa/web
 ENTRYPOINT ["/usr/local/bin/stoa-server"]

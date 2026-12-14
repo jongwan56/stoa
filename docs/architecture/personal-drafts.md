@@ -16,8 +16,10 @@ seconds of continued typing. The focused Pane checks for changes every three sec
 network and visibility changes. Normal saves run silently. The Composer shows a notice when
 sync fails or a choice is needed. A failed
 upload can resume in the open Composer. A reload can restart the upload. When offline,
-keep editing on that device and reconnect before sending a synced draft. When a file
-cannot sync, choose **Use local files for next send**. The browser checks that all the
+keep editing on that device and reconnect before sending a synced draft. Sending ordinary files
+takes priority over background sync. The browser pauses copying at
+a part boundary and sends from local storage even if the encrypted copy exceeds the draft quota.
+For other sync failures, choose **Use local files for next send**. The browser checks that all the
 local originals are available and reserves the current revision before sending to the Host.
 This still requires a connection to the Server. Choose **Resume sync** or edit the draft
 to cancel this one-time choice.
@@ -35,7 +37,8 @@ during composition. Tapping Send includes the text currently displayed in the fi
 if the keyboard is still composing the last character.
 
 A send or handoff to the browser queue first claims the revision. A stale write cannot clear a
-new edit. The claim holds the encrypted input until the send succeeds or fails. Files are
+new edit. The claim holds the last encrypted snapshot, which may still list pending files,
+until the send succeeds or fails. Files are
 uploaded to the Host during send or queue preparation. The Host may retain a completed upload
 even if the subsequent send fails. Files attached by older versions can already be on the Host.
 If the sender disappears with a claim outstanding, check the conversation and the original

@@ -23,11 +23,10 @@ import {
 import type { PaneDraft } from "@stoa/agent-core/composer-draft";
 import { openExternalUrl } from "@stoa/agent-core/external-link";
 import { withWorkspaceFile } from "@stoa/agent-core/file-attachment";
-import { discardAttachments, keepBlob, keepBytes } from "@stoa/agent-core/pane-attachments";
+import { discardAttachments, keepBlob } from "@stoa/agent-core/pane-attachments";
 import {
   keepPickedImages,
   openAttachment,
-  readChosenFiles,
   withoutAttachment,
 } from "@stoa/agent-core/prompt-actions";
 import { type Accessor, computed, effect, signal, untrack } from "@stoa/view";
@@ -114,11 +113,10 @@ export function composerAttachments(input: {
       list.concat(files.map((file, index) => ({ id: first + index, file }))),
     );
     try {
-      const chosen = await readChosenFiles(files);
       const kept = await Promise.all(
-        chosen.map(async (file) => ({
+        files.map(async (file) => ({
           kind: "local_file" as const,
-          metadata: await keepBytes(file),
+          metadata: await keepBlob(file),
         })),
       );
       draft.setAttachments((items) => items.concat(kept));

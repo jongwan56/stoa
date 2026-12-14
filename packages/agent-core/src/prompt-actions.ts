@@ -11,9 +11,7 @@ import {
 } from "@stoa/agent-core/attachments/workspace-attachment-utils";
 import type { SendMessageOptions, StoaDaemonClient } from "@stoa/agent-core/client";
 import { attachmentsToSend } from "@stoa/agent-core/composer/attachments/submit";
-import { UPLOAD_LIMIT_BYTES } from "@stoa/agent-core/file-formats";
 import type { PickedImage } from "@stoa/agent-core/hooks/image-attachment-picker";
-import { text as localized } from "@stoa/agent-core/i18n/text";
 import type { MessageSubmissionRejectionOutcome } from "@stoa/agent-core/submission-state";
 import {
   createUserMessage,
@@ -197,38 +195,23 @@ export async function keepPickedImages(
 
 type UploadedFile = Extract<TrayAttachment, { kind: "file" }>;
 
-function tooLarge(fileName: string): Error {
-  return new Error(localized("composer.errors.fileTooLarge", { size: "50MB", fileName }));
-}
-
-/**
- * Uploads files to the Host as attachments. Every file is read and checked against the size limit
- * before any is sent, so a batch with a file too large or unreadable sends none of them.
- */
+/** Upload one Blob at a time and preserve the order in the prompt. */
 export async function uploadFiles(
   client: PromptHost,
   files: readonly ChosenFile[],
+  signal?: AbortSignal,
+  progress?: (name: string, sent: number, total: number) => void,
 ): Promise<UploadedFile[]> {
-  const read = await readChosenFiles(files);
   const uploaded: UploadedFile[] = [];
-  for (const upload of read) {
-    const { file, error } = await client.uploadFile(upload);
+  for (const upload of files) {
+    signal?.throwIfAborted();
+    const report = (sent: number) => progress?.(upload.fileName, sent, upload.blob.size);
+    report(0);
+    const { file, error } = await client.uploadFile({ ...upload, signal, progress: report });
     if (error || !file) throw new Error(error ?? "Upload failed.");
     uploaded.push({ kind: "file", attachment: file });
   }
   return uploaded;
-}
-export async function readChosenFiles(files: readonly ChosenFile[]) {
-  // The size a file chooser reports turns a file away early; the bytes read decide.
-  const reported = files.find((file) => (file.size ?? 0) > UPLOAD_LIMIT_BYTES);
-  if (reported) throw tooLarge(reported.fileName);
-  const read = [];
-  for (const file of files) {
-    const bytes = await file.readBytes();
-    if (bytes.byteLength > UPLOAD_LIMIT_BYTES) throw tooLarge(file.fileName);
-    read.push({ fileName: file.fileName, mimeType: file.mimeType, bytes });
-  }
-  return read;
 }
 
 /** The attachments without the one at `index`. A removed image's kept bytes are released. */

@@ -7,7 +7,7 @@ import { base64url, utf8 } from "../../e2e/bytes";
 import { sha256 } from "../../e2e/crypto";
 import { DraftKeyLost, draftKeys, PairRequired, RefreshKeys } from "../../e2e/draft-key";
 import { text } from "../../i18n/text";
-import { draftTransfer, PendingFiles, type Snapshot } from "./draft-transfer";
+import { draftTransfer, PendingFiles, type Snapshot, SyncPaused } from "./draft-transfer";
 import type { ComposerField } from "./field";
 
 class SendBlocked extends Error {}
@@ -21,6 +21,7 @@ type State =
   | "orphaned"
   | "confirmReset"
   | "direct"
+  | "localFiles"
   | "local"
   | "waiting"
   | "conflict"
@@ -46,6 +47,7 @@ export function personalDraft(input: {
   let transfer: Transfer | undefined;
   let live = true;
   let sending = false;
+  let requesting = false;
   let applying = false;
   let revision = 0;
   let saved = "";
@@ -63,7 +65,7 @@ export function personalDraft(input: {
   });
   const empty = (value: Snapshot) => !value.text && !value.attachments.length;
   const report = (cause: unknown) => {
-    if (cause instanceof SendBlocked) return;
+    if (cause instanceof SendBlocked || cause instanceof SyncPaused) return;
     if (cause instanceof DraftKeyLost) {
       state.set("orphaned");
       return;
@@ -110,7 +112,7 @@ export function personalDraft(input: {
     const keys = await draftKeys(device, reset);
     if (!live || !currentDraftOwner()) return;
     transfer = draftTransfer(device, pane, input.first, keys);
-    state.set(null);
+    if (state.peek() !== "local") state.set(null);
     // A rotation preserves the revision namespace. A key reset starts a new one.
     const lineage = keys.historical.keys().next().value ?? keys.commitment;
     storage = `stoa.draft.${device}.${base64url(await sha256(utf8(lineage)))}.${pane}.${input.first}`;
@@ -180,10 +182,24 @@ export function personalDraft(input: {
       await remember(remote.revision, { ...value, context: input.hasContext() });
       state.set(value.context ? "context" : null);
     } else if (dirty) {
-      state.set(null);
       await stage(current);
-      const result = await transfer.save(current, revision);
+      // The Server stores at most 500 MiB of ciphertext per owner. Keep the
+      // pending manifest, without filling the store with an impossible upload.
+      const size = current.attachments.reduce(
+        (n, item) =>
+          n +
+          (item.kind === "local_file" || item.kind === "image" ? (item.metadata.byteSize ?? 0) : 0),
+        0,
+      );
+      if (size >= 500 * 1024 * 1024) {
+        state.set("localFiles");
+        return;
+      }
+      const result = await transfer.save(current, revision, {
+        pause: () => requesting || !live || since > 0,
+      });
       await remember(result.revision, current);
+      state.set(null);
       if (JSON.stringify(current) !== JSON.stringify(snapshot())) changed();
     } else state.set(null);
   }
@@ -226,7 +242,7 @@ export function personalDraft(input: {
     if (!live) return;
     if (applying || !transfer || sending || pending || state.peek() === "context") return;
     if (state.peek() === "waiting") return;
-    state.set(null);
+    if (state.peek() !== "local") state.set(null);
     since ||= Date.now();
     clearTimeout(timer);
     timer = window.setTimeout(refresh, Math.max(0, Math.min(500, since + 3000 - Date.now())));
@@ -260,7 +276,7 @@ export function personalDraft(input: {
     const before = JSON.stringify(snapshot());
     const value = useLocal ? snapshot() : await transfer.open(remote, state.peek() === "waiting");
     if (!live || field.composing()) return;
-    const result = await transfer.save(value, remote.revision, false, remote.claim);
+    const result = await transfer.save(value, remote.revision, { claim: remote.claim });
     if (!live) return;
     if (!useLocal && !field.composing() && JSON.stringify(snapshot()) === before) show(value);
     pending = undefined;
@@ -279,13 +295,17 @@ export function personalDraft(input: {
       throw new SendBlocked(text("panes.sync.review"));
     const value = snapshot();
     if (empty(value)) return;
-    const direct = state.peek() === "direct";
+    // Reserve the revision even when the encrypted copy is incomplete or out of space.
+    const direct =
+      state.peek() === "direct" ||
+      state.peek() === "localFiles" ||
+      value.attachments.some((item) => item.kind === "local_file");
     sending = true;
     try {
       if (!direct) await stage(value);
       const result = direct
         ? await transfer.reserve(value, revision)
-        : await transfer.save(value, revision, true);
+        : await transfer.save(value, revision, { sending: true });
       const held = transfer;
       if (!direct) await remember(result.revision, value);
       return async (success: boolean | null) => {
@@ -300,7 +320,7 @@ export function personalDraft(input: {
             return;
           }
           const next = success ? blank : value;
-          const done = await held.save(next, result.revision, false, result.operation);
+          const done = await held.save(next, result.revision, { claim: result.operation });
           await remember(done.revision, next);
           state.set(null);
         } catch (cause) {
@@ -332,7 +352,10 @@ export function personalDraft(input: {
     active: () => state.peek() !== "linking" && state.peek() !== "pair",
     claim: () => {
       const expected = JSON.stringify(snapshot());
-      return serial(() => claim(expected));
+      requesting = true;
+      return serial(() => claim(expected)).finally(() => {
+        requesting = false;
+      });
     },
     status: () => (
       <Show when={visibleStatus}>

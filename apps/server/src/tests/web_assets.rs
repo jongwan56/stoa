@@ -86,6 +86,10 @@ async fn api_misses_stay_json_while_browser_routes_use_the_spa() {
         "{policy}"
     );
     assert!(
+        policy.contains("img-src 'self' data: blob: stoa-media: http://stoa-media.localhost;"),
+        "{policy}"
+    );
+    assert!(
         policy.contains("media-src 'self' blob: stoa-media: http://stoa-media.localhost;"),
         "{policy}"
     );

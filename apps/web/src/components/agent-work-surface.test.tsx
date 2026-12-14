@@ -8,7 +8,7 @@ import type { WorkCommand } from "../agent-work-connection";
 import { AgentWorkSurface } from "./agent-work-surface";
 
 type UploadTransport = {
-  uploadFile(input: { fileName: string; mimeType: string; bytes: Uint8Array }): Promise<unknown>;
+  uploadFile(input: { fileName: string; mimeType: string; blob: Blob }): Promise<unknown>;
 };
 const state = vi.hoisted(() => ({
   transport: null as UploadTransport | null,
@@ -105,13 +105,24 @@ vi.mock("../host-files", () => ({
   hostDownloadUrl: (host: string, session: string) =>
     `https://stoa.test/api/daemons/${host}/downloads/${session}`,
 }));
+const nativeBridge = vi.hoisted(() => ({
+  desktopShell: false,
+  localPreview: false,
+  openLocalHostMedia: vi.fn(),
+  readLocalHostMediaRange: vi.fn(),
+  closeLocalHostMedia: vi.fn(async () => {}),
+}));
 vi.mock("../native-bridge", () => ({
   canOpenHostFiles: async () => false,
-  canStreamLocalHostMedia: async () => false,
-  isDesktopShell: () => false,
+  canStreamLocalHostMedia: async () => nativeBridge.localPreview,
+  canStreamLocalHostPreview: async () => nativeBridge.localPreview,
+  hasLocalPreviewForDaemon: () => nativeBridge.desktopShell && nativeBridge.localPreview,
+  isDesktopShell: () => nativeBridge.desktopShell,
+  LOCAL_IMAGE_MAX_BYTES: 64 * 1024 * 1024,
   openHostFile: vi.fn(),
-  openLocalHostMedia: vi.fn(),
-  closeLocalHostMedia: vi.fn(),
+  openLocalHostMedia: nativeBridge.openLocalHostMedia,
+  readLocalHostMediaRange: nativeBridge.readLocalHostMediaRange,
+  closeLocalHostMedia: nativeBridge.closeLocalHostMedia,
 }));
 
 let container: HTMLDivElement;
@@ -138,6 +149,11 @@ beforeEach(() => {
   state.launchStatusError = null;
   state.download.mockReset().mockResolvedValue(undefined);
   state.token.mockReset().mockResolvedValue({ token: "one-use-token", error: null });
+  nativeBridge.desktopShell = false;
+  nativeBridge.localPreview = false;
+  nativeBridge.openLocalHostMedia.mockReset();
+  nativeBridge.readLocalHostMediaRange.mockReset();
+  nativeBridge.closeLocalHostMedia.mockReset().mockResolvedValue(undefined);
   container = document.createElement("div");
   document.body.append(container);
 });
@@ -244,6 +260,66 @@ test("playable video and audio files mount MediaFilePreview through the sealed p
   expect(container.textContent).toContain("불러와서 재생");
   expect(state.token).not.toHaveBeenCalled();
 });
+
+test("same-machine Desktop streams local images (including generic-MIME AVIF) directly and guards images over 64 MiB", async () => {
+  nativeBridge.desktopShell = true;
+  nativeBridge.localPreview = true;
+  nativeBridge.openLocalHostMedia.mockResolvedValueOnce({
+    token: "img-tok-1",
+    url: "stoa-media://localhost/img-tok-1",
+    size: 4096,
+  });
+  state.file = {
+    path: "/repo/shot.avif",
+    mimeType: "application/octet-stream",
+    size: 4096,
+    modifiedAt: "now",
+  };
+  render(
+    <AgentWorkSurface
+      paneId="local-img-pane"
+      daemonId="host"
+      provider="codex"
+      cwd="/repo"
+      target={{ kind: "file", path: "/repo/shot.avif" }}
+      onOpen={async () => {}}
+    />,
+  );
+  await vi.waitFor(() => expect(nativeBridge.openLocalHostMedia).toHaveBeenCalledOnce());
+  expect(nativeBridge.openLocalHostMedia).toHaveBeenCalledWith({
+    cwd: "/repo",
+    path: "/repo/shot.avif",
+  });
+  expect(state.token).not.toHaveBeenCalled();
+  unmount();
+  expect(nativeBridge.closeLocalHostMedia).toHaveBeenCalledWith("img-tok-1");
+
+  // An image over 64 MiB releases its handle immediately and shows an explicit size-limit notice.
+  nativeBridge.openLocalHostMedia.mockReset().mockResolvedValueOnce({
+    token: "img-tok-big",
+    url: "stoa-media://localhost/img-tok-big",
+    size: 64 * 1024 * 1024 + 1,
+  });
+  nativeBridge.closeLocalHostMedia.mockReset().mockResolvedValue(undefined);
+  state.file = {
+    path: "/repo/huge.png",
+    mimeType: "image/png",
+    size: 64 * 1024 * 1024 + 1,
+    modifiedAt: "now",
+  };
+  render(
+    <AgentWorkSurface
+      paneId="local-huge-img-pane"
+      daemonId="host"
+      provider="codex"
+      cwd="/repo"
+      target={{ kind: "file", path: "/repo/huge.png" }}
+      onOpen={async () => {}}
+    />,
+  );
+  await vi.waitFor(() => expect(container.textContent).toContain("64 MB"));
+  expect(nativeBridge.closeLocalHostMedia).toHaveBeenCalledWith("img-tok-big");
+});
 afterEach(() => {
   unmount();
   container.remove();
@@ -262,7 +338,11 @@ test("a Draft Pane upload reports the same NFC name and generic type as an Agent
     />,
   );
   const fileName = "분기 보고서.xlsx".normalize("NFD");
-  await state.transport?.uploadFile({ fileName, mimeType: "", bytes: new Uint8Array([1, 2]) });
+  await state.transport?.uploadFile({
+    fileName,
+    mimeType: "",
+    blob: new Blob([new Uint8Array([1, 2])]),
+  });
   const start = state.commands.find((command) => command.type === "uploadStart");
   expect(start?.type === "uploadStart" ? start.attachment : null).toMatchObject({
     name: fileName.normalize("NFC"),

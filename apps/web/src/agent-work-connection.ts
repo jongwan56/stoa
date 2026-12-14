@@ -181,7 +181,7 @@ export class AgentWorkConnection {
           this.pending.delete(message.operationId);
           task.cleanup();
           task.finish(message.accepted ? "accepted" : "rejected");
-          if (message.accepted) task.resolve(task.value);
+          if (message.accepted) task.resolve(message.uploadOffset ?? task.value);
           else task.reject(rejectedCommand(message.code));
         } else if (message.type === "error") {
           recordTelemetry("agent.error", { tags: { ...tags, type: "remote" } });

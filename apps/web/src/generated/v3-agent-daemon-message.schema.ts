@@ -137,6 +137,10 @@ paneId: string
  */
 refusal?: (AgentCommandRefusal | null)
 type: "commandReceipt"
+/**
+ * Contiguous bytes already stored when resuming an uploadStart.
+ */
+uploadOffset?: (number | null)
 [k: string]: unknown
 } | {
 attachmentId?: (string | null)

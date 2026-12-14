@@ -99,7 +99,18 @@ impl AgentManager {
                     .upload_start(pane_id, *upload_attempt_id, attachment.clone())
                     .await
                     .map_err(uploads::unsaved);
-                self.work_receipt(pane_id, attachment_id, *operation_id, result);
+                match result {
+                    Ok(offset) => self.emit_upload_receipt(
+                        pane_id,
+                        attachment_id,
+                        *operation_id,
+                        OperationResult::new(true, ""),
+                        Some(offset),
+                    ),
+                    Err(error) => {
+                        self.work_receipt(pane_id, attachment_id, *operation_id, Err(error))
+                    }
+                }
             }
             AgentClientMessage::UploadChunk {
                 operation_id,

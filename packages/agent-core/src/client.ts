@@ -18,6 +18,7 @@ import {
   type PaneRequest,
   PaneRequestSchema,
 } from "@stoa/agent-protocol/pane-wire";
+import type { ChosenFile } from "./attachments/selected-file";
 import { FileWatches } from "./file-watches";
 import { text } from "./i18n/text";
 import { readModelCatalog } from "./model-catalog";
@@ -108,10 +109,9 @@ export interface HostFile {
 }
 
 /** A file to store on the Host. */
-export interface HostUpload {
-  fileName: string;
-  mimeType: string;
-  bytes: Uint8Array | ArrayBuffer;
+export interface HostUpload extends ChosenFile {
+  signal?: AbortSignal;
+  progress?: (sent: number) => void;
 }
 
 export type HostUploadAnswer = Answer<"file.upload.response">;

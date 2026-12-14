@@ -1,6 +1,7 @@
 import { type Accessor, type Child, onCleanup, signal, untrack } from "@stoa/view";
 import type { WorkFilePreview } from "@/agent";
 import { text } from "@/i18n/text";
+import type { LocalPdfPreviewHandle } from "./pdf-file-preview";
 
 type PdfPreview = typeof import("./pdf-file-preview").default;
 
@@ -11,6 +12,7 @@ type PdfPreview = typeof import("./pdf-file-preview").default;
 export function PdfPreviewLoader(props: {
   file: Accessor<WorkFilePreview>;
   getUrl: Accessor<(path: string) => Promise<string>>;
+  openLocalPdf?: () => Promise<LocalPdfPreviewHandle | null>;
 }): Child {
   const loaded = signal<PdfPreview | null>(null);
   let gone = false;
@@ -28,6 +30,8 @@ export function PdfPreviewLoader(props: {
           {text("previews.pdf.loading")}
         </div>
       );
-    return untrack(() => Preview({ file: props.file, getUrl: props.getUrl }));
+    return untrack(() =>
+      Preview({ file: props.file, getUrl: props.getUrl, openLocalPdf: props.openLocalPdf }),
+    );
   };
 }

@@ -7,6 +7,10 @@ import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
 const dockerfile = readFileSync(join(root, "Dockerfile"), "utf8");
+test("SQLite temporary journals use the writable database volume", () => {
+  expect(dockerfile).toContain("SQLITE_TMPDIR=/var/lib/stoa ");
+});
+
 const rustStage = dockerfile.slice(
   dockerfile.indexOf(" AS rust-source"),
   dockerfile.indexOf(" AS rust-builder"),

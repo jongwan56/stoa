@@ -44,6 +44,9 @@ runs:
       shell: bash
       env:
         LANE: ${{ inputs.lane }}
+        # The browser suite's workers each drive Chromium against one dev server; a hosted runner's
+        # few cores time its page loads out with the four a workstation runs.
+        STOA_AGENT_UI_WORKERS: "2"
       run: |
         bash "$GITHUB_ACTION_PATH/verify.sh" --slow --verbose --lane "$LANE"
 

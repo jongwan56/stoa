@@ -11,9 +11,8 @@ use axum::{
 };
 use stoa_domain::DaemonId;
 use stoa_protocol::{
-    AGENT_PENDING_QUESTION_HEADER, AgentAdmission, AgentDaemonHeader, AgentDaemonMessage,
-    AgentKeyAgreement, AgentShareNotice, Sealed, TerminalFrame, TerminalFrameKind,
-    valid_agent_stream_payload,
+    AGENT_GLOBAL_FIELDS, AgentAdmission, AgentDaemonHeader, AgentDaemonMessage, AgentKeyAgreement,
+    AgentShareNotice, Sealed, TerminalFrame, TerminalFrameKind, valid_agent_stream_payload,
 };
 use uuid::Uuid;
 
@@ -149,9 +148,11 @@ pub async fn daemon_agent_upgrade(
         .on_upgrade(move |socket| {
             daemon_agent_socket(state, daemon_id, runtime.runtime_id, credential, socket)
         });
-    response
-        .headers_mut()
-        .insert(AGENT_PENDING_QUESTION_HEADER, HeaderValue::from_static("1"));
+    for field in AGENT_GLOBAL_FIELDS {
+        response
+            .headers_mut()
+            .insert(field.header, HeaderValue::from_static("1"));
+    }
     Ok(response)
 }
 
@@ -199,35 +200,14 @@ fn agent_public_metadata(
             return Err(());
         }
     }
-    let public: &[&str] = match header.kind.as_str() {
-        "snapshot" => &["chunkIndex", "chunkCount"],
-        "turnState" => &["streamEpoch", "runtimeSequence", "turnId", "state"],
-        "statusSnapshot" => &[
-            "streamEpoch",
-            "runtimeSequence",
-            "turnId",
-            "state",
-            "pendingQuestion",
-            "hostUpdate",
-        ],
-        "attention" => &[
-            "streamEpoch",
-            "runtimeSequence",
-            "reason",
-            "turnId",
-            "requestId",
-            "timestamp",
-        ],
-        "attentionCleared" => &["streamEpoch", "runtimeSequence"],
-        "attentionResolved" => &["streamEpoch", "runtimeSequence", "requestId"],
-        "commandReceipt" => &["operationId", "accepted", "code"],
-        "projectionCreated" => &["projectionPaneId"],
-        "forkCreated" => &["forkPaneId"],
-        _ => &[],
-    };
+    let public = stoa_protocol::agent_public_fields(&header.kind);
     if fields.keys().any(|field| {
         !matches!(field.as_str(), "type" | "paneId" | "attachmentId")
             && !public.contains(&field.as_str())
+            && !(header.attachment_id.is_none()
+                && AGENT_GLOBAL_FIELDS.iter().any(|extra| {
+                    extra.name == field && extra.events.contains(&header.kind.as_str())
+                }))
     }) {
         return Err(());
     }

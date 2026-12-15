@@ -927,8 +927,8 @@ length and header and passes the original frame. The Desktop advertises this as
 
   | Event | Plaintext | Sealed |
   | --- | --- | --- |
-  | `turnState` | State, epoch, sequence, turn ID | Everything else |
-  | `statusSnapshot` | State, epoch, sequence, turn ID, `hostUpdate`, whether a question or approval is pending and the earliest request time | Background tasks, everything else |
+  | `turnState` | State, epoch, sequence, turn ID, completion time | Everything else |
+  | `statusSnapshot` | State, epoch, sequence, turn ID, completion time, `hostUpdate`, whether a question or approval is pending and the earliest request time | Background tasks, everything else |
   | `attention` | Kind, event key, epoch, sequence | [Notification content](#notifications) |
   | `attentionCleared`, `attentionResolved`, `commandReceipt` | IDs and result code | Error text |
   | `projectionCreated`, `forkCreated` | Pane ID | — |
@@ -936,7 +936,9 @@ length and header and passes the original frame. The Desktop advertises this as
 
   The pending question or approval summary is in a global event's plaintext only when the Server sent
   `stoa-agent-pending-question: 1` on the Agent relay WebSocket upgrade response. Question text,
-  choices and answers stay sealed.
+  choices and answers stay sealed. The Daemon includes `completedAt` on global turn states and
+  status snapshots only when the same response carries `stoa-agent-completed-at: 1`. Both fields
+  stay sealed on attachment streams.
 
 - The 1 MiB `stoaTransfer` split and the 4 MiB relay frame target (`AGENT_MAX_MESSAGE_BYTES`) apply to
   plaintext before sealing, and each piece is sealed. A frame that cannot be split is accepted up to

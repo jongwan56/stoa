@@ -1122,6 +1122,9 @@ html:not([data-client="desktop"], [data-client="android"]) :where(:not([data-age
 .tree-item {
   --navigation-fade-base: var(--tree-fill, var(--tree-group, var(--background)));
 }
+[data-slot="sidebar-progress"] .tree-item {
+  --tree-row-height: --spacing(11);
+}
 .tree-item:has(> .tree-target[data-selected="true"]) {
   --tree-fill: var(--surface);
 }

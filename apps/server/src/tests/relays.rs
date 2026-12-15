@@ -582,9 +582,9 @@ async fn one_agent_socket_isolates_attachments_and_reuses_the_connection() {
 }
 
 #[tokio::test]
-async fn sealed_agent_relay_updates_question_status_without_a_pane_attachment() {
+async fn sealed_agent_relay_updates_questions_and_completion_times_without_an_attachment() {
     use serde_json::json;
-    use stoa_protocol::{AGENT_PENDING_QUESTION_HEADER, DaemonConnectionStatus, ServerMessage};
+    use stoa_protocol::{DaemonConnectionStatus, ServerMessage};
 
     let pool = database().await;
     let credential = "question-status-fixture";
@@ -623,17 +623,28 @@ async fn sealed_agent_relay_updates_question_status_without_a_pane_attachment() 
         format!("Bearer {credential}").parse().unwrap(),
     );
     let (mut daemon, response) = connect_async(request).await.unwrap();
-    assert_eq!(response.headers()[AGENT_PENDING_QUESTION_HEADER], "1");
+    assert_eq!(response.headers()["stoa-agent-pending-question"], "1");
     let epoch = Uuid::now_v7();
-    for (sequence, since) in [(1, Some(123)), (2, None)] {
-        let sealed = super::harness::seal("runtime.statusSnapshot", json!({"opaque": true}));
+    assert_eq!(response.headers()["stoa-agent-completed-at"], "1");
+    let at = 1_796_119_217_123_i64;
+    for (sequence, kind, turn, state, since, time) in [
+        (1, "statusSnapshot", "active", "running", Some(123), None),
+        (2, "statusSnapshot", "active", "running", None, None),
+        // A legacy live frame had no time. The next snapshot supplies it for the same outcome.
+        (3, "turnState", "active", "completed", None, None),
+        (4, "statusSnapshot", "active", "completed", None, Some(at)),
+        (5, "turnState", "next", "completed", None, Some(at + 1)),
+    ] {
+        let sealed = super::harness::seal(&format!("runtime.{kind}"), json!({"opaque": true}));
         let mut snapshot = json!({
-            "type": "statusSnapshot", "paneId": pane_id, "streamEpoch": epoch,
-            "runtimeSequence": sequence.to_string(), "turnId": "active", "state": "running",
-            "sealed": sealed,
+            "type":kind, "paneId":pane_id, "streamEpoch":epoch,
+            "runtimeSequence":sequence.to_string(), "turnId":turn, "state":state, "sealed":sealed
         });
         if let Some(since) = since {
             snapshot["pendingQuestion"] = json!({"since": since});
+        }
+        if let Some(time) = time {
+            snapshot["completedAt"] = json!(time);
         }
         daemon
             .send(Message::Text(snapshot.to_string().into()))
@@ -652,6 +663,7 @@ async fn sealed_agent_relay_updates_question_status_without_a_pane_attachment() 
         .unwrap();
         assert_eq!(status.pending_question, since.is_some());
         assert_eq!(status.pending_question_since, since);
+        assert_eq!(status.completed_at, time);
     }
 }
 

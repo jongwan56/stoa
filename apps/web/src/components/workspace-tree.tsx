@@ -740,8 +740,8 @@ export function PaneRow(
     focused: Accessor<boolean>;
     pending: Accessor<boolean>;
     onSelect: () => void;
-    /** Where the Pane is, for a row listed outside its Workspace's tree; it then shows its whole title. */
-    place?: Accessor<string>;
+    /** Progress rows show the full title above the Workspace name and age of the activity. */
+    elapsed?: Accessor<string | undefined>;
   } & (
     | { surface: "sheet" }
     | {
@@ -812,6 +812,7 @@ export function PaneRow(
               ? text("general.action.openItemWithStatus", { name: item, status: statusText })
               : text("general.action.openItem", { name: item });
           }}
+          aria-description={props.elapsed}
           aria-current={() => (props.focused() ? "true" : undefined)}
           onClick={props.onSelect}
         >
@@ -827,22 +828,27 @@ export function PaneRow(
                 />
               );
             }}
-            <span class={treeTitleClass}>
-              <IdentityLabel
-                id={paneId}
-                fallback={fallback}
-                formatTitle={(title) =>
-                  props.place
-                    ? title
-                    : navigationRowTitle(title, props.workspaceTitle(), props.tabTitle())
-                }
-              />
-            </span>
-            {props.place ? (
-              <span class="ml-2 max-w-[33%] flex-none truncate text-caption text-muted-foreground">
-                {props.place}
+            {props.elapsed ? (
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="truncate">
+                  <IdentityLabel id={paneId} fallback={fallback} formatTitle={(title) => title} />
+                </span>
+                <span class="flex items-center gap-2 text-caption text-muted-foreground">
+                  <span class="min-w-0 flex-1 truncate">{props.workspaceTitle}</span>
+                  <span class="flex-none tabular-nums">{props.elapsed}</span>
+                </span>
               </span>
-            ) : null}
+            ) : (
+              <span class={treeTitleClass}>
+                <IdentityLabel
+                  id={paneId}
+                  fallback={fallback}
+                  formatTitle={(title) =>
+                    navigationRowTitle(title, props.workspaceTitle(), props.tabTitle())
+                  }
+                />
+              </span>
+            )}
             <PaneActivity item={props.item} />
           </span>
         </ItemTitleButton>

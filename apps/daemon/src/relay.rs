@@ -12,9 +12,7 @@ use std::{
     sync::Arc,
     time::{Duration, Instant},
 };
-use stoa_protocol::{
-    AGENT_PENDING_QUESTION_HEADER, AgentClientMessage, AgentDaemonMessage, TerminalFrame,
-};
+use stoa_protocol::{AgentClientMessage, AgentDaemonMessage, TerminalFrame};
 use stoa_transport::AbortTask;
 use tokio::sync::{mpsc, watch};
 use tokio_tungstenite::tungstenite::{Message, client::IntoClientRequest, http::header};
@@ -199,12 +197,12 @@ async fn serve(
         terminal(socket, terminals, &commands.terminal).await
     } else {
         let api = crate::api::ServerApi::new(config.server_url.clone())?;
-        let route = AgentSealedRoute::shared(
+        let route = AgentSealedRoute::shared(|header| {
             response
                 .headers()
-                .get(AGENT_PENDING_QUESTION_HEADER)
-                .is_some_and(|value| value == "1"),
-        );
+                .get(header)
+                .is_some_and(|value| value == "1")
+        });
         agent(
             socket,
             agents,

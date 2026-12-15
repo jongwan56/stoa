@@ -28,7 +28,9 @@ state in the Hub's memory and stores the outcomes that must survive until someon
   runtime's `statusSnapshot`, so run state returns without any open Pane connection
   ([reconnect](agent-transport.md#reconnection-and-restart)).
 - The Daemon and the Server store the time the Agent Host ended the turn (`completedAt`, Unix
-  milliseconds) with the outcome; receiving the same outcome again keeps the stored time. For
+  milliseconds) with the outcome. A reconnect replays the original time on the sealed relay's
+  [global status snapshot](e2e.md). This fills a missing time for the same outcome and preserves
+  a time already recorded. For
   pending questions and permission requests the Daemon takes the earliest request time. It reports
   them in `statusSnapshot` when the pending state or time changes and when the relay reconnects,
   and the Server sets the Pane's `pendingQuestion` and `pendingQuestionSince`.

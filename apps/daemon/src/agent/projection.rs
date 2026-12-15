@@ -1075,9 +1075,11 @@ mod tests {
             .unwrap();
         manager.set_fixture_host_key();
         for (supports_summary, expected) in [(true, Some(json!({"since": 200}))), (false, None)] {
-            let frames = crate::agent_sealed::AgentSealedRoute::shared(supports_summary)
-                .events(status.clone(), &manager, true, None)
-                .unwrap();
+            let frames = crate::agent_sealed::AgentSealedRoute::shared(|header| {
+                supports_summary && header == "stoa-agent-pending-question"
+            })
+            .events(status.clone(), &manager, true, None)
+            .unwrap();
             let [frame] = frames.as_slice() else {
                 panic!("expected one Host-global frame");
             };
@@ -1934,11 +1936,43 @@ mod tests {
                 AgentDaemonMessage::TurnState { completed_at: Some(at), .. } if *at == ended_at
             )));
         }
-        let mut runtimes = manager.runtimes.lock().await;
-        let runtime = runtimes.get_mut(&pane).unwrap();
-        assert!(matches!(
-            runtime.status_snapshot(pane),
-            AgentDaemonMessage::StatusSnapshot { completed_at: Some(at), .. } if at == ended_at
-        ));
+        let snapshot = manager
+            .runtimes
+            .lock()
+            .await
+            .get_mut(&pane)
+            .unwrap()
+            .status_snapshot(pane);
+        let live = projected
+            .into_iter()
+            .find(|event| {
+                matches!(
+                    event,
+                    AgentDaemonMessage::TurnState {
+                        completed_at: Some(_),
+                        ..
+                    }
+                )
+            })
+            .unwrap();
+        manager.set_fixture_host_key();
+        for event in [live, snapshot] {
+            for supported in [false, true] {
+                let frames = crate::agent_sealed::AgentSealedRoute::shared(|header| {
+                    supported && header == "stoa-agent-completed-at"
+                })
+                .events(event.clone(), &manager, true, None)
+                .unwrap();
+                let [frame] = frames.as_slice() else {
+                    panic!("expected one Host-global frame")
+                };
+                let frame: Value = serde_json::from_str(frame).unwrap();
+                assert_eq!(
+                    frame.get("completedAt"),
+                    supported.then(|| json!(ended_at)).as_ref()
+                );
+                assert!(frame["sealed"].is_string());
+            }
+        }
     }
 }

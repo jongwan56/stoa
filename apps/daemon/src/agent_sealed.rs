@@ -39,7 +39,7 @@ struct Attachment {
 #[derive(Default)]
 pub(crate) struct AgentSealedRoute {
     attachments: HashMap<Address, Attachment>,
-    publish_pending_question: bool,
+    global_fields: Vec<stoa_protocol::AgentGlobalField>,
 }
 
 pub(crate) enum Incoming {
@@ -68,9 +68,13 @@ fn bounded_stream(value: &str) -> Result<Vec<u8>, ()> {
 }
 
 impl AgentSealedRoute {
-    pub(crate) fn shared(publish_pending_question: bool) -> Self {
+    pub(crate) fn shared(supported: impl Fn(&str) -> bool) -> Self {
         Self {
-            publish_pending_question,
+            global_fields: stoa_protocol::AGENT_GLOBAL_FIELDS
+                .iter()
+                .copied()
+                .filter(|field| supported(field.header))
+                .collect(),
             ..Self::default()
         }
     }
@@ -366,11 +370,12 @@ impl AgentSealedRoute {
                     frame.json.as_bytes(),
                 ) {
                     let mut outer = public_event(&payload, kind);
-                    if self.publish_pending_question
-                        && kind == "statusSnapshot"
-                        && let Some(question) = payload.get("pendingQuestion")
-                    {
-                        outer["pendingQuestion"] = question.clone();
+                    for field in &self.global_fields {
+                        if field.events.contains(&kind)
+                            && let Some(value) = payload.get(field.name)
+                        {
+                            outer[field.name] = value.clone();
+                        }
                     }
                     outer["paneId"] = json!(pane);
                     outer["sealed"] = json!(sealed);
@@ -523,32 +528,7 @@ fn seal_json_frame(
 
 fn public_event(value: &Value, kind: &str) -> Value {
     let mut result = json!({ "type": kind });
-    let public: &[&str] = match kind {
-        "snapshot" => &["chunkIndex", "chunkCount"],
-        "turnState" => &["streamEpoch", "runtimeSequence", "turnId", "state"],
-        "statusSnapshot" => &[
-            "streamEpoch",
-            "runtimeSequence",
-            "turnId",
-            "state",
-            "hostUpdate",
-        ],
-        "attention" => &[
-            "streamEpoch",
-            "runtimeSequence",
-            "reason",
-            "turnId",
-            "requestId",
-            "timestamp",
-        ],
-        "attentionCleared" => &["streamEpoch", "runtimeSequence"],
-        "attentionResolved" => &["streamEpoch", "runtimeSequence", "requestId"],
-        "commandReceipt" => &["operationId", "accepted", "code"],
-        "projectionCreated" => &["projectionPaneId"],
-        "forkCreated" => &["forkPaneId"],
-        _ => &[],
-    };
-    for &field in public {
+    for &field in stoa_protocol::agent_public_fields(kind) {
         if let Some(data) = value.get(field) {
             result[field] = if field == "runtimeSequence" {
                 json!(data.as_u64().map(|number| number.to_string()))

@@ -358,6 +358,12 @@ export function attentionKind(
   return isOutcome(status.state) && !status.read ? "outcome" : null;
 }
 
+/** The event that places this Pane in the progress list and dates its row. */
+export function progressActivityAt(status: AgentPaneStatus) {
+  if (attentionKind(status) === "question") return status.pendingQuestionSince;
+  return status.state === "running" ? status.runningSince : status.completedAt;
+}
+
 /** Pending requests oldest first, then unread and other work newest first within each group.
  * Stable sorting keeps layout order for ties and places undated activity last in its group. */
 export function agentInProgressPanes(order: readonly string[], statuses: AgentStatusMap): string[] {
@@ -366,8 +372,9 @@ export function agentInProgressPanes(order: readonly string[], statuses: AgentSt
       const status = statuses[paneId];
       if (!status) return [];
       const kind = attentionKind(status);
+      const at = progressActivityAt(status);
       if (kind === "question") {
-        return [{ paneId, rank: 0, time: status.pendingQuestionSince ?? Number.NEGATIVE_INFINITY }];
+        return [{ paneId, rank: 0, time: at ?? Number.NEGATIVE_INFINITY }];
       }
       if (
         !kind &&
@@ -376,7 +383,6 @@ export function agentInProgressPanes(order: readonly string[], statuses: AgentSt
         !awaitsHandling(status)
       )
         return [];
-      const at = status.state === "running" ? status.runningSince : status.completedAt;
       return [{ paneId, rank: kind ? 1 : 2, time: at == null ? Number.POSITIVE_INFINITY : -at }];
     })
     .sort((a, b) => a.rank - b.rank || (a.time === b.time ? 0 : a.time - b.time))

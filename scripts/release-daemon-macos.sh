@@ -42,7 +42,7 @@ mise exec -- python3 scripts/build-artifacts.py with-release-cache "${target}" b
     cp "$arm" "$2/stoa-macos-arm64"
     cargo build --release --locked -p stoa-daemon --bin stoa --target x86_64-apple-darwin
     intel="$CARGO_TARGET_DIR/x86_64-apple-darwin/release/stoa"
-    lipo -verify_arch x86_64 "$intel"
+    lipo "$intel" -verify_arch x86_64
     if arch -x86_64 /usr/bin/true 2>/dev/null; then
         test "$(arch -x86_64 "$intel" --version)" = "stoa $1"
     fi

@@ -1,6 +1,17 @@
-import { type Child, computed, For, type MaybeAccessor, read, Show, untrack } from "@stoa/view";
-import { text } from "@/i18n/text";
+import {
+  type Child,
+  computed,
+  For,
+  type MaybeAccessor,
+  onCleanup,
+  read,
+  Show,
+  signal,
+  untrack,
+} from "@stoa/view";
+import { locale, text } from "@/i18n/text";
 import { mutationActivity } from "@/ui/app-context";
+import { progressActivityAt } from "../agent-status";
 import { identityTitles } from "../components/identity";
 import { leavingPanes, PaneRow } from "../components/workspace-tree";
 import type { FocusTarget } from "../focus-target";
@@ -11,6 +22,17 @@ import { tabTitle } from "../pane-titles";
 import { workspaceFallbackTitle } from "../workspace-creation";
 import { tabTreePanes, type WorkspaceTreePane } from "../workspace-tree";
 import type { SidebarAttention } from "./sidebar-views";
+
+const relative = new Intl.RelativeTimeFormat(locale);
+
+function elapsedLabel(at: number, now: number) {
+  const minutes = Math.floor((now - at) / 60_000);
+  if (minutes < 1) return text("shell.attention.justNow");
+  if (minutes < 60) return relative.format(-minutes, "minute");
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return relative.format(-hours, "hour");
+  return relative.format(-Math.floor(hours / 24), "day");
+}
 
 /** A Pane in progress with the Tab and the Workspace it is in. */
 interface ProgressPane {
@@ -32,6 +54,9 @@ export function SidebarProgress(props: {
   onSelectTarget: (workspaceId: string, target: Pick<FocusTarget, "tabId" | "paneId">) => void;
   onClosePane: (tab: Tab, paneId: string) => void;
 }): Child {
+  const now = signal(Date.now());
+  const timer = window.setInterval(() => now.set(Date.now()), 15_000);
+  onCleanup(() => window.clearInterval(timer));
   const titleFor = identityTitles();
   const labels = agentLabels();
   const activity = mutationActivity();
@@ -89,6 +114,14 @@ export function SidebarProgress(props: {
               last = panes().get(paneId) ?? last;
               return last;
             });
+            const activityAt = computed(() => {
+              const status = read(props.projection).agentStatuses[paneId];
+              return status && progressActivityAt(status);
+            });
+            const elapsed = computed(() => {
+              const at = activityAt();
+              return at == null ? undefined : elapsedLabel(at, now());
+            });
             const tab = () => pane().tab;
             const workspaceTitle = () =>
               titleFor(pane().workspace.id, workspaceFallbackTitle(pane().workspace.name));
@@ -99,7 +132,7 @@ export function SidebarProgress(props: {
                 workspaceTitle={workspaceTitle}
                 tabTitle={() => tabTitle(tab(), titleFor, labels())}
                 item={() => pane().item}
-                place={workspaceTitle}
+                elapsed={elapsed}
                 folding={() => leaving().has(paneId)}
                 openTab={() => tab().id === read(props.activeTabId)}
                 focused={() => paneId === read(props.focusedPaneId)}

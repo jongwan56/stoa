@@ -142,6 +142,7 @@
     "resize": "{{name}} 너비 조절"
   },
   "attention": {
+    "justNow": "방금",
     "noProgress": "진행 중인 에이전트가 없습니다",
     "unreadCount_other": "읽지 않음 {{count}}개",
     "progress": "진행 중",

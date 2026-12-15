@@ -144,6 +144,7 @@
     "resize": "Resize {{name}}"
   },
   "attention": {
+    "justNow": "Just now",
     "noProgress": "No agents in progress",
     "unreadCount_one": "{{count}} unread",
     "unreadCount_other": "{{count}} unread",

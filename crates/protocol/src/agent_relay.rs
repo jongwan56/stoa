@@ -2,8 +2,56 @@ use serde::{Deserialize, Serialize};
 use stoa_domain::PaneId;
 use uuid::Uuid;
 
-/// A Server sending this header accepts the pending-question summary on global status snapshots.
-pub const AGENT_PENDING_QUESTION_HEADER: &str = "stoa-agent-pending-question";
+/// Additional plaintext on Host-global events only, negotiated on the Agent socket upgrade.
+/// Older Servers reject frames containing fields they have not advertised.
+#[derive(Clone, Copy)]
+pub struct AgentGlobalField {
+    pub header: &'static str,
+    pub name: &'static str,
+    pub events: &'static [&'static str],
+}
+
+pub const AGENT_GLOBAL_FIELDS: &[AgentGlobalField] = &[
+    AgentGlobalField {
+        header: "stoa-agent-pending-question",
+        name: "pendingQuestion",
+        events: &["statusSnapshot"],
+    },
+    AgentGlobalField {
+        header: "stoa-agent-completed-at",
+        name: "completedAt",
+        events: &["turnState", "statusSnapshot"],
+    },
+];
+
+/// Plaintext metadata shared by the relay encoder and decoder, including attachment frames.
+pub fn agent_public_fields(kind: &str) -> &'static [&'static str] {
+    match kind {
+        "snapshot" => &["chunkIndex", "chunkCount"],
+        "turnState" => &["streamEpoch", "runtimeSequence", "turnId", "state"],
+        "statusSnapshot" => &[
+            "streamEpoch",
+            "runtimeSequence",
+            "turnId",
+            "state",
+            "hostUpdate",
+        ],
+        "attention" => &[
+            "streamEpoch",
+            "runtimeSequence",
+            "reason",
+            "turnId",
+            "requestId",
+            "timestamp",
+        ],
+        "attentionCleared" => &["streamEpoch", "runtimeSequence"],
+        "attentionResolved" => &["streamEpoch", "runtimeSequence", "requestId"],
+        "commandReceipt" => &["operationId", "accepted", "code"],
+        "projectionCreated" => &["projectionPaneId"],
+        "forkCreated" => &["forkPaneId"],
+        _ => &[],
+    }
+}
 
 /// Content-free reason for rejecting an attachment before key agreement.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]

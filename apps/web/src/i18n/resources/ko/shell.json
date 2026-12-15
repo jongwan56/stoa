@@ -142,7 +142,12 @@
     "resize": "{{name}} 너비 조절"
   },
   "attention": {
+    "needsAnswer": "응답 필요",
     "justNow": "방금",
+    "justStarted": "방금 시작",
+    "justWaiting": "대기 시작",
+    "runningFor": "{{duration}}째",
+    "waitingFor": "{{duration}}째 대기",
     "noProgress": "진행 중인 에이전트가 없습니다",
     "unreadCount_other": "읽지 않음 {{count}}개",
     "progress": "진행 중",

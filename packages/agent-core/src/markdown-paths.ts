@@ -70,6 +70,8 @@ export function resolveMarkdownPreviewImageSource({
   const path = imageFilePath(url.split(/[?#]/, 1)[0] ?? "");
   if (!path) return null;
   if (isAbsolutePath(path) || /^~(?:$|[\\/])/.test(path)) return path;
-  const directory = resolveMarkdownFileDirectory({ markdownPath, workspaceRoot });
+  const directory = markdownPath.trim()
+    ? resolveMarkdownFileDirectory({ markdownPath, workspaceRoot })
+    : workspaceRoot;
   return directory ? normalizeHostFilePath(`${directory.replace(/\/+$/, "")}/${path}`, true) : path;
 }

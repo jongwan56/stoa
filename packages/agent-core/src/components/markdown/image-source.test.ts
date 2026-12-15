@@ -36,6 +36,16 @@ test("a relative markdown document inside a home-rooted explorer keeps its direc
   ).toBe("~");
 });
 
+test("a chat image resolves from the same working folder as a file link", () => {
+  expect(
+    resolveMarkdownPreviewImageSource({
+      source: "../reports/board.png?v=2",
+      workspaceRoot,
+      markdownPath: "",
+    }),
+  ).toBe("/workspace/reports/board.png");
+});
+
 test.each([
   ["./图.png", "docs/案内/图.png"],
   ["../../images/logo.png", "images/logo.png"],

@@ -9,4 +9,5 @@ export function rotateRing(element: HTMLElement | SVGSVGElement, periodMs: numbe
   );
   spin.startTime = 0;
   onCleanup(() => spin.cancel());
+  return spin;
 }

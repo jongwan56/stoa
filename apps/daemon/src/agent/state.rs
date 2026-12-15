@@ -180,21 +180,35 @@ impl AgentRuntime {
         }
     }
 
-    pub(super) fn provider_title(&self) -> Option<&str> {
+    fn provider_agent(&self) -> Option<&Value> {
         self.provider_events
             .back()
             .map(|event| &event["agent"])
             .or_else(|| self.provider_state.as_ref().map(|state| &state["agent"]))
-            .and_then(|agent| agent["title"].as_str())
+    }
+
+    pub(super) fn provider_title(&self) -> Option<&str> {
+        self.provider_agent()?["title"].as_str()
     }
 
     /// Whether the Host's agent needs attention, as its latest state reported it.
     pub(super) fn provider_requires_attention(&self) -> Option<bool> {
-        self.provider_events
-            .back()
-            .map(|event| &event["agent"])
-            .or_else(|| self.provider_state.as_ref().map(|state| &state["agent"]))
-            .and_then(|agent| agent["requiresAttention"].as_bool())
+        self.provider_agent()?["requiresAttention"].as_bool()
+    }
+
+    pub(super) fn running_since(&self) -> Option<i64> {
+        if self.navigation_state() != AgentTurnState::Running {
+            return None;
+        }
+        let active = &self.provider_agent()?["activeTurn"];
+        if active["turnId"].as_str()? != self.turn_id.as_deref()? {
+            return None;
+        }
+        active["startedAt"]
+            .as_str()?
+            .parse::<jiff::Timestamp>()
+            .ok()
+            .map(|time| time.as_millisecond())
     }
 
     pub(super) fn navigation_state(&self) -> AgentTurnState {
@@ -352,6 +366,7 @@ impl AgentRuntime {
             stream_epoch: self.epoch,
             runtime_sequence: self.sequence,
             turn_id: self.navigation_turn_id(),
+            running_since: self.running_since(),
             state,
             completed_at: self
                 .last_outcome

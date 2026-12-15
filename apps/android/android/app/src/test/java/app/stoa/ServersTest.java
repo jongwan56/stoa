@@ -311,4 +311,12 @@ public class ServersTest {
         assertNull(Servers.openPaneLink(context, Uri.parse(Servers.APP_URL_SCHEME + "://open/extra?link=" + Uri.encode(target))));
         assertNull(Servers.openPaneLink(context, Uri.parse(Servers.APP_URL_SCHEME + "://open?link=" + Uri.encode(target) + "&x=1")));
     }
+
+    @Test public void deviceLinksOnlyRequestBrowsableAppsOrComposition() {
+        org.junit.Assert.assertEquals(Intent.ACTION_DIAL, StoaNativePlugin.appIntent("tel:123").getAction());
+        org.junit.Assert.assertEquals(Intent.ACTION_SENDTO, StoaNativePlugin.appIntent("sms:123").getAction());
+        org.junit.Assert.assertTrue(StoaNativePlugin.appIntent("slack://open").hasCategory(Intent.CATEGORY_BROWSABLE));
+        for (String url : new String[]{"smb://server/share", "afp://server/share", "nfs://server/share", "cifs://server/share", "intent://open", "javascript:alert(1)", "content://files", "file:///tmp/test", "data:text/html,x"})
+            org.junit.Assert.assertNull(StoaNativePlugin.appIntent(url));
+    }
 }

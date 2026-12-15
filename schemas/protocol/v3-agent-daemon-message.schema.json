@@ -799,6 +799,13 @@
           "format": "uuid",
           "type": "string"
         },
+        "runningSince": {
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "runtimeSequence": {
           "format": "uint64",
           "minimum": 0,
@@ -870,6 +877,13 @@
             {
               "type": "null"
             }
+          ]
+        },
+        "runningSince": {
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
           ]
         },
         "runtimeSequence": {

@@ -114,6 +114,7 @@ test("lists the client releases as links and leaves Host downloads to Host 추�
   expect(downloads.map((item) => item.getAttribute("download"))).toEqual(
     clients.map((item) => item.name),
   );
+  expect(container.textContent).toContain("Apple 공증");
   const dmg = link("Desktop 앱 · macOS (Apple Silicon)");
   expect(dmg.href).toBe(desktop.url);
 });

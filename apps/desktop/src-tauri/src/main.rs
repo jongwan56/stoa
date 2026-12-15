@@ -89,38 +89,105 @@ mod platform {
     const MAX_STREAM_FRAME: usize = TERMINAL_HEADER_LEN + TERMINAL_MAX_PAYLOAD;
 
     #[tauri::command]
-    fn external_url_open(url: String) -> Result<(), String> {
+    fn external_url_open(url: String, app_link: Option<bool>) -> Result<(), String> {
         #[cfg(windows)]
         let _operation = crate::diagnostics::windows::operation(2);
-        let parsed = external_url(&url)?;
+        let parsed = external_url(&url, app_link == Some(true))?;
         open_external_url(&parsed)
     }
 
-    fn external_url(url: &str) -> Result<url::Url, String> {
+    fn external_url(url: &str, app_link: bool) -> Result<url::Url, String> {
         let parsed = url::Url::parse(url).map_err(|_| "invalid URL".to_string())?;
-        // Web pages open in the browser and mail addresses in the mail app; nothing else, so a
-        // link never starts another app.
-        if !matches!(parsed.scheme(), "http" | "https" | "mailto") {
-            return Err("only web and mail links may be opened".into());
+        let scheme = parsed.scheme();
+        if matches!(scheme, "http" | "https" | "mailto") {
+            return Ok(parsed);
+        }
+        if !app_link
+            || scheme.len() < 2
+            || scheme.starts_with("ms-")
+            || scheme.starts_with("chrome-")
+            || matches!(
+                scheme,
+                "file"
+                    | "smb"
+                    | "afp"
+                    | "nfs"
+                    | "cifs"
+                    | "javascript"
+                    | "vbscript"
+                    | "data"
+                    | "blob"
+                    | "about"
+                    | "chrome"
+                    | "edge"
+                    | "moz-extension"
+                    | "resource"
+                    | "view-source"
+                    | "filesystem"
+                    | "content"
+                    | "intent"
+                    | "android-app"
+                    | "shell"
+                    | "command"
+                    | "powershell"
+                    | "search"
+                    | "search-ms"
+                    | "stoa"
+                    | "tauri"
+                    | "ipc"
+                    | "capacitor"
+            )
+            || url.contains(['\\', '\r', '\n', '\t'])
+            || url.to_ascii_lowercase().contains("%0a")
+            || url.to_ascii_lowercase().contains("%0d")
+        {
+            return Err("blocked external address".into());
         }
         Ok(parsed)
     }
 
     fn open_external_url(parsed: &url::Url) -> Result<(), String> {
         #[cfg(target_os = "macos")]
-        let status = std::process::Command::new("open")
-            .arg(parsed.as_str())
-            .status();
+        {
+            unsafe extern "C" {
+                fn stoa_open_external_url(address: *const std::ffi::c_char) -> std::ffi::c_int;
+            }
+            let address = std::ffi::CString::new(parsed.as_str()).map_err(|e| e.to_string())?;
+            // SAFETY: The URL is a live, NUL-terminated UTF-8 string for this synchronous call.
+            match unsafe { stoa_open_external_url(address.as_ptr()) } {
+                1 => Ok(()),
+                0 => Err("NO_HANDLER".into()),
+                _ => Err("the link could not be opened".into()),
+            }
+        }
         #[cfg(target_os = "windows")]
-        let status = std::process::Command::new("rundll32.exe")
-            .arg("url.dll,FileProtocolHandler")
-            .arg(parsed.as_str())
-            .status();
-        status
-            .map_err(|error| error.to_string())?
-            .success()
-            .then_some(())
-            .ok_or_else(|| "the default browser could not be opened".into())
+        {
+            use windows::{
+                Win32::UI::{
+                    Shell::{SE_ERR_NOASSOC, ShellExecuteW},
+                    WindowsAndMessaging::SW_SHOWNORMAL,
+                },
+                core::{HSTRING, PCWSTR, w},
+            };
+            let address = HSTRING::from(parsed.as_str());
+            // SAFETY: Both strings live through the call. No arguments or working directory.
+            let status = unsafe {
+                ShellExecuteW(
+                    None,
+                    w!("open"),
+                    &address,
+                    PCWSTR::null(),
+                    PCWSTR::null(),
+                    SW_SHOWNORMAL,
+                )
+            }
+            .0 as isize;
+            match status {
+                code if code == SE_ERR_NOASSOC as isize => Err("NO_HANDLER".into()),
+                33.. => Ok(()),
+                _ => Err("the link could not be opened".into()),
+            }
+        }
     }
 
     #[derive(Clone, Debug, Serialize)]
@@ -212,6 +279,7 @@ mod platform {
             "deepLinkV1",
             "agentLoopbackV1",
             "opaqueAgentCarrierV1",
+            "appLinkV1",
             "fileOpenV1",
             "localMediaV1",
             "localPreviewV1",
@@ -240,7 +308,7 @@ mod platform {
             .map(|config| config.daemon_id);
         Ok(NativeEnvironment {
             protocol_major: 2,
-            protocol_minor: 17,
+            protocol_minor: 18,
             shell_version: env!("STOA_DESKTOP_VERSION"),
             platform: if cfg!(target_os = "macos") {
                 "macos"
@@ -801,18 +869,36 @@ mod platform {
         use super::*;
 
         #[test]
-        fn external_links_only_allow_web_and_mail_schemes() {
+        fn external_links_require_explicit_app_dispatch() {
             assert_eq!(
-                external_url("https://example.com/path").unwrap().scheme(),
+                external_url("https://example.com/path", false)
+                    .unwrap()
+                    .scheme(),
                 "https"
             );
             assert_eq!(
-                external_url("mailto:someone@example.com").unwrap().scheme(),
+                external_url("mailto:someone@example.com", false)
+                    .unwrap()
+                    .scheme(),
                 "mailto"
             );
-            assert!(external_url("file:///etc/passwd").is_err());
-            assert!(external_url("vscode://file/etc/passwd").is_err());
-            assert!(external_url("javascript:alert(1)").is_err());
+            assert!(external_url("vscode://file/etc/passwd", true).is_ok());
+            for address in [
+                "file:///etc/passwd",
+                "javascript:alert(1)",
+                "smb://server/share",
+                "afp://server/share",
+                "nfs://server/share",
+                "cifs://server/share",
+                "intent://example",
+                "shell:AppsFolder",
+                "data:text/html,x",
+                "ms-settings:",
+            ] {
+                assert!(external_url(address, true).is_err());
+            }
+            assert!(external_url("vscode://file/etc/passwd", false).is_err());
+            assert!(external_url("javascript:alert(1)", false).is_err());
         }
 
         #[test]

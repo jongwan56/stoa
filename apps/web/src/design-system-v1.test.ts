@@ -240,10 +240,6 @@ describe("design system v1 baseline", () => {
       "inset 0 0 0 1px #18181b1a, 0 1px 2px #18181b0d",
       "inset 0 0 0 1px #ffffff1a, 0 1px 2px #00000066",
     ]);
-    expect(tokenValues("elevation-tree-selection")).toEqual([
-      "inset 0 0 0 1px #18181b0f",
-      "inset 0 0 0 1px #ffffff0f",
-    ]);
     expect(token("motion-instant")).toBe("100ms");
     expect(token("motion-fast")).toBe("150ms");
     expect(token("motion-standard")).toBe("150ms");
@@ -255,7 +251,7 @@ describe("design system v1 baseline", () => {
   });
 
   test("keeps control and raised selection edges inside their layout boxes", () => {
-    const violations = ["button", "control", "tab", "tree-selection"].flatMap((role) => {
+    const violations = ["button", "control", "tab"].flatMap((role) => {
       const name = `elevation-${role}`;
       const values = tokenValues(name);
       expect(values, name).toHaveLength(2);

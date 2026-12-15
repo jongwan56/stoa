@@ -142,7 +142,7 @@ describe("version notices", () => {
     );
     expect(hostMaintenanceLabel(versions({}), "a")).toBeNull();
     expect(hostUpdateNote(versions({}), "a")).toBe(
-      "Host의 Stoa가 최신 버전이 아닙니다(0.2.315, 최신 0.2.316). 곧 자동으로 업데이트됩니다.",
+      "Host의 Stoa가 최신 버전이 아닙니다(0.2.315, 최신 0.2.316).",
     );
     expect(hostUpdateNote(versions({ version: "0.2.316", update: "current" }), "a")).toBeNull();
     expect(hostUpdateNote(versions({}), "b")).toBeNull();

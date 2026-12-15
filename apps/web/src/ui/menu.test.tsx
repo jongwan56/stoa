@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { mount, signal } from "@stoa/view";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { Button } from "./button";
 import {
   ContextMenu,
@@ -184,4 +184,38 @@ test("a context menu opens at the point of a secondary click", async () => {
   document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
   await frames();
   expect(document.querySelector('[role="menu"]')).toBeNull();
+});
+
+test("a held touch opens the context menu, and lifting that finger does not press the trigger", async () => {
+  show(() => (
+    <ContextMenu>
+      <ContextMenuTrigger>{(trigger) => <div {...trigger} id="surface" />}</ContextMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem>Copy</DropdownMenuItem>
+      </DropdownMenuContent>
+    </ContextMenu>
+  ));
+  const surface = document.getElementById("surface") as HTMLElement;
+  const touch = (type: string) => {
+    const event = new TouchEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      touches: type === "touchstart" ? [{ clientX: 5, clientY: 5 } as Touch] : [],
+    });
+    surface.dispatchEvent(event);
+    return event;
+  };
+  vi.useFakeTimers();
+  try {
+    touch("touchstart");
+    vi.advanceTimersByTime(200);
+    expect(touch("touchend").defaultPrevented, "a tap stays a tap").toBe(false);
+    touch("touchstart");
+    vi.advanceTimersByTime(600);
+    expect(touch("touchend").defaultPrevented).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+  await frames();
+  expect(document.querySelector('[role="menu"]')).not.toBeNull();
 });

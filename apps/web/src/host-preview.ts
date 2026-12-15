@@ -1,8 +1,8 @@
-import type { WebLinkTarget } from "@stoa/agent-core/external-link";
+import { appAddress, type WebLinkTarget } from "@stoa/agent-core/external-link";
 import { signal } from "@stoa/view";
 import { text } from "@/i18n/text";
 import { api, type HostPreviewSession } from "./api";
-import { inNativeShell, openExternalUrl } from "./native-bridge";
+import { inNativeShell, openAppLink, openExternalUrl } from "./native-bridge";
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 
@@ -197,6 +197,14 @@ export async function openHostLink(
   paneId?: string,
   target?: WebLinkTarget,
 ): Promise<void> {
+  if (appAddress(url)) {
+    try {
+      await openAppLink(url);
+    } catch (error) {
+      reportLinkError(error);
+    }
+    return;
+  }
   const parsed = parseWebAddress(url);
   const config = activeConfig.peek();
   const where = target ?? config?.linkTarget() ?? "pane";
@@ -211,7 +219,7 @@ export async function openHostLink(
       config?.openWebPane(daemonId, paneId, parsed.href)
     )
       return;
-    await openExternalUrl(url);
+    await openExternalUrl(url).catch(reportLinkError);
     return;
   }
   if (!config) return;

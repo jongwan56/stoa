@@ -48,10 +48,12 @@ with no bridge, is a normal environment with no capabilities. Window chrome foll
   - Android's system limits on plain HTTP apply; Host previews use the HTTPS gateway.
   - A page that needs pop-up windows or downloads can be opened with **Open in external browser**.
     Stoa dialogs appear above the child WebView.
-- External links open `http` and `https` in the OS default browser and `mailto` in the default mail
-  app; other schemes are not opened, so a single link cannot launch another app. Desktop uses
-  `external_url_open`, Android `window.open(url, "_system")`, and a browser passes `mailto` to
-  `location.assign`.
+- Web and mail links use the browser and mail app. A pressed device link shows the actual
+  address for confirmation before handing it to the operating system. A plain phone number
+  opens the dialer directly. Web opens a separate browsing context, Desktop uses `external_url_open`
+  with `appLink`, and Android uses `openAppLink` with a dial, compose or browsable view intent.
+  The native handlers reject file and network share addresses, script, internal and intent payloads. File links stay on the Host.
+  The Web reports a missing handler only when the platform identifies that failure.
 
 ## Bridge handshake
 
@@ -63,7 +65,7 @@ checking the handshake's capabilities or platform. The first call is a side-effe
 ```ts
 interface NativeEnvironment {
   protocolMajor: number;      // 2
-  protocolMinor: number;      // Desktop 14, Android 10; informational
+  protocolMinor: number;      // Desktop 18, Android 11; informational
   shellVersion: string;
   platform: "macos" | "windows" | "android";
   appOrigin: string;
@@ -94,6 +96,7 @@ interface NativeEnvironment {
 | `terminalIpcV1` | macOS, Windows | Terminal IPC to this computer's Daemon ([Terminal](terminal.md)) |
 | `agentLoopbackV1` | macOS, Windows | Agent direct carrier to the local Daemon ([Agent transport](agent-transport.md)) |
 | `opaqueAgentCarrierV1` | macOS, Windows | The Agent carrier checks only the routing header and passes the rest to the Daemon unchanged |
+| `appLinkV1` | macOS, Windows, Android | Open a pressed device link after checking its scheme |
 | `fileOpenV1` | macOS, Windows | Open a file of this computer's Host in its default app, or show it in the file manager ([File downloads](file-downloads.md)) |
 | `localMediaV1` | macOS, Windows | Stream playable video and audio files of this computer's Host directly from disk via `host_media_open`/`host_media_close` and the `stoa-media` protocol ([File downloads](file-downloads.md#video-audio-image-and-pdf-local-preview)) |
 | `localPreviewV1` | macOS, Windows | Extends `localMediaV1` to all local binary file previews: images over `stoa-media` (`img-src`), file size in `host_media_open`, and bounded PDF range reads over base64 IPC (`host_media_read`) ([File downloads](file-downloads.md#video-audio-image-and-pdf-local-preview)) |

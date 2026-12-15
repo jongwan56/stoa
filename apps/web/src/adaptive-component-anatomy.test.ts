@@ -93,16 +93,11 @@ describe("adaptive component anatomy", () => {
     expect(tabStrip).toContain(
       'id === activeId() ? "active z-10 text-foreground" : "hover:text-foreground"',
     );
-    expect(styles).toMatch(
-      /\.tab-item::before,\s*\.tab-item:has\(> \[data-waiting-on-user\]\)::after\s*\{[^}]*inset: 2px 0;/,
-    );
-    for (const selector of [
-      ".tab-item:has(> [data-waiting-on-user])",
-      ".tree-row[data-waiting-on-user]",
-    ]) {
-      const rule = styles.split(`${selector} {`)[1]?.split("}")[0];
-      expect(rule, selector).toMatch(/@apply\s+[^;]*\btext-foreground\b/);
-    }
+    expect(styles).toMatch(/\.tab-item::before\s*\{[^}]*inset: 2px 0;/);
+    // A Tab waiting on the user takes the full ink; its state icon, not a fill, says why.
+    const waiting = styles.split(".tab-item:has(> [data-waiting-on-user]) {")[1]?.split("}")[0];
+    expect(waiting).toMatch(/@apply\s+[^;]*\btext-foreground\b/);
+    expect(styles).not.toContain("warning-surface);\n  @apply text-foreground");
     expect(styles).toContain(
       ".tab-item.active::before {\n  background: var(--surface);\n  box-shadow: var(--elevation-tab);",
     );
@@ -135,16 +130,16 @@ describe("adaptive component anatomy", () => {
 
   test("bounds the compact and coarse-pointer tree menus' touch reach by the same height as their rows", () => {
     expect(styles).toMatch(
-      /\[data-tree-surface="rail"\]\s*\{[^}]*--tree-row-height:\s*--spacing\(7\);/,
+      /\[data-tree-surface="rail"\]\s*\{[^}]*--tree-row-height:\s*--spacing\(8\);/,
     );
     expect(styles).toMatch(
-      /\[data-tree-surface="drawer"\]\s*\{[^}]*--tree-row-height:\s*--spacing\(9\);/,
+      /\[data-tree-surface="drawer"\]\s*\{[^}]*--tree-row-height:\s*--spacing\(11\);/,
     );
     expect(styles).toMatch(
       /\[data-tree-surface="drawer"\] \.touch-hit::after\s*\{\s*inset-block:\s*calc\(50% - var\(--tree-row-height\) \/ 2\);\s*\}/,
     );
     expect(styles).toMatch(
-      /@media \(pointer: coarse\)\s*\{\s*\[data-tree-surface="rail"\]\s*\{\s*--tree-row-height:\s*--spacing\(9\);\s*\}\s*\[data-tree-surface="rail"\] \.touch-hit::after\s*\{\s*inset-block:\s*calc\(50% - var\(--tree-row-height\) \/ 2\);\s*\}\s*\}/,
+      /@media \(pointer: coarse\)\s*\{\s*\[data-tree-surface="rail"\]\s*\{\s*--tree-row-height:\s*--spacing\(11\);\s*\}\s*\[data-tree-surface="rail"\] \.touch-hit::after\s*\{\s*inset-block:\s*calc\(50% - var\(--tree-row-height\) \/ 2\);\s*\}\s*\}/,
     );
   });
 
@@ -156,7 +151,7 @@ describe("adaptive component anatomy", () => {
 
   test("keeps coarse-pointer desktop Tab close and unfocused Pane actions quiet", () => {
     expect(styles).toMatch(
-      /@media \(pointer: coarse\)\s*\{\s*\.tree-item\.navigation-action-row,\s*\.tab-item:is\(\.active,\s*:has\(:focus-visible\),\s*:has\(\.tab-close-overlay button\[aria-busy="true"\]\)\)\s*>\s*\.navigation-action-row\s*\{\s*@apply navigation-actions-inline;\s*\}\s*\}/,
+      /@media \(pointer: coarse\)\s*\{\s*\.tree-item\.navigation-action-row:not\(\.tree-pane > :not\(:has\(> \[data-selected="true"\]\)\)\),\s*\.tab-item:is\(\.active,\s*:has\(:focus-visible\),\s*:has\(\.tab-close-overlay button\[aria-busy="true"\]\)\)\s*>\s*\.navigation-action-row\s*\{\s*@apply navigation-actions-inline;\s*\}\s*\}/,
     );
     expect(styles).toMatch(
       /@media \(pointer: coarse\)\s*\{\s*\.pane-unfocused:not\(:focus-within\)\s*\.pane-header-actions\s*>\s*:not\(\.pane-host-update-button,\s*\[aria-busy="true"\],\s*\[aria-expanded="true"\]\)\s*\{\s*display:\s*none;\s*\}\s*\.pane-unfocused:not\(:focus-within\) \.pane-muted-title-indicator\s*\{\s*display:\s*inline-flex;\s*\}\s*\}/,

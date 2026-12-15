@@ -14,6 +14,7 @@ fn state(
     state: AgentTurnState,
 ) -> AgentDaemonMessage {
     AgentDaemonMessage::TurnState {
+        running_since: None,
         completed_at: None,
         pane_id: pane,
         stream_epoch: epoch,

@@ -2,6 +2,7 @@
 // The compact layout: its header, drawers, Pane selection, menus and page swipes.
 
 import { expect, test, vi } from "vitest";
+import { text } from "@/i18n/text";
 import { api } from "./api";
 import { act } from "./test-support/act";
 import {
@@ -174,7 +175,8 @@ function navigationRows(surface: Element) {
       current: row.getAttribute("aria-current"),
       openTab: row.getAttribute("data-open-tab"),
       selected: row.getAttribute("data-selected"),
-      waiting: row.hasAttribute("data-waiting-on-user"),
+      attention: row.getAttribute("data-attention"),
+      reason: row.querySelector('[data-slot="attention-word"]')?.textContent ?? null,
       typography: [...row.classList].filter((name) => /(?:^|:)(?:text|font)-/.test(name)),
       icon: icon && {
         provider: icon.getAttribute("data-provider-icon"),
@@ -241,9 +243,10 @@ test("the drawer and rail show the same ordered navigation rows in both views", 
     control.receive({
       type: "agentStatuses",
       statuses: [
-        { paneId: "p1", state: "completed" },
+        { paneId: "p1", state: "failed" },
         { paneId: "p4", state: "running" },
         { paneId: "p2", state: "running", pendingQuestion: true },
+        { paneId: "p5", state: "interrupted" },
       ],
     });
     control.receive(
@@ -264,8 +267,8 @@ test("the drawer and rail show the same ordered navigation rows in both views", 
     );
     expect(filters).toHaveLength(2);
     const progress = required(filters[1]);
-    expect(progress.getAttribute("aria-label")).toBe("진행 중 3개");
-    expect(progress.getAttribute("aria-description")).toBe("읽지 않음 2개");
+    expect(progress.getAttribute("aria-label")).toBe("진행 중 4개");
+    expect(progress.getAttribute("aria-description")).toBe("읽지 않음 3개");
     const tree = () => navigationRows(required(surface.querySelector(".workspace-tree")));
     const all = tree();
     await act(async () => progress.click());
@@ -289,10 +292,17 @@ test("the drawer and rail show the same ordered navigation rows in both views", 
     "workspace",
     "empty",
   ]);
-  expect(rail.all.some(({ waiting }) => waiting)).toBe(true);
+  expect(rail.all.some(({ attention }) => attention === "question")).toBe(true);
   expect(rail.all.some(({ command }) => command === "cargo")).toBe(true);
   expect(rail.all.some(({ selected }) => selected === "true")).toBe(true);
-  expect(rail.flat.map(({ id }) => id)).toEqual(["p2", "p1", "p4"]);
+  expect(rail.flat.map(({ id }) => id)).toEqual(["p2", "p1", "p5", "p4"]);
+  // A progress row leads its caption with why it waits on the user, in words.
+  expect(rail.flat.map(({ reason }) => reason)).toEqual([
+    text("shell.attention.needsAnswer"),
+    text("connection.agentStatus.states.failed"),
+    text("connection.agentStatus.states.interrupted"),
+    null,
+  ]);
 
   await resizeCompact(true);
   await clickAnywhere(".mobile-brand-trigger");

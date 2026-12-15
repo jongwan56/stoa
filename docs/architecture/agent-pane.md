@@ -282,9 +282,17 @@ The parser uses `markdown-it` 15.0.3 under the npm alias `markdown-it-renderer`,
   code whose whole content matches (`recognizedLink`). An image sharing a paragraph with other content
   is drawn inline at line height. An explicit file link with spaces (`[File](</tmp/My Report.md>)`)
   opens a file Pane.
-- Links open only web addresses, `mailto` and Host files or folders. Other schemes (`vscode://` …)
-  and links with nowhere to go are drawn in body color with a faint dotted underline, showing the
-  address in a tooltip and **Copy link** in the context menu.
+- Written links resolve from the Markdown file's folder or the conversation working directory.
+  Parent paths may leave that directory. Images use the same base. Local addresses drop the query
+  before decoding, so encoded question marks and hashes stay in the filename. A heading fragment
+  scrolls within the rendered answer or opens another Markdown file at the heading's source line.
+  An authored path opens exactly where written. Inferred file names prefer an exact match and
+  accept a single suffix match. Plain text and inline code keep literal percent escapes.
+- Web and mail links retain their browser and mail choices. Device app links offer open and copy,
+  with a separate Host file choice for VS Code file addresses. Stoa asks before handing an app
+  address to the device except for plain dialer numbers. A blocked address is copyable and has a
+  dotted underline. Hovering never launches an app.
+
 - A file link's context menu offers **Open in Stoa** (for HTML, the Browser Pane and **Open
   source**), **Open in default app** and revealing in Finder or Explorer when the Desktop app runs on
   that Host's computer, and **Copy path**. A link naming only a file is looked up on the Host after a

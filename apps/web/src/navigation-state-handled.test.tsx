@@ -206,7 +206,7 @@ test("progress keeps read work in one flat list across layouts", async () => {
     ),
   });
   const now = Date.now();
-  const completedAt = now - 120_000;
+  const completedAt = now - 15 * 60_000;
   const control = controlSocket();
   await act(async () =>
     control.receive({
@@ -219,7 +219,7 @@ test("progress keeps read work in one flat list across layouts", async () => {
           pendingQuestionSince: now - 3_600_000,
         },
         { paneId: "p2", state: "completed", completionKey: "k2", completedAt, read: false },
-        { paneId: "p3", state: "running", runningSince: now },
+        { paneId: "p3", state: "running", runningSince: now - 7 * 60_000 },
       ],
     }),
   );
@@ -246,10 +246,10 @@ test("progress keeps read work in one flat list across layouts", async () => {
   expect(panes(rail)).toEqual(["p1", "p2", "p3"]);
   expect(progressPill.querySelector('[data-slot="attention-dot"]')).toBeNull();
   const rowText = (id: string) => rail.querySelector(`[data-pane-row-id="${id}"]`)?.textContent;
-  expect(rowText("p1")).toContain("1시간 전");
+  expect(rowText("p1")).toContain("1시간째 대기");
   expect(rowText("p2")).toContain("Workspace A");
-  expect(rowText("p2")).toContain("2분 전");
-  expect(rowText("p3")).toContain("방금");
+  expect(rowText("p2")).toContain("15분 전");
+  expect(rowText("p3")).toContain("7분째");
   expect(window.localStorage.getItem("stoa.sidebar.filter")).toBe("progress");
   const next = required(
     rail.querySelector<HTMLButtonElement>('[aria-label="다음 확인할 에이전트"]'),
@@ -264,7 +264,7 @@ test("progress keeps read work in one flat list across layouts", async () => {
       status: { paneId: "p2", state: "completed", completionKey: "k2", completedAt, read: true },
     }),
   );
-  expect(rowText("p2")).toContain("2분 전");
+  expect(rowText("p2")).toContain("15분 전");
   expect(progressPill.getAttribute("aria-description")).toBe("읽지 않음 1개");
   expect(panes(rail)).toEqual(["p1", "p3", "p2"]);
   expect(progressPill.getAttribute("aria-pressed")).toBe("true");

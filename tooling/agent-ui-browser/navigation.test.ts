@@ -18,7 +18,11 @@ async function expectTreeActionsAligned(page: Page, scope: string) {
     .evaluate((tree) =>
       [".workspace-heading", ".tree-tab > .tree-item", ".tree-tab .tree-pane > .tree-item"].map(
         (level) => {
-          const button = tree.querySelector(`${level} .tree-actions > :last-child button`);
+          // On touch only the open Pane's row shows its menu among Pane rows; a mouse reveals every
+          // row's actions on hover.
+          const actions = [...tree.querySelectorAll(`${level} .tree-actions`)];
+          const shown = actions.find((element) => getComputedStyle(element).opacity !== "0");
+          const button = (shown ?? actions[0])?.querySelector(":scope > :last-child button");
           if (!button) throw new Error(`Missing end action in ${level}`);
           const row = button.closest(".tree-item");
           const target = row?.querySelector(".tree-target");
@@ -34,7 +38,7 @@ async function expectTreeActionsAligned(page: Page, scope: string) {
       ),
     );
   expect(new Set(actions.map(({ center }) => center)).size).toBe(1);
-  expect(actions.map(({ inset }) => inset)).toEqual([0, 0, 4]);
+  expect(actions.map(({ inset }) => inset)).toEqual([0, 0, 0]);
 }
 
 for (const profile of selectedProfiles().filter(({ touch }) => !touch)) {
@@ -93,18 +97,18 @@ for (const profile of selectedProfiles().filter(({ touch }) => !touch)) {
             weight,
           );
         }
+        // No group fills: the open Pane's row is the rail's one raised white sheet.
         const fills = await firstWorkspace.evaluate((workspace) =>
           [
             workspace,
             workspace.querySelector(".tree-tab"),
-            workspace.querySelector(".tree-pane .tree-target"),
+            workspace.querySelector('.tree-pane .tree-target[data-selected="true"]'),
           ].map((element) => {
             if (!element) throw new Error("Missing navigation level");
             return getComputedStyle(element).backgroundColor;
           }),
         );
-        expect(new Set(fills).size).toBe(3);
-        expect(fills).not.toContain("rgba(0, 0, 0, 0)");
+        expect(fills).toEqual(["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"]);
         if (scenario === "many") {
           const workspaceTitle = await workspaceRow.locator("[data-identity-title]").innerText();
           const tabTitle = tabRow.locator("[data-identity-title]");
@@ -182,30 +186,35 @@ for (const profile of selectedProfiles().filter(({ name }) => name === "tablet")
             '[data-slot="drawer-content"][data-side="left"]',
           );
           const term = drawer?.querySelector<HTMLElement>(".terminal-activity");
-          const menu = term
-            ?.closest<HTMLElement>(".tree-item")
-            ?.querySelector<HTMLElement>(".tree-actions button");
-          if (!drawer || !term || !menu) throw new Error("Missing drawer terminal row");
-          const drawerBox = drawer.getBoundingClientRect();
+          const termRow = term?.closest<HTMLElement>(".tree-item");
+          const heading = drawer?.querySelector<HTMLElement>(".workspace-heading");
+          const menu = heading?.querySelector<HTMLElement>(".tree-actions button");
+          if (!drawer || !term || !termRow || !heading || !menu)
+            throw new Error("Missing drawer rows");
           const termBox = term.getBoundingClientRect();
+          const headingBox = heading.getBoundingClientRect();
           const afterStyle = getComputedStyle(menu, "::after");
           const insideTerm = document.elementFromPoint(
             termBox.right - 2,
             termBox.top + termBox.height / 2,
           );
-          const inRightGutter = document.elementFromPoint(
-            drawerBox.right - 2,
-            termBox.top + termBox.height / 2,
+          const atRowEnd = document.elementFromPoint(
+            headingBox.right - 2,
+            headingBox.top + headingBox.height / 2,
           );
           return {
-            insideTermHitsMenu: Boolean(insideTerm?.closest(".tree-actions")),
-            rightGutterHitsMenu: inRightGutter === menu,
+            // A Pane row that is not open shows no action; its menu opens with a held touch.
+            termMenuShown:
+              getComputedStyle(termRow.querySelector(".tree-actions") as Element).opacity !== "0",
+            insideTermHitsRow: insideTerm?.closest(".tree-target") === termRow.firstElementChild,
+            rowEndHitsMenu: atRowEnd === menu,
             touchWidth: Math.round(Number.parseFloat(afterStyle.width)),
           };
         });
         expect(drawerHit).toEqual({
-          insideTermHitsMenu: false,
-          rightGutterHitsMenu: true,
+          termMenuShown: false,
+          insideTermHitsRow: true,
+          rowEndHitsMenu: true,
           touchWidth: 44,
         });
       });
@@ -221,14 +230,14 @@ for (const profile of selectedProfiles().filter(({ name }) => name === "tablet")
       await page.locator('[data-pane-id][data-pane-visible="true"]').first().waitFor();
       await page.evaluate(() => document.fonts.ready);
 
-      // Rail rows match the 36px compact drawer rhythm with only the ⋮ menu visible.
+      // Rail rows match the 44px compact drawer rhythm with only the ⋮ menu visible.
       expect(await page.locator(".workspace-sidebar .tree-close").count()).toBe(0);
       expect(await page.locator(".workspace-sidebar .tree-handle").count()).toBe(0);
       const railRowHeight = await page
         .locator(".workspace-sidebar .tree-target")
         .first()
         .evaluate((el) => Math.round(el.getBoundingClientRect().height));
-      expect(railRowHeight).toBe(36);
+      expect(railRowHeight).toBe(44);
       await expectTreeActionsAligned(page, ".workspace-sidebar");
 
       // Only the active Tab reserves inline space for its close button; inactive Tabs stay clean.
@@ -343,13 +352,38 @@ for (const profile of selectedProfiles().filter(({ name }) => name === "tablet")
       await page.getByRole("button", { name: "터미널 패널 2 메뉴" }).tap();
       await page.getByRole("menuitem", { name: "좌우 분할" }).waitFor();
       await page.getByRole("menuitem", { name: "패널 닫기" }).waitFor();
+      await page.keyboard.press("Escape");
+      await page.getByRole("menuitem").first().waitFor({ state: "detached" });
+
+      // A Pane row that is not open shows no menu; a held touch opens it and lifting the finger
+      // leaves the row unopened.
+      const paneId = await page
+        .locator('.workspace-sidebar .tree-pane:has(.tree-target[data-selected="false"])')
+        .first()
+        .getAttribute("data-pane-row-id");
+      // The same row throughout, whatever its selection becomes.
+      const background = page.locator(
+        `.workspace-sidebar [data-pane-row-id="${paneId}"] .tree-target`,
+      );
+      const actions = background.locator("xpath=../div[contains(@class,'tree-actions')]");
+      expect(await actions.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
+      const box = await background.boundingBox();
+      if (!box) throw new Error("Missing background Pane row");
+      const touch = await context.newCDPSession(page);
+      const point = { x: box.x + box.width / 3, y: box.y + box.height / 2 };
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+      await page.getByRole("menuitem").first().waitFor();
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await page.waitForTimeout(300);
+      expect(await page.getByRole("menuitem").count()).toBeGreaterThan(0);
+      expect(await background.getAttribute("data-selected")).toBe("false");
     } finally {
       await browser.close();
     }
   });
 }
 
-for (const profile of selectedProfiles().filter(({ name }) => name !== "tablet")) {
+for (const profile of selectedProfiles()) {
   test("sidebar views fit and switch between tree and flat list", async () => {
     const browser = await chromium.launch();
     try {
@@ -357,7 +391,8 @@ for (const profile of selectedProfiles().filter(({ name }) => name !== "tablet")
         ["ko-KR", shellKo],
         ["en-US", shellEn],
       ] as const) {
-        for (const width of profile.touch ? [0] : [240, 300, 420]) {
+        const drawer = profile.name === "phone";
+        for (const width of drawer ? [0] : [240, 300, 420]) {
           const context = await browser.newContext({ ...contextOptions(profile), locale });
           if (width)
             await context.addInitScript(
@@ -366,20 +401,25 @@ for (const profile of selectedProfiles().filter(({ name }) => name !== "tablet")
             );
           const page = await context.newPage();
           await page.goto(new URL("/?navigationFixtures=many", suiteBase()).href);
-          const scope = profile.touch ? '[data-slot="drawer-content"]' : ".workspace-sidebar";
-          if (profile.touch)
-            await page.getByRole("button", { name: shell.mobile.switchWorkspace }).tap();
+          const scope = drawer ? '[data-slot="drawer-content"]' : ".workspace-sidebar";
+          if (drawer) await page.getByRole("button", { name: shell.mobile.switchWorkspace }).tap();
           const views = page.locator(`${scope} .sidebar-views`).first();
           await views.waitFor();
           await page.evaluate(() => document.fonts.ready);
           const buttons = views.locator("button[aria-pressed]");
-          const fits = await views.evaluate(
-            (el) =>
-              el.scrollWidth <= el.clientWidth &&
+          // The track holds both views whole, and Next attention sits clear of it; its touch reach
+          // may extend past the switch into the gap and the rail's gutter.
+          const fits = await views.evaluate((el) => {
+            const track = el.firstElementChild as HTMLElement;
+            const next = el.querySelector(":scope > button");
+            return (
+              track.scrollWidth <= track.clientWidth &&
+              (!next || next.getBoundingClientRect().left >= track.getBoundingClientRect().right) &&
               [...el.querySelectorAll(".truncate")].every(
                 (label) => label.scrollWidth <= label.clientWidth,
-              ),
-          );
+              )
+            );
+          });
           expect({ locale, width, fits }).toEqual({ locale, width, fits: true });
           const list = page.locator(`${scope} .workspace-list`).first();
           await list.evaluate((el) => {

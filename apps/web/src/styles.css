@@ -36,9 +36,6 @@
   --font-code: "Sarasa Term K Nerd Font", ui-monospace, SFMono-Regular, Consolas, monospace;
   font-family: var(--font-ui);
   --background: #f2f2f3;
-  --tree-workspace: #e9e9ea;
-  --tree-active-tab: #dfdfe0;
-  --tree-selection: #f0f0f1;
   --brand-surface: #eaf2ff;
   --foreground: #18181b;
   --surface: #ffffff;
@@ -58,7 +55,7 @@
   --link: #1473e6;
   --success: #008635;
   --warning: #b54605;
-  --danger: #d92d29;
+  --danger: #c92a26;
   --status-merged: #7347af;
   --focus: #1473e6;
   --tooltip: #18181b;
@@ -89,7 +86,6 @@
   --elevation-tab: inset 0 0 0 1px #18181b12, 0 1px 2px #18181b14;
   --elevation-button: 0 1px 2px #18181b29, inset 0 1px 0 #ffffff1f;
   --elevation-control: inset 0 0 0 1px #18181b1a, 0 1px 2px #18181b0d;
-  --elevation-tree-selection: inset 0 0 0 1px #18181b0f;
   /* Desktop controls are compact 8px rounded rectangles at 13px; compact and touch screens get
      pill-shaped, touch-sized controls at 15px, the way their platforms draw them. */
   --control-radius: 0.5rem;
@@ -130,9 +126,6 @@
 .dark {
   color-scheme: dark;
   --background: #0e0e10;
-  --tree-workspace: #18181a;
-  --tree-active-tab: #242426;
-  --tree-selection: #2e2e32;
   --brand-surface: #172338;
   --foreground: #ececee;
   --surface: #18181b;
@@ -174,7 +167,6 @@
   --elevation-tab: inset 0 0 0 1px #ffffff14, 0 1px 2px #00000099;
   --elevation-button: 0 1px 2px #00000099, inset 0 1px 0 #ffffff26;
   --elevation-control: inset 0 0 0 1px #ffffff1a, 0 1px 2px #00000066;
-  --elevation-tree-selection: inset 0 0 0 1px #ffffff0f;
   --syntax-keyword: #c9a7f5;
   --syntax-comment: #9ca8bb;
   --syntax-string: #9fd1aa;
@@ -829,12 +821,10 @@ html:not([data-client="desktop"], [data-client="android"]) :where(:not([data-age
 .tab-item {
   --tab-overlay-base: var(--background);
   --tab-overlay-fill: transparent;
-  --tab-overlay-tint: transparent;
 }
 /* A Tab takes clicks across its 36px row and draws its 32px capsule inside it: the hover fill, the
    raised active sheet, keyboard focus and a Pane drop target all paint on that capsule. */
-.tab-item::before,
-.tab-item:has(> [data-waiting-on-user])::after {
+.tab-item::before {
   content: "";
   position: absolute;
   inset: 2px 0;
@@ -848,12 +838,7 @@ html:not([data-client="desktop"], [data-client="android"]) :where(:not([data-age
     box-shadow var(--motion-standard) var(--motion-ease-standard);
 }
 .tab-item:has(> [data-waiting-on-user]) {
-  --tab-overlay-tint: var(--warning-surface);
   @apply text-foreground;
-}
-.tab-item:has(> [data-waiting-on-user])::after {
-  z-index: -2;
-  background-color: var(--tab-overlay-tint);
 }
 /* Hover rules stay behind `(hover: hover)`: a tap on a touch screen leaves the element hovered until
    the next tap elsewhere, which would leave a fill behind. */
@@ -896,7 +881,6 @@ html:not([data-client="desktop"], [data-client="android"]) :where(:not([data-age
 }
 .tab-close-overlay {
   --navigation-fade-base: var(--tab-overlay-base);
-  --navigation-fade-tint: var(--tab-overlay-tint);
   --navigation-fade-feedback: var(--tab-overlay-fill);
   --navigation-fade-width: var(--spacing-3);
 }
@@ -943,7 +927,6 @@ html:not([data-client="desktop"], [data-client="android"]) :where(:not([data-age
   background:
     linear-gradient(var(--surface-muted), var(--surface-muted)) padding-box,
     linear-gradient(var(--tab-overlay-fill), var(--tab-overlay-fill)) border-box,
-    linear-gradient(var(--tab-overlay-tint), var(--tab-overlay-tint)) border-box,
     linear-gradient(var(--tab-overlay-base), var(--tab-overlay-base)) border-box;
 }
 .tab-pane-icon + .tab-pane-icon {
@@ -984,11 +967,6 @@ html:not([data-client="desktop"], [data-client="android"]) :where(:not([data-age
       to right,
       transparent,
       var(--navigation-fade-feedback, transparent) var(--navigation-fade-width, var(--spacing-6))
-    ),
-    linear-gradient(
-      to right,
-      transparent,
-      var(--navigation-fade-tint, transparent) var(--navigation-fade-width, var(--spacing-6))
     ),
     linear-gradient(
       to right,
@@ -1035,79 +1013,59 @@ html:not([data-client="desktop"], [data-client="android"]) :where(:not([data-age
     min-inline-size: var(--navigation-action-slot-size, var(--size-touch-target));
   }
 }
+/* On touch, a Pane row in the rail or drawer that is not open keeps its menu as the overlay a mouse
+   reveals on hover: out of sight and out of the way of a tap, which opens the same menu with a long
+   press, yet still reached by keyboard focus and assistive technology. Its title keeps the row's
+   width. */
 @media (pointer: coarse) {
-  .tree-item.navigation-action-row,
+  .tree-item.navigation-action-row:not(.tree-pane > :not(:has(> [data-selected="true"]))),
   .tab-item:is(.active, :has(:focus-visible), :has(.tab-close-overlay button[aria-busy="true"]))
     > .navigation-action-row {
     @apply navigation-actions-inline;
   }
 }
-.navigation-action-row:is([data-tree-surface="drawer"], [data-tree-surface="sheet"]) {
+@media not (pointer: coarse) {
+  .navigation-action-row[data-tree-surface="drawer"] {
+    @apply navigation-actions-inline;
+  }
+}
+.navigation-action-row[data-tree-surface="sheet"] {
   @apply navigation-actions-inline;
 }
 
 [data-tree-surface="rail"] {
-  --tree-row-height: --spacing(7);
+  --tree-row-height: --spacing(8);
 }
 [data-tree-surface="drawer"] {
-  --tree-row-height: --spacing(9);
-  --navigation-action-slot-size: var(--tree-row-height);
+  --tree-row-height: --spacing(11);
+  --navigation-action-slot-size: --spacing(11);
 }
 [data-tree-surface="drawer"] .touch-hit::after {
   inset-block: calc(50% - var(--tree-row-height) / 2);
-}
-/* Shift a 24px drawer end action's 44px horizontal touch reach into the drawer's 8px right padding
-   so its 36px slot stays clear of the content on its left. */
-:is([data-tree-surface="drawer"] .navigation-action-slot, .drawer-end-slot) .touch-hit::after {
-  inset-inline: calc((var(--spacing-6) - --spacing(9)) / 2)
-    calc(var(--spacing-6) + (--spacing(9) - var(--spacing-6)) / 2 - var(--size-touch-target));
 }
 [data-tree-surface="sheet"] {
   --navigation-inline-content-end: var(--spacing-1);
 }
 @media (pointer: coarse) {
   [data-tree-surface="rail"] {
-    --tree-row-height: --spacing(9);
+    --tree-row-height: --spacing(11);
   }
   [data-tree-surface="rail"] .touch-hit::after {
     inset-block: calc(50% - var(--tree-row-height) / 2);
   }
 }
-.workspace-row {
-  padding-block: var(--spacing-1);
-  border-radius: var(--radius-xl);
-}
-.workspace-row:has(> .workspace-heading > [aria-current="page"]) {
-  --tree-group: var(--tree-workspace);
-  background: var(--tree-group);
-}
-.tree-empty {
-  --tree-indent: var(--spacing-3);
-}
+/* Rows sit on the window tone without group fills: Tabs indent one 12px step, their Panes two, and
+   every row is 2px from the one above it. */
+.tree-empty,
 .tree-tab {
-  --tree-indent: var(--spacing-1);
-  margin-inline-start: var(--spacing-2);
-  margin-block-start: --spacing(0.5);
-  padding-block-end: var(--spacing-1);
-  border-radius: var(--radius-lg);
-}
-.tree-tab:has(> .tree-item > [aria-current="true"]) {
-  --tree-group: var(--tree-active-tab);
-  background: var(--tree-group);
-}
-/* Inset the Pane fill and its hover fade, keeping the action column on the shared edge. */
-.tree-tab .tree-pane {
-  --pane-inset: var(--spacing-1);
   --tree-indent: var(--spacing-3);
 }
-:where(.tree-tab .tree-pane) .tree-target {
-  margin-inline: var(--pane-inset);
-}
-.tree-tab .tree-pane .tree-actions::before {
-  inset-inline-end: var(--pane-inset);
-}
-.tree-tab .tree-pane + .tree-pane {
+.tree-tab,
+.tree-tab .tree-pane {
   margin-block-start: --spacing(0.5);
+}
+.tree-tab .tree-pane {
+  --tree-indent: var(--spacing-6);
 }
 .tree-tab .tree-target[aria-current="true"] {
   font-weight: var(--font-weight-medium);
@@ -1120,22 +1078,23 @@ html:not([data-client="desktop"], [data-client="android"]) :where(:not([data-age
   inset-block: 0;
 }
 .tree-item {
-  --navigation-fade-base: var(--tree-fill, var(--tree-group, var(--background)));
+  --navigation-fade-base: var(--tree-fill, var(--background));
 }
+/* Progress rows hold a title over a caption line. */
 [data-slot="sidebar-progress"] .tree-item {
-  --tree-row-height: --spacing(11);
+  --tree-row-height: --spacing(13);
 }
+[data-slot="sidebar-progress"] .tree-item[data-tree-surface="drawer"] {
+  --tree-row-height: --spacing(15);
+}
+@media (pointer: coarse) {
+  [data-slot="sidebar-progress"] .tree-item[data-tree-surface="rail"] {
+    --tree-row-height: --spacing(15);
+  }
+}
+/* The open Pane is the rail's one raised sheet, as the active Tab is in the strip. */
 .tree-item:has(> .tree-target[data-selected="true"]) {
   --tree-fill: var(--surface);
-}
-.tree-tab .tree-item:has(> .tree-target[data-selected="true"]) {
-  --tree-fill: var(--tree-selection);
-}
-.tree-item:has(> .tree-row[data-waiting-on-user]) {
-  --navigation-fade-tint: var(--warning-surface);
-}
-.tree-row[data-waiting-on-user] {
-  @apply text-foreground;
 }
 @media (hover: hover) {
   .tree-item:hover {
@@ -1151,17 +1110,10 @@ html:not([data-client="desktop"], [data-client="android"]) :where(:not([data-age
       var(--navigation-fade-feedback, transparent),
       var(--navigation-fade-feedback, transparent)
     ),
-    linear-gradient(
-      var(--navigation-fade-tint, transparent),
-      var(--navigation-fade-tint, transparent)
-    ),
     var(--tree-fill, transparent);
 }
 .tree-target[data-selected="true"] {
   box-shadow: var(--elevation-tab);
-}
-.tree-tab .tree-target[data-selected="true"] {
-  box-shadow: var(--elevation-tree-selection);
 }
 /* A Workspace or Tab row lifted from the tree floats on the tone of the rail and drawer. */
 .shadow-layer-drag:has(> .tree-tab, > .workspace-heading) {

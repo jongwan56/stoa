@@ -18,8 +18,8 @@
   "hostNote": {
     "upgrading": "Host의 Stoa를 업데이트하는 중입니다({{current}} → {{target}}). 끝나면 다시 시도해 주세요.",
     "upgradingToNew": "Host의 Stoa를 업데이트하는 중입니다({{current}} → 새 버전). 끝나면 다시 시도해 주세요.",
-    "outdatedWithLatest": "Host의 Stoa가 최신 버전이 아닙니다({{current}}, 최신 {{latest}}). 곧 자동으로 업데이트됩니다.",
-    "outdated": "Host의 Stoa가 최신 버전이 아닙니다({{current}}). 곧 자동으로 업데이트됩니다."
+    "outdatedWithLatest": "Host의 Stoa가 최신 버전이 아닙니다({{current}}, 최신 {{latest}}).",
+    "outdated": "Host의 Stoa가 최신 버전이 아닙니다({{current}})."
   },
   "count": {
     "runningAgents_other": "실행 중 에이전트 {{count}}개",
@@ -128,6 +128,7 @@
     "otherDevices": "다른 기기용 앱",
     "loading": "불러오는 중…",
     "releasesFailed": "릴리스 정보를 불러오지 못했습니다.",
+    "desktopSigning": "공식 Desktop 앱은 설치 시 보안 경고가 표시될 수 있습니다. Mac 앱은 개발용 서명만 있고 Apple 공증을 받지 않았으며 Windows 설치 파일은 서명되지 않았습니다. 브라우저를 사용하거나 소스에서 직접 빌드할 수도 있습니다.",
     "noDownloads": "받을 수 있는 앱이 없습니다.",
     "downloadFailed": "앱을 내려받지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
     "reload": "새로고침",

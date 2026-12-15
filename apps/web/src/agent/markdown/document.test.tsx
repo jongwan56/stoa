@@ -198,7 +198,9 @@ describe("links", () => {
     ]);
     anchors[0]?.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
     await vi.waitFor(() =>
-      expect(document.querySelector('[role="tooltip"]')?.textContent).toBe("Guide"),
+      expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(
+        "Guide · https://docs.test",
+      ),
     );
     expect(classes(anchors[0] as Element)).toContain("text-link");
     expect(one(root, "a strong").className).toBe("font-semibold");

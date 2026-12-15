@@ -626,6 +626,7 @@ async fn sealed_agent_relay_updates_questions_and_completion_times_without_an_at
     assert_eq!(response.headers()["stoa-agent-pending-question"], "1");
     let epoch = Uuid::now_v7();
     assert_eq!(response.headers()["stoa-agent-completed-at"], "1");
+    assert_eq!(response.headers()["stoa-agent-running-since"], "1");
     let at = 1_796_119_217_123_i64;
     for (sequence, kind, turn, state, since, time) in [
         (1, "statusSnapshot", "active", "running", Some(123), None),
@@ -640,6 +641,9 @@ async fn sealed_agent_relay_updates_questions_and_completion_times_without_an_at
             "type":kind, "paneId":pane_id, "streamEpoch":epoch,
             "runtimeSequence":sequence.to_string(), "turnId":turn, "state":state, "sealed":sealed
         });
+        if sequence == 1 {
+            snapshot["runningSince"] = json!(100);
+        }
         if let Some(since) = since {
             snapshot["pendingQuestion"] = json!({"since": since});
         }
@@ -663,6 +667,7 @@ async fn sealed_agent_relay_updates_questions_and_completion_times_without_an_at
         .unwrap();
         assert_eq!(status.pending_question, since.is_some());
         assert_eq!(status.pending_question_since, since);
+        assert_eq!(status.running_since, (state == "running").then_some(100));
         assert_eq!(status.completed_at, time);
     }
 }

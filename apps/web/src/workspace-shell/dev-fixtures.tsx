@@ -709,7 +709,9 @@ function navigationFixtureSnapshot(
       ...(muted && (paneId === a1 || paneId === a4) ? { notifications: "questions" as const } : {}),
       ...(state === "completed" || state === "failed" ? { completionKey: `${paneId}:turn` } : {}),
       completedAt: completionTimes.get(paneId),
+      runningSince: paneId === a1 ? Date.now() - 7 * 60_000 : undefined,
       pendingQuestion: pendingQuestion && paneId === a1,
+      pendingQuestionSince: pendingQuestion && paneId === a1 ? Date.now() - 3 * 60_000 : undefined,
       // The unread answer shows a bold wait; the read one and the idle Agent a muted one.
       ...(background && [a2, a3, a4].includes(paneId)
         ? {

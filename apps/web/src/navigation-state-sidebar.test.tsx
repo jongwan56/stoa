@@ -34,10 +34,12 @@ vi.mock("./e2e/runtime", fixture.mockSealedRuntime);
 
 installAppHarness();
 
-test("only questions awaiting the user tint an unselected Pane row or inactive Tab", async () => {
+test("Pane rows name what waits on the user, and a question marks its inactive Tab", async () => {
   await replacePrimaryPaneLayout(["p1", "p4"]);
   const splitRow = '[data-pane-row-id="p4"] > .tree-item > button';
   const singleRow = '[data-pane-row-id="p2"] > .tree-item > button';
+  const attention = (selector: string) =>
+    required(container.querySelector(selector)).getAttribute("data-attention");
   const tagged = (selector: string) =>
     required(container.querySelector(selector)).hasAttribute("data-waiting-on-user");
   const capsule = (tabId: string) => `.tab-item[data-sortable-id="${tabId}"] > div`;
@@ -65,25 +67,25 @@ test("only questions awaiting the user tint an unselected Pane row or inactive T
       { ...fields, paneId: "p2" },
     ];
     await act(async () => control.receive({ type: "agentStatuses", statuses }));
-    expect(tagged(splitRow), String(fields.state)).toBe(attentionKind(statuses[0]) === "question");
-    expect(tagged(singleRow), String(fields.state)).toBe(attentionKind(statuses[1]) === "question");
+    expect(attention(splitRow), String(fields.state)).toBe(attentionKind(statuses[0]));
+    expect(attention(singleRow), String(fields.state)).toBe(attentionKind(statuses[1]));
     expect(tagged(capsule("t2")), String(fields.state)).toBe(
       attentionKind(statuses[1]) === "question",
     );
-    expect(capsuleMark("t2").getAttribute("fill") === "currentColor", String(fields.state)).toBe(
-      attentionKind(statuses[1]) === "question",
+    expect(capsuleMark("t2").getAttribute("fill"), "no fill turns the mark monochrome").not.toBe(
+      "currentColor",
     );
     expect(tagged(capsule("t1")), "the active split Tab stays raised").toBe(false);
   }
 
   await act(async () => required(container.querySelector<HTMLButtonElement>(singleRow)).click());
-  expect(tagged(singleRow), "the open single-Pane row stays raised").toBe(false);
+  expect(attention(singleRow), "the open row still names its question").toBe("question");
   expect(tagged(capsule("t2")), "the active single-Pane Tab stays raised").toBe(false);
-  expect(tagged(capsule("t1")), "a question in any child tints an inactive split Tab").toBe(true);
-  expect(capsuleMark("t1").getAttribute("fill")).toBe("currentColor");
+  expect(tagged(capsule("t1")), "a question in any child marks an inactive split Tab").toBe(true);
 
+  // With Tab 2 inactive again, a former Agent's status must not mark it.
   await act(async () => required(container.querySelector<HTMLButtonElement>(splitRow)).click());
-  expect(tagged(splitRow), "the open split Pane's row stays raised").toBe(false);
+  expect(tagged(capsule("t2")), "the inactive single-Pane Tab still shows its question").toBe(true);
 
   // A Pane can change kind before its old Agent status leaves the projection.
   await act(async () =>
@@ -112,8 +114,8 @@ test("only questions awaiting the user tint an unselected Pane row or inactive T
       },
     }),
   );
-  expect(tagged(singleRow), "a Terminal's row stays neutral").toBe(false);
-  expect(tagged(capsule("t2")), "a former Agent's status cannot tint its Tab").toBe(false);
+  expect(attention(singleRow), "a Terminal's row stays neutral").toBeNull();
+  expect(tagged(capsule("t2")), "a former Agent's status cannot mark its Tab").toBe(false);
 });
 
 test("the Daemon switcher owns Host connection status for the rail", async () => {

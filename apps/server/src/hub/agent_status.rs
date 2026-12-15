@@ -578,6 +578,7 @@ impl Hub {
             turn_id,
             state,
             completed_at,
+            running_since,
             pending_question,
             background_tasks,
             host_update,
@@ -594,6 +595,7 @@ impl Hub {
                 None,
                 None,
                 None,
+                None,
             ),
             AgentDaemonMessage::TurnState {
                 pane_id,
@@ -602,6 +604,7 @@ impl Hub {
                 turn_id,
                 state,
                 completed_at,
+                running_since,
             } => (
                 *pane_id,
                 *stream_epoch,
@@ -609,6 +612,7 @@ impl Hub {
                 turn_id.clone(),
                 *state,
                 *completed_at,
+                *running_since,
                 None,
                 None,
                 None,
@@ -620,6 +624,7 @@ impl Hub {
                 turn_id,
                 state,
                 completed_at,
+                running_since,
                 pending_question,
                 background_tasks,
                 host_update,
@@ -630,6 +635,7 @@ impl Hub {
                 turn_id.clone(),
                 *state,
                 *completed_at,
+                *running_since,
                 Some(*pending_question),
                 Some(background_tasks.clone()),
                 Some(host_update.clone()),
@@ -694,9 +700,10 @@ impl Hub {
                     && record.stream_epoch == stream_epoch
                     && record.turn_id == turn_id
             });
-            // A restored snapshot alone does not establish when the turn began.
-            status.running_since = same_turn
-                .and_then(|record| record.public.running_since)
+            // Projected subagents and older Daemons can report a live start without a clock.
+            // A snapshot by itself never establishes a new start time.
+            status.running_since = running_since
+                .or_else(|| same_turn.and_then(|record| record.public.running_since))
                 .or_else(|| {
                     matches!(message, AgentDaemonMessage::TurnState { .. }).then(|| {
                         i64::try_from(
@@ -939,6 +946,7 @@ mod tests {
         let stream_epoch = Uuid::now_v7();
         let mut global_messages = hub.subscribe();
         let completed = AgentDaemonMessage::TurnState {
+            running_since: None,
             completed_at: None,
             pane_id,
             stream_epoch,
@@ -1359,7 +1367,7 @@ mod tests {
             serde_json::json!({
                 "type": "statusSnapshot", "paneId": pane_id, "streamEpoch": epoch,
                 "runtimeSequence": sequence, "turnId": turn, "state": "running",
-                "pendingQuestion": question,
+                "pendingQuestion": question, "runningSince": (turn == "turn-1").then_some(42),
             })
             .to_string()
         };
@@ -1367,6 +1375,7 @@ mod tests {
             serde_json::json!({
                 "type": "turnState", "paneId": pane_id, "streamEpoch": epoch,
                 "runtimeSequence": sequence, "turnId": turn, "state": state,
+                "runningSince": (turn == "turn-2" && state == "running").then_some(300),
             })
             .to_string()
         };
@@ -1380,7 +1389,7 @@ mod tests {
             Some(100)
         );
 
-        assert_eq!(hub.agent_statuses().await[0].running_since, None);
+        assert_eq!(hub.agent_statuses().await[0].running_since, Some(42));
         hub.route_agent_from_daemon(turn_state(3, "turn-1", "running"))
             .await;
         assert_eq!(
@@ -1411,11 +1420,14 @@ mod tests {
             .await;
         assert!(!hub.agent_statuses().await[0].pending_question);
 
+        assert_eq!(hub.agent_statuses().await[0].running_since, Some(300));
         hub.route_agent_from_daemon(status(8, "turn-2", serde_json::json!({})))
             .await;
+        assert_eq!(hub.agent_statuses().await[0].running_since, Some(300));
         assert!(hub.agent_statuses().await[0].pending_question);
         hub.route_agent_from_daemon(turn_state(9, "turn-2", "completed"))
             .await;
+        assert_eq!(hub.agent_statuses().await[0].running_since, None);
         assert!(!hub.agent_statuses().await[0].pending_question);
     }
 
@@ -1458,6 +1470,7 @@ mod tests {
         let (_pool, hub, _, pane_id) = agent_pane().await;
         let stream_epoch = Uuid::now_v7();
         let completed = AgentDaemonMessage::TurnState {
+            running_since: None,
             completed_at: None,
             pane_id,
             stream_epoch,
@@ -1785,6 +1798,7 @@ mod tests {
         let epoch = Uuid::now_v7();
         let completed_at = Some(1_796_119_217_123);
         let completed = AgentDaemonMessage::TurnState {
+            running_since: None,
             completed_at,
             pane_id,
             stream_epoch: epoch,
@@ -1836,6 +1850,7 @@ mod tests {
             1
         );
         let idle = AgentDaemonMessage::StatusSnapshot {
+            running_since: None,
             completed_at: None,
             pending_question: None,
             pane_id,
@@ -1855,6 +1870,7 @@ mod tests {
         );
 
         let running = AgentDaemonMessage::TurnState {
+            running_since: None,
             completed_at: None,
             pane_id,
             stream_epoch: Uuid::now_v7(),
@@ -1971,6 +1987,7 @@ mod tests {
         .unwrap();
         let epoch = Uuid::now_v7();
         let recovered = AgentDaemonMessage::StatusSnapshot {
+            running_since: None,
             completed_at: None,
             pending_question: None,
             pane_id,
@@ -2031,6 +2048,7 @@ mod tests {
             resumable: true,
         };
         let first = AgentDaemonMessage::StatusSnapshot {
+            running_since: None,
             completed_at: None,
             pending_question: None,
             pane_id,
@@ -2064,6 +2082,7 @@ mod tests {
             ..outdated
         };
         let second = AgentDaemonMessage::StatusSnapshot {
+            running_since: None,
             completed_at: None,
             pending_question: None,
             pane_id,
@@ -2083,6 +2102,7 @@ mod tests {
 
         // Moving onto the current Host clears `host_update` in a new stream epoch.
         let cleared = AgentDaemonMessage::StatusSnapshot {
+            running_since: None,
             completed_at: None,
             pending_question: None,
             pane_id,

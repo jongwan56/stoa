@@ -19,7 +19,7 @@
     },
     "apps/android": {
       "name": "@stoa/android",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": {
         "@capacitor/android": "8.5.0",
         "@capacitor/app": "8.1.1",
@@ -32,7 +32,7 @@
     },
     "apps/desktop": {
       "name": "@stoa/desktop",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dependencies": {
         "@tauri-apps/api": "2.11.1",
       },

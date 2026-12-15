@@ -41,17 +41,49 @@ public final class StoaNativePlugin extends Plugin {
         return app.getScheme() + "://" + app.getAuthority();
     }
 
+    static Intent appIntent(String address) {
+        if (address == null || !address.matches("[a-z][a-z0-9+.-]+:.*")
+                || address.contains("\\") || address.contains("\t")
+                || address.matches("(?i).*%0[ad].*")) return null;
+        Uri uri = Uri.parse(address);
+        String scheme = uri.getScheme();
+        if (scheme == null || scheme.matches("https?|mailto|file|smb|afp|nfs|cifs|javascript|vbscript|data|blob|about|chrome(-.*)?|edge|moz-extension|resource|view-source|filesystem|content|intent|android-app|shell|command|powershell|ms-.*|search(-ms)?|stoa|tauri|ipc|capacitor")) return null;
+        String action = scheme.equals("tel") ? Intent.ACTION_DIAL
+                : scheme.equals("sms") ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW;
+        Intent intent = new Intent(action, uri);
+        if (action.equals(Intent.ACTION_VIEW)) intent.addCategory(Intent.CATEGORY_BROWSABLE);
+        return intent;
+    }
+
+    @PluginMethod
+    public void openAppLink(PluginCall call) {
+        Intent intent = appIntent(call.getString("url"));
+        if (intent == null) {
+            call.reject("Blocked external address");
+            return;
+        }
+        try {
+            getActivity().startActivity(intent);
+            call.resolve();
+        } catch (ActivityNotFoundException missing) {
+            call.reject("NO_HANDLER");
+        } catch (SecurityException denied) {
+            call.reject("Cannot open address", denied);
+        }
+    }
+
     @PluginMethod
     public void environment(PluginCall call) {
         JSObject result = new JSObject();
         result.put("protocolMajor", 2);
-        result.put("protocolMinor", 10);
+        result.put("protocolMinor", 11);
         result.put("shellVersion", BuildConfig.VERSION_NAME);
         result.put("platform", "android");
         result.put("appOrigin", appOrigin());
         JSArray capabilities = new JSArray();
         capabilities.put("lifecycleV1");
         capabilities.put("keyboardHapticsV1");
+        capabilities.put("appLinkV1");
         capabilities.put("pushV1");
         capabilities.put("deepLinkV1");
         capabilities.put("downloadV1");

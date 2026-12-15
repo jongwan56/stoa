@@ -67,8 +67,11 @@ function previewLinks(props: MarkdownPreviewProps): PaneLinks {
     workspaceRoot,
     documentFolder,
     toast,
-    openFile: ((target) => {
-      if (untrack(active)) void untrack(opener).open(target);
+    openFile: ((target, exact) => {
+      if (untrack(active))
+        void untrack(opener)
+          .open(target, exact)
+          .catch((error: unknown) => toast.error(error));
     }) satisfies LinkScope["openFile"],
   });
   return { scope: config };

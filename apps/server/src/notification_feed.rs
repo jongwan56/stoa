@@ -462,6 +462,7 @@ mod tests {
         let epoch = Uuid::now_v7();
         hub.route_agent_from_daemon(
             serde_json::to_string(&AgentDaemonMessage::TurnState {
+                running_since: None,
                 completed_at: None,
                 pane_id: pane,
                 stream_epoch: epoch,

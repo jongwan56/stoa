@@ -904,7 +904,8 @@ checked the new Daemon.
 The Server compares the latest release with connected Daemon versions whenever either changes: a
 release appears or turns stale, a Daemon becomes `Ready` or reports its version, or a maintenance
 operation ends. When a `Ready` Daemon that supports maintenance is behind, it starts the same
-upgrade at once; there is no setting to turn this off. It skips Hosts with maintenance in progress
+upgrade at once by default. With `STOA_DAEMON_AUTO_UPDATE=false` the Server only announces
+releases and leaves upgrades to the user. It skips Hosts with maintenance in progress
 and retries a failed target once an hour has passed since it failed. Before launching the `upgrade` helper, the Daemon pauses new local `command` (shell) jobs
 and shell gates and waits up to 60 seconds for running ones to finish; if they do not, it postpones
 the upgrade rather than cut shell work short. An upgrade keeps the Hosts, so running turns,

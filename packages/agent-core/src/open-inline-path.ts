@@ -61,7 +61,7 @@ export function inlinePathOpener({
 }) {
   let latest = 0;
   return {
-    async open(target: InlinePathTarget) {
+    async open(target: InlinePathTarget, exact = false) {
       const press = ++latest;
       const split = normalizeInlinePathTarget(target.path, workspaceRoot);
       if (!split) return;
@@ -72,11 +72,14 @@ export function inlinePathOpener({
 
       let { file } = split;
       let chosen = target;
-      if (file && client && searchNested) {
+      if (file && client && searchNested && !exact) {
         chosen = await findNestedFile({
           target,
           workspaceRoot,
           find: (request) => client.getDirectorySuggestions(request),
+        }).catch((error: unknown) => {
+          if (press === latest) throw error;
+          return target;
         });
         if (press !== latest) return;
         if (chosen.path !== target.path)

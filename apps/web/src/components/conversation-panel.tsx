@@ -6,6 +6,7 @@
  * right edge.
  */
 import { agentText } from "@stoa/agent-core/agent-text";
+import { appAddress } from "@stoa/agent-core/external-link";
 import {
   type Child,
   computed,
@@ -58,12 +59,13 @@ import type {
   ConversationView as Screen,
 } from "../generated/v3-http-api.schema";
 import type { DaemonProjection } from "../generated/v3-server-message.schema";
-import { openExternalUrl } from "../native-bridge";
+import { reportLinkError } from "../host-preview";
+import { openAppLink, openExternalUrl } from "../native-bridge";
 import { reloadRequired } from "../protocol-guard";
 import { agentToStart } from "../workspace-shell/item-commands";
 import { AgentChoiceControls } from "./agent-choice";
 import { dayLabel } from "./day-label";
-import { CopyLinkMenuItem } from "./link-menu";
+import { AppLinkMenuItems, CopyLinkMenuItem } from "./link-menu";
 
 /** What Stoa calls the companion wherever a person meets it. */
 export const ASSISTANT_NAME = text("conversation.assistantName");
@@ -93,7 +95,7 @@ export function withPaneLinks(markdown: string, knownPane: (paneId: string) => b
 
 const OUTSIDE_LINK = /^(https?|mailto):/i;
 
-/** Answers' links: a Pane link opens that Pane; a web or mail address opens outside, and anything
+/** Answers' links: a Pane link opens that Pane; a web, app or mail address opens outside, and anything
  * else draws as text that copies its address. No Pane sends these links, so none has a browser
  * Pane to open beside. */
 function answerLinks(onShowPane: (paneId: string) => void): DocumentLinks {
@@ -101,12 +103,24 @@ function answerLinks(onShowPane: (paneId: string) => void): DocumentLinks {
     press: (event) => {
       const pane = PANE_LINK.exec(event.url);
       if (pane?.[1]) onShowPane(pane[1]);
-      else if (OUTSIDE_LINK.test(event.url)) void openExternalUrl(event.url);
+      else if (OUTSIDE_LINK.test(event.url)) void openExternalUrl(event.url).catch(reportLinkError);
+      else if (appAddress(event.url)) void openAppLink(event.url).catch(reportLinkError);
     },
     view: (url) =>
       PANE_LINK.test(url) || OUTSIDE_LINK.test(url)
         ? { inert: false, menu: null }
-        : { inert: true, menu: () => <CopyLinkMenuItem address={() => url} /> },
+        : appAddress(url)
+          ? {
+              inert: false,
+              controlled: true,
+              menu: () => (
+                <AppLinkMenuItems
+                  address={() => url}
+                  open={() => void openAppLink(url).catch(reportLinkError)}
+                />
+              ),
+            }
+          : { inert: true, menu: () => <CopyLinkMenuItem address={() => url} /> },
     file: () => ({ path: () => null, hover: () => {} }),
   };
 }

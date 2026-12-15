@@ -558,6 +558,7 @@ pub(crate) fn config() -> ValidatedConfig {
         push_relay_service: false,
         release_dir: "/nonexistent".into(),
         releases_url: None,
+        daemon_auto_update: true,
         otlp: None,
     }
 }
@@ -577,6 +578,7 @@ pub(crate) fn config_at(public_url: &str) -> ValidatedConfig {
         push_relay_service: false,
         release_dir: "/nonexistent".into(),
         releases_url: None,
+        daemon_auto_update: true,
         otlp_endpoint: None,
         otlp_authorization: None,
     }

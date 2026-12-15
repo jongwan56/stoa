@@ -521,6 +521,8 @@ pub enum AgentDaemonMessage {
         state: AgentTurnState,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         completed_at: Option<i64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        running_since: Option<i64>,
     },
     StatusSnapshot {
         pane_id: PaneId,
@@ -530,6 +532,8 @@ pub enum AgentDaemonMessage {
         state: AgentTurnState,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         completed_at: Option<i64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        running_since: Option<i64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pending_question: Option<AgentPendingQuestion>,
         /// The provider's background work as a whole set; only this message changes it.

@@ -118,7 +118,7 @@ pendingQuestion?: boolean
 pendingQuestionSince?: (number | null)
 read?: boolean
 /**
- * Unix milliseconds when the Server observed the start of the current running turn.
+ * Unix milliseconds when the current running turn started, if known.
  */
 runningSince?: (number | null)
 state: AgentTurnState

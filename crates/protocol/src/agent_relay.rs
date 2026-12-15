@@ -18,6 +18,11 @@ pub const AGENT_GLOBAL_FIELDS: &[AgentGlobalField] = &[
         events: &["statusSnapshot"],
     },
     AgentGlobalField {
+        header: "stoa-agent-running-since",
+        name: "runningSince",
+        events: &["turnState", "statusSnapshot"],
+    },
+    AgentGlobalField {
         header: "stoa-agent-completed-at",
         name: "completedAt",
         events: &["turnState", "statusSnapshot"],

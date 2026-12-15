@@ -32,6 +32,7 @@ import { Input } from "@/ui/input";
 import { api, type IdentityView } from "../api";
 import { shownTitle } from "../identity-title";
 import { SequentialReader } from "../sequential-reader";
+import { identitiesUpdated } from "../spinner-diagnostics";
 import { unsavedChanges } from "./unsaved-changes";
 
 /** Control connection hints that decide when the identity list is read again. */
@@ -77,7 +78,10 @@ export function identityStore(): IdentityStore {
     load: (abort) => api.identities(abort),
     onValue: (result) => {
       const next = byId(result);
-      if (JSON.stringify(values.peek()) !== JSON.stringify(next)) values.set(next);
+      if (JSON.stringify(values.peek()) !== JSON.stringify(next)) {
+        identitiesUpdated();
+        values.set(next);
+      }
     },
     enabled: () => document.visibilityState !== "hidden",
   });

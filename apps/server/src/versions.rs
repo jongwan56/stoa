@@ -118,7 +118,13 @@ pub fn spawn_watch(state: AppState) {
             }
             // Expires running operations that stopped reporting progress.
             let maintenance = state.hub.daemon_maintenance().await;
-            crate::daemon_maintenance::upgrade_outdated(&state.hub, latest.0.as_deref(), now).await;
+            let automatic = latest
+                .0
+                .as_deref()
+                .filter(|_| state.config.daemon_auto_update);
+            if automatic.is_some() {
+                crate::daemon_maintenance::upgrade_outdated(&state.hub, automatic, now).await;
+            }
             let lapses = [
                 daemon
                     .as_ref()
@@ -127,7 +133,7 @@ pub fn spawn_watch(state: AppState) {
                     .as_ref()
                     .and_then(|release| next_freshness_change(release, now)),
                 state.hub.next_maintenance_timeout(now).await,
-                latest.0.as_deref().and_then(|latest| {
+                automatic.and_then(|latest| {
                     crate::daemon_maintenance::next_retry(&maintenance, latest, now)
                 }),
             ];
@@ -434,6 +440,11 @@ mod tests {
 
     #[tokio::test]
     async fn a_published_release_is_announced_and_upgrades_ready_daemons_without_a_clock() {
+        check_release(true).await;
+        check_release(false).await;
+    }
+
+    async fn check_release(daemon_auto_update: bool) {
         use stoa_protocol::{DaemonMaintenanceAction, DaemonServerMessage, ServerMessage};
         let dir = std::env::temp_dir().join(format!("stoa-versions-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -448,6 +459,7 @@ mod tests {
             pool,
             crate::config::ValidatedConfig {
                 release_dir: dir.clone(),
+                daemon_auto_update,
                 ..crate::tests::harness::config()
             },
         );
@@ -476,17 +488,25 @@ mod tests {
                 .to_string(),
         )
         .unwrap();
-        let started = tokio::time::timeout(std::time::Duration::from_secs(5), commands.recv())
-            .await
-            .expect("the release starts the upgrade at once");
-        assert!(matches!(
-            started,
-            Some(DaemonServerMessage::StartMaintenance {
-                action: DaemonMaintenanceAction::Upgrade,
-                target_version: Some(target),
-                ..
-            }) if target == "0.2.398"
-        ));
+        if daemon_auto_update {
+            let started = tokio::time::timeout(std::time::Duration::from_secs(5), commands.recv())
+                .await
+                .expect("the release starts the upgrade at once");
+            assert!(matches!(
+                started,
+                Some(DaemonServerMessage::StartMaintenance {
+                    action: DaemonMaintenanceAction::Upgrade,
+                    target_version: Some(target),
+                    ..
+                }) if target == "0.2.398"
+            ));
+        } else {
+            assert!(
+                tokio::time::timeout(std::time::Duration::from_millis(500), commands.recv())
+                    .await
+                    .is_err()
+            );
+        }
         let mut announced = false;
         while let Ok(message) = messages.try_recv() {
             announced |= matches!(message, ServerMessage::VersionsChanged { daemon_id: None });

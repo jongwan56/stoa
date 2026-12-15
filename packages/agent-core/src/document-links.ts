@@ -7,6 +7,7 @@ import {
 import { text } from "@stoa/agent-core/i18n/text";
 import type { InlinePathTarget } from "@stoa/agent-core/path-links";
 import {
+  AmbiguousFile,
   type DocumentLink,
   type FindPaths,
   type LinkDestination,
@@ -29,7 +30,7 @@ export interface LinkScope {
   /** The folder relative links start from, when it is not the workspace's own. */
   documentFolder?: string;
   /** Opens the file a link leads to. */
-  openFile?: (target: InlinePathTarget) => void;
+  openFile?: (target: InlinePathTarget, exact?: boolean) => void;
   toast?: Toaster | null;
 }
 
@@ -90,9 +91,9 @@ function sameFolders(before: LinkScope, now: LinkScope) {
   );
 }
 
-/** What a link leads to: a web page, a mail address, a Host file or folder, or nowhere. */
+/** What a link leads to: a web, mail or device address, a Host file or folder, or nowhere. */
 export type LinkKind =
-  | { kind: "web" | "mail"; url: string }
+  | { kind: "web" | "mail" | "app"; url: string }
   /** `guess` is where the link points before the Host finds a file it only names. */
   | { kind: "file"; guess: InlinePathTarget }
   | { kind: "none" };
@@ -101,7 +102,14 @@ export function linkKind(links: PaneLinks, link: DocumentLink): LinkKind {
   const destination = linkDestination(link, links.scope());
   if (!destination) return { kind: "none" };
   if (destination.kind === "url")
-    return { kind: /^mailto:/i.test(destination.url) ? "mail" : "web", url: destination.url };
+    return {
+      kind: /^mailto:/i.test(destination.url)
+        ? "mail"
+        : /^https?:/i.test(destination.url)
+          ? "web"
+          : "app",
+      url: destination.url,
+    };
   return {
     kind: "file",
     guess: destination.kind === "file" ? destination.target : destination.guess,
@@ -124,9 +132,11 @@ export async function linkedFile(
   let found: InlinePathTarget;
   try {
     found = await paneResources.fetch(hostSearch(links, scope, destination));
-  } catch {
+  } catch (error) {
     const now = links.scope();
-    if (sameFolders(scope, now))
+    if (!sameFolders(scope, now)) return null;
+    if (error instanceof AmbiguousFile) now.toast?.error(error);
+    else
       now.toast?.show(text("common.errors.noFileFound", { token: destination.token }), {
         tone: "error",
         testID: "assistant-file-link-not-found-toast",

@@ -1,7 +1,8 @@
-import type { WebLinkTarget } from "@stoa/agent-core/external-link";
+import { appAddress, type WebLinkTarget } from "@stoa/agent-core/external-link";
 import { parseFileProtocolUrl } from "@stoa/agent-core/path-links";
 import type { Child } from "@stoa/view";
 import {
+  AppLinkMenuItems,
   CopyLinkMenuItem,
   FileLinkMenuItems,
   MailLinkMenuItems,
@@ -20,13 +21,14 @@ import { openHostFile } from "./native-bridge";
 /** What a Terminal link leads to: one the Terminal found in its text is always a web address, one a
  * program wrote as a hyperlink (OSC 8) may be any address. */
 type TerminalLinkKind =
-  | { kind: "web" | "mail"; url: string }
+  | { kind: "web" | "mail" | "app"; url: string }
   | { kind: "file"; path: string }
   | { kind: "none" };
 
 function terminalLinkKind(uri: string): TerminalLinkKind {
   if (parseWebAddress(uri)) return { kind: "web", url: uri };
   if (/^mailto:/i.test(uri)) return { kind: "mail", url: uri };
+  if (appAddress(uri)) return { kind: "app", url: uri };
   // The Host's own path; a hyperlink names the Host's computer as the address's host.
   const file = parseFileProtocolUrl(uri);
   return file ? { kind: "file", path: file.path } : { kind: "none" };
@@ -41,7 +43,7 @@ async function openFile(daemonId: string, path: string, reveal: boolean) {
 /**
  * Follows a pressed Terminal link: a web page where the device's setting or `target` says, a mail
  * address in the mail app, and a Host file in this computer's app for it as a terminal on that
- * computer would. Other addresses lead nowhere.
+ * computer would. App addresses use the same confirmation as Markdown.
  */
 export function openTerminalLink(
   daemonId: string,
@@ -52,6 +54,7 @@ export function openTerminalLink(
   const found = terminalLinkKind(uri);
   switch (found.kind) {
     case "web":
+    case "app":
     case "mail":
       void openHostLink(daemonId, found.url, paneId, target);
       return;
@@ -80,6 +83,13 @@ export function TerminalLinkMenuItems(props: {
         />
       ) : (
         <CopyLinkMenuItem address={() => uri} />
+      );
+    case "app":
+      return (
+        <AppLinkMenuItems
+          address={() => uri}
+          open={() => openTerminalLink(daemonId, uri, paneId)}
+        />
       );
     case "mail":
       return (

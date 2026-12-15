@@ -61,8 +61,11 @@ export function conversationActions(input: {
     if (!input.shown()) opener.cancel();
     onCleanup(() => opener.cancel());
   });
-  const openPath = (target: InlinePathTarget) => {
-    if (untrack(input.shown)) void untrack(paths).open(target);
+  const openPath = (target: InlinePathTarget, exact?: boolean) => {
+    if (untrack(input.shown))
+      void untrack(paths)
+        .open(target, exact)
+        .catch((error: unknown) => untrack(input.toast)?.error(error));
   };
 
   const fork = (target: ForkTarget, boundary?: ForkBoundary) =>

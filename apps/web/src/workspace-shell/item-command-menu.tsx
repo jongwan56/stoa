@@ -137,6 +137,8 @@ export function ItemTitleButton(
     activator?: SortableActivator;
     horizontal?: boolean;
     surface: string;
+    /** Whether a held touch opens the menu; rows that sort on a held touch keep it off. */
+    longPress?: boolean;
   },
 ): Child {
   const {
@@ -144,6 +146,7 @@ export function ItemTitleButton(
     activator,
     horizontal,
     surface,
+    longPress,
     class: className,
     ref,
     onDoubleClick,
@@ -152,7 +155,7 @@ export function ItemTitleButton(
   const context = commandContext();
   return (
     <ContextMenu>
-      <ContextMenuTrigger longPress={false}>
+      <ContextMenuTrigger longPress={longPress ?? false}>
         {(trigger) => (
           <Button
             {...(activator?.props ?? {})}

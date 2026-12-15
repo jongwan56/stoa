@@ -643,3 +643,42 @@ function parseDocument(
   adapt(tree);
   return tree;
 }
+
+/** Match a document-local fragment against rendered heading text, numbering duplicate slugs. */
+export function headingIndex(titles: string[], fragment: string): number {
+  let wanted: string;
+  try {
+    wanted = decodeURIComponent(fragment).toLowerCase();
+  } catch {
+    return -1;
+  }
+  const used = new Set<string>();
+  return titles.findIndex((title) => {
+    const base = title
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, "")
+      .replace(/\s/g, "-");
+    let slug = base;
+    for (let n = 1; used.has(slug); n++) slug = `${base}-${n}`;
+    used.add(slug);
+    return slug === wanted;
+  });
+}
+
+/** Source line for a link to a heading in a different Markdown file. */
+export function headingLine(source: string, fragment: string): number | undefined {
+  const tokens = parser.parse(source, {});
+  const headings: { title: string; line: number }[] = [];
+  for (const [index, token] of tokens.entries()) {
+    if (token.type !== "heading_open" || !token.map) continue;
+    const title = tokens[index + 1]?.children?.map((part) => part.content).join("") ?? "";
+    headings.push({ title, line: token.map[0] + 1 });
+  }
+  return headings[
+    headingIndex(
+      headings.map((h) => h.title),
+      fragment,
+    )
+  ]?.line;
+}

@@ -41,7 +41,11 @@ gh run watch <run-id> --repo <release repository> --exit-status
   ```
 
 - The package is public, so a Server pulls it without credentials.
-- Publishing an image deploys nothing.
+- Before tagging, write changes and migration and rollback instructions in
+  `docs/releases/server-v<version>.md`. The workflow publishes these with the image digest
+  in a GitHub Release. CI checks the previous stable Server and Daemon wire samples, protocol
+  major, CLI names and SQLite migrations. Patch builds start the old, new and old Server in
+  sequence on one disposable volume on each platform before publishing the version tag.
 
 ## Running it
 
@@ -62,6 +66,9 @@ gh run watch <run-id> --repo <release repository> --exit-status
     the newest apps and Daemon, and the Server upgrades its connected Daemons to each new Daemon
     release automatically, from there. Without it the Server offers no downloads, not even the
     Daemon its Hosts install, and its Hosts receive no updates.
+  - `STOA_DAEMON_AUTO_UPDATE` (default `true`): use `false` to keep notices, downloads and
+    manual updates while disabling automatic Daemon upgrades and retries. Applies to mirrored
+    and local releases. In Compose add `STOA_DAEMON_AUTO_UPDATE: "false"` under `environment`.
   - `STOA_PUSH_RELAY_URL`, the same origin, and `STOA_PUSH_TOKEN_KEY`: [Push](#push).
   - `STOA_BROWSER_BASE` for [Host web preview](../architecture/host-preview.md), optional. It
     needs a wildcard DNS record and a wildcard TLS certificate, which an ACME DNS-01 challenge
@@ -134,6 +141,96 @@ A distribution's service Server runs the same way with neither `STOA_RELEASES_UR
 `STOA_PUSH_RELAY_URL`: it holds the FCM account and relays Push itself
 ([building your own apps](building-apps.md)), and runs the [release collector](release-collector.md)
 beside it to keep its downloads.
+
+## Kubernetes
+
+Use a single replica with a `Recreate` rollout and a PVC at `/var/lib/stoa` writable by UID
+10001. Fence the old process before replacing a Pod manually. Give it a writable temporary
+directory and at least 20 seconds to shut down. Use the Compose healthcheck as an exec probe
+and allow time for migrations at startup. Apply the HTTPS, proxy, timeout and request size
+requirements above at the Gateway. Restrict incoming traffic to that proxy. Keep the setup
+code out of general log access and put secret values in a Secret.
+
+## Back up and restore
+
+Save the image digest, Compose file and settings, including the exact `STOA_PUBLIC_URL` and
+`STOA_PUSH_TOKEN_KEY` if used. Encrypt backups and keep a copy off the Server. The single
+pre-migration copy in `pre-migration/` on the same volume cannot protect against volume loss.
+
+For the Compose example, run these commands from the project directory in a shell with
+`sqlite3`. Use a new backup directory each time. Stop on any error.
+
+```sh
+umask 077
+backup=$(mktemp -d "$PWD/stoa-backup.XXXXXXXX")
+docker compose stop server
+docker compose cp server:/var/lib/stoa/. "$backup/"
+docker compose start server
+test -s "$backup/stoa.db"
+sqlite3 "$backup/stoa.db" 'PRAGMA integrity_check;'
+```
+
+Expect just `ok`. Keep all files together, including any SQLite WAL files. For an online
+backup on a host with direct access to the mounted database, run the following instead.
+Set `db` to its absolute host path. This takes a consistent snapshot including committed
+WAL transactions while the Server runs.
+
+```sh
+umask 077
+backup=$(mktemp -d "$PWD/stoa-backup.XXXXXXXX")
+test -s "$db"
+(cd "$backup" && sqlite3 "$db" '.timeout 10000' '.backup stoa.db')
+sqlite3 "$backup/stoa.db" 'PRAGMA integrity_check;'
+```
+
+To restore, stop the old Server and keep its volume untouched. Use the saved settings and
+image on the replacement machine. Set `backup` to the recovered directory. With the example's
+`stoa-data` volume, choose a **new** Compose project name so no existing database or stale WAL
+is mixed in. Run the integrity check above first. The one-off container writes as the Server user.
+
+```sh
+export COMPOSE_PROJECT_NAME=stoa-restored
+test -s "$backup/stoa.db"
+COPYFILE_DISABLE=1 tar -C "$backup" -cf - . | docker compose run --rm -T --no-deps --entrypoint sh server -ec \
+  'cd /var/lib/stoa && test -z "$(ls -A)" && tar xf -'
+```
+
+Start with `docker compose up -d --wait server`. Keep public access restricted until you have
+reviewed registrations and share links. Restoring a snapshot can reinstate revoked access and
+loses changes since the backup. Confirm the healthcheck passes, `stoa daemon status` shows
+connected, and a previously registered device can open an existing Workspace and read its
+content. Check key generations and device grants if they changed since the snapshot. Test a
+restore regularly on an isolated network without connecting live Hosts to two Servers.
+
+Back up each Host separately, including its [config and state](../architecture/daemon.md#local-persistent-state),
+working files and agent histories. Protect `host-keys.json` and `credential` like login credentials.
+Restore matching keys only on the intended Host. The Server has no private Host keys.
+Without recoverable Host keys, [resetting keys](#host-keys) clears that Host's Server state
+after approval. Files and local agent sessions remain. Without the Server database, Host
+keys alone cannot recreate Workspaces or registrations. If both are lost, start with an empty
+Server and enroll Hosts and devices anew.
+
+## Compatibility and upgrades
+
+Server (including Web), Daemon, Desktop and Android use independent semantic versions.
+Within a major line we preserve existing CLI commands, options, configuration and stored data
+on upgrade. Older apps and Daemons keep working with newer Servers. Newer Daemons support
+existing operations on older Servers in that line. Negotiate new capabilities before using
+them. Breaking changes require a new major and a migration guide.
+
+1. Check the Server version in Settings, save its exact image reference and read the target
+   release notes for migration constraints. Back up before upgrading.
+2. Set `STOA_IMAGE` in `.env` to the new image, then run `docker compose pull server` and
+   `docker compose up -d --wait server`. Startup applies migrations. Connections briefly drop.
+3. Run `docker compose exec -T server stoa-server healthcheck --address 127.0.0.1:8080`
+   and repeat the Host and Workspace checks above.
+4. Within the same major.minor line, patch releases preserve the Server schema and stored
+   formats for rollback. Restore the previous image reference and repeat step 2 on the same
+   volume. Also restore the previous settings. For example, a Server before 1.0.1 ignores
+   `STOA_DAEMON_AUTO_UPDATE=false` and can start upgrades again.
+5. Across minor lines, follow the release's downgrade instructions. Unless explicitly supported,
+   stop the Server and restore the old image **and** its pre-upgrade backup as described above.
+   Preserve the newer volume in case you need to recover later writes.
 
 ## People and Hosts
 

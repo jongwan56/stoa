@@ -31,6 +31,7 @@ async fn a_new_daemon_registers_and_invites_its_first_device() {
         push_relay_service: false,
         release_dir: directory.path().join("releases"),
         releases_url: None,
+        daemon_auto_update: true,
         otlp_endpoint: None,
         otlp_authorization: None,
     }
@@ -293,6 +294,7 @@ async fn pairing_resumes_after_lost_responses_and_host_envelopes_ignore_cookie_k
         push_relay_service: false,
         release_dir: paths.state_dir.join("releases"),
         releases_url: None,
+        daemon_auto_update: true,
         otlp_endpoint: Some(collector_url),
         otlp_authorization: None,
     }
@@ -1832,6 +1834,7 @@ async fn sealed_workspace_names_and_closed_items_survive_the_cleanup_schema() {
         push_relay_service: false,
         release_dir: directory.path().join("releases"),
         releases_url: None,
+        daemon_auto_update: true,
         otlp_endpoint: None,
         otlp_authorization: None,
     }

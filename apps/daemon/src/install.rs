@@ -1603,6 +1603,7 @@ mod tests {
             push_relay_service: false,
             release_dir: root.join("releases"),
             releases_url: None,
+            daemon_auto_update: true,
             otlp_endpoint: None,
             otlp_authorization: None,
         }

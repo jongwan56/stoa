@@ -7,8 +7,10 @@ import {
   openLink,
   type PaneLinks,
 } from "@stoa/agent-core/document-links";
+import { headingIndex } from "@stoa/agent-core/markdown-parser";
 import { IMAGE_PLACEHOLDER, readAnswerSource } from "@stoa/agent-core/markdown-source";
 import { type Accessor, type Child, computed, untrack } from "@stoa/view";
+import { text as translate } from "@/i18n/text";
 import { type CommandHints, matchCommandLink } from "../panels/agent-commands";
 import { type DocumentLinks, MarkdownDocument } from "./document";
 import { answerImages, type ImageContext } from "./images";
@@ -95,11 +97,26 @@ export function Markdown(props: Accessor<MarkdownProps>): Child {
   );
   const shown = answerImages(source, images, () => props().unavailableImageText);
 
+  let root: HTMLElement;
   const links: DocumentLinks = {
     press({ url, sourceType }, target) {
       const { commands, links } = props();
       const command = commands ? matchCommandLink(url, sourceType, commands.names) : null;
       const link = { address: url, origin: sourceType };
+      if (url.startsWith("#")) {
+        const headings = [...root.querySelectorAll("h1,h2,h3,h4,h5,h6")];
+        const index = headingIndex(
+          headings.map((heading) => heading.textContent ?? ""),
+          url.slice(1),
+        );
+        const heading = headings[index];
+        if (heading) heading.scrollIntoView({ block: "start" });
+        else
+          links
+            .scope()
+            .toast?.show(translate("message.fileLinks.missingHeading"), { tone: "error" });
+        return;
+      }
       if (command) commands?.insert(command);
       else if (linkKind(links, link).kind === "file") openFileLink(links, link);
       else void openLink(links, link, target);
@@ -107,6 +124,8 @@ export function Markdown(props: Accessor<MarkdownProps>): Child {
     view(url, origin) {
       const { commands, links: paneLinks } = props();
       // A command link inserts its command; it has nothing else to offer.
+      if (url.startsWith("#") && url.length > 1)
+        return { inert: false, controlled: true, menu: null };
       if (commands && matchCommandLink(url, origin, commands.names))
         return { inert: false, menu: null };
       return linkView(paneLinks, { address: url, origin }, (target) =>
@@ -129,7 +148,13 @@ export function Markdown(props: Accessor<MarkdownProps>): Child {
     () => imageSourcesCopyMarks(shown.writtenAddresses()).stoaMarkdownImageSources,
   );
   return (
-    <div class="flex flex-col" data-stoa-markdown-image-sources={sources}>
+    <div
+      ref={(element: HTMLElement) => {
+        root = element;
+      }}
+      class="flex flex-col"
+      data-stoa-markdown-image-sources={sources}
+    >
       <MarkdownDocument
         markdown={shown.markdown}
         linkRecognition={() => source().recognition}

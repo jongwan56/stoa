@@ -41,51 +41,69 @@ export const showingProgress = () => activeView() === "progress";
 export function SidebarViews(props: SidebarAttention & { drawer?: boolean }): Child {
   const count = () => read(props.progressPanes).length;
   const unread = () => read(props.unreadQueue).length;
+  // A segmented choice: the chosen view is the raised sheet on a field track, as the active Tab is
+  // on the window.
   const button = cn(
-    "min-w-0 grow gap-1 rounded-lg px-1 font-semibold text-muted-foreground aria-pressed:bg-[color-mix(in_oklch,var(--primary)_12%,transparent)] aria-pressed:text-link",
-    props.drawer ? "h-10 min-h-10 text-control" : "h-7 min-h-7 text-meta",
+    // The views may shrink so a long count truncates its label instead of running under Next
+    // attention.
+    "min-w-0 shrink grow gap-1 px-1 font-medium text-muted-foreground aria-pressed:bg-surface aria-pressed:text-foreground aria-pressed:shadow-layer-tab aria-pressed:focus-visible:shadow-focus-ring",
+    props.drawer ? "h-9 min-h-9 text-control" : "h-7 min-h-7 text-meta touch:h-9 touch:min-h-9",
   );
   return (
     <fieldset
-      class={cn("sidebar-views flex min-w-0 items-center gap-1", props.drawer ? "h-12" : "h-8")}
+      class={cn(
+        "sidebar-views flex min-w-0 items-center gap-1",
+        props.drawer ? "h-12" : "h-9 touch:h-12",
+      )}
       aria-label={text("shell.sidebar.workspaces")}
     >
-      <Button
-        variant="ghost"
-        touch="reach"
-        class={button}
-        aria-pressed={() => String(!showingProgress())}
-        onClick={() => selectView("all")}
+      <div
+        class={cn(
+          "flex min-w-0 grow items-center bg-field",
+          props.drawer
+            ? "h-11 rounded-full p-1"
+            : "h-9 rounded-xl p-1 touch:h-11 touch:rounded-full",
+        )}
       >
-        <span class="truncate">{text("shell.sidebar.workspaces")}</span>
-      </Button>
-      <Button
-        variant="ghost"
-        touch="reach"
-        class={button}
-        aria-pressed={() => String(showingProgress())}
-        aria-label={() => text("shell.attention.progressCount", { count: count() })}
-        aria-description={() =>
-          unread() ? text("shell.attention.unreadCount", { count: unread() }) : undefined
-        }
-        onClick={() => selectView("progress")}
-      >
-        <span class="truncate">{text("shell.attention.progress")}</span>
-        <span class="tabular-nums">{count}</span>
-        <Show when={() => !showingProgress() && unread() > 0}>
-          <span
-            class="size-1.5 flex-none rounded-full bg-primary"
-            aria-hidden="true"
-            data-slot="attention-dot"
-          />
-        </Show>
-      </Button>
+        <Button
+          variant="ghost"
+          touch="reach"
+          class={button}
+          aria-pressed={() => String(!showingProgress())}
+          onClick={() => selectView("all")}
+        >
+          <span class="min-w-0 truncate">{text("shell.sidebar.workspaces")}</span>
+        </Button>
+        <Button
+          variant="ghost"
+          touch="reach"
+          class={button}
+          aria-pressed={() => String(showingProgress())}
+          aria-label={() => text("shell.attention.progressCount", { count: count() })}
+          aria-description={() =>
+            unread() ? text("shell.attention.unreadCount", { count: unread() }) : undefined
+          }
+          onClick={() => selectView("progress")}
+        >
+          <span class="min-w-0 truncate">{text("shell.attention.progress")}</span>
+          <span class="flex-none text-caption tabular-nums text-muted-foreground">{count}</span>
+          <Show when={() => !showingProgress() && unread() > 0}>
+            <span
+              class="size-1.5 flex-none rounded-full bg-primary"
+              aria-hidden="true"
+              data-slot="attention-dot"
+            />
+          </Show>
+        </Button>
+      </div>
       <Show when={props.hasNext}>
         <IconButton
           label={shortcutNames.nextAttention}
           shortcut={shortcutLabel("nextAttention")}
+          // Drawn 28px on touch so the views keep the width their labels need; its reach spans the
+          // gap and the track's inset, and the resize handle keeps the rail's gutter.
           touch="reach"
-          class="size-6 flex-none text-muted-foreground pointer-coarse:w-11"
+          class="size-6 flex-none text-muted-foreground touch:size-7"
           onClick={props.onNext}
         >
           <ArrowRight />

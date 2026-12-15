@@ -1,17 +1,21 @@
 import { existsSync, readFileSync } from "node:fs";
+import { registerConfirmDialogPresenter } from "@stoa/agent-core/utils/confirm-dialog";
 import { describe, expect, it, vi } from "vitest";
 
 const tauriMocks = vi.hoisted(() => ({
   invoke: vi.fn(),
+  isTauri: vi.fn(() => false),
 }));
 vi.mock("@tauri-apps/api/core", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tauri-apps/api/core")>();
-  return { ...actual, invoke: tauriMocks.invoke };
+  return { ...actual, isTauri: tauriMocks.isTauri, invoke: tauriMocks.invoke };
 });
 
 import {
   LOCAL_PREVIEW_READ_CHUNK_BYTES,
   NativeBridgeError,
+  openAppLink,
+  openExternalUrl,
   parseNativeEnvironment,
   readLocalHostMediaRange,
 } from "./native-bridge";
@@ -165,4 +169,50 @@ describe("native bridge handshake", () => {
     ).rejects.toMatchObject({ name: "AbortError" });
     expect(calls).toHaveLength(1);
   });
+});
+
+it("keeps Stoa open when handing an app address to a browser without URL.parse", async () => {
+  const open = vi.fn();
+  const stop = registerConfirmDialogPresenter(async () => true);
+  vi.stubGlobal("window", { open });
+  vi.stubGlobal("URL", class extends URL {});
+  Object.defineProperty(URL, "parse", { value: undefined });
+  try {
+    await openAppLink("slack://open");
+    expect(open).toHaveBeenCalledExactlyOnceWith("slack://open", "_blank", "noopener,noreferrer");
+  } finally {
+    stop();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("requires confirmation before a device handoff and reports a missing handler", async () => {
+  vi.stubGlobal("window", { location: new URL(valid.appOrigin) });
+  tauriMocks.isTauri.mockReturnValue(true);
+  const ask = vi.fn(async () => false);
+  const stop = registerConfirmDialogPresenter(ask);
+  try {
+    tauriMocks.invoke.mockReset().mockResolvedValueOnce({
+      ...valid,
+      appOrigin: window.location.origin,
+      capabilities: ["appLinkV1"],
+    });
+    await expect(openAppLink("javascript:alert(1)")).rejects.toThrow();
+    await expect(openExternalUrl("slack://open")).rejects.toThrow();
+    expect(ask).not.toHaveBeenCalled();
+    await openAppLink("slack://open");
+    expect(ask).toHaveBeenCalledWith(expect.objectContaining({ message: "slack://open" }));
+    expect(tauriMocks.invoke.mock.calls).toEqual([["native_environment"]]);
+    ask.mockResolvedValue(true);
+    tauriMocks.invoke.mockRejectedValueOnce("NO_HANDLER");
+    await expect(openAppLink("slack://open")).rejects.toThrow("이 링크를 열 수 있는 앱이 없습니다");
+    expect(tauriMocks.invoke).toHaveBeenLastCalledWith("external_url_open", {
+      url: "slack://open",
+      appLink: true,
+    });
+  } finally {
+    vi.unstubAllGlobals();
+    stop();
+    tauriMocks.isTauri.mockReturnValue(false);
+  }
 });

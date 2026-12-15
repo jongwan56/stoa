@@ -2,10 +2,12 @@
 import { afterEach, expect, test, vi } from "vitest";
 
 const bridge = vi.hoisted(() => ({
+  openAppLink: vi.fn(async (_url: string) => {}),
   openExternalUrl: vi.fn(async (_url: string) => {}),
   openHostFile: vi.fn(async (_request: { path: string; reveal: boolean }) => "opened"),
 }));
 vi.mock("./native-bridge", () => ({
+  openAppLink: bridge.openAppLink,
   openExternalUrl: bridge.openExternalUrl,
   openHostFile: bridge.openHostFile,
   inNativeShell: () => true,
@@ -16,7 +18,7 @@ import { openTerminalLink } from "./terminal-links";
 
 afterEach(() => vi.clearAllMocks());
 
-test("a Terminal hyperlink opens web, mail and this computer's files, and nothing else", async () => {
+test("a Terminal hyperlink routes web, mail, device apps and local files and rejects scripts", async () => {
   const errors: unknown[] = [];
   const stop = configureHostPreview({
     previewEnabled: () => true,
@@ -40,6 +42,7 @@ test("a Terminal hyperlink opens web, mail and this computer's files, and nothin
       ["https://example.com/a"],
       ["mailto:a@b.test"],
     ]);
+    expect(bridge.openAppLink).toHaveBeenCalledExactlyOnceWith("vscode://file/x");
     expect(bridge.openHostFile.mock.calls).toEqual([
       [{ path: "/Users/me/report one.pdf", reveal: false }],
     ]);

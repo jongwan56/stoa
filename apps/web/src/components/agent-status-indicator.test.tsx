@@ -16,7 +16,7 @@ const animate = vi.fn(() => ({ startTime: null as number | null, cancel: vi.fn()
 
 beforeEach(() => {
   animate.mockClear();
-  Object.defineProperty(SVGSVGElement.prototype, "animate", { configurable: true, value: animate });
+  Object.defineProperty(Element.prototype, "animate", { configurable: true, value: animate });
   container = document.createElement("div");
   document.body.append(container);
 });
@@ -26,7 +26,7 @@ afterEach(() => {
   unmount = undefined;
   container.remove();
   document.body.innerHTML = "";
-  Reflect.deleteProperty(SVGSVGElement.prototype, "animate");
+  Reflect.deleteProperty(Element.prototype, "animate");
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -40,21 +40,29 @@ async function hoverHint(element: Element) {
   return text;
 }
 
-test("aligns newly mounted spinners to the shared document timeline", () => {
-  const state = signal<AgentTurnState>("running");
-  unmount = mount(<AgentStatusIndicator state={state} />, container);
-  const svg = required(container.querySelector(".agent-status-running"));
-  expect(svg.querySelector("animateTransform")).toBeNull();
-  expect(animate.mock.contexts).toEqual([svg]);
-  expect(animate).toHaveBeenCalledWith(
-    { transform: ["rotate(0deg)", "rotate(360deg)"] },
-    { duration: 1000, easing: "linear", iterations: Infinity },
-  );
-  const animation = animate.mock.results[0]?.value;
-  expect(animation.startTime).toBe(0);
-  state.set("completed");
-  expect(animation.cancel).toHaveBeenCalledOnce();
-});
+test.each([false, true])(
+  "aligns the running ring to the document timeline (sidebar: %s)",
+  (sidebar) => {
+    const state = signal<AgentTurnState>("running");
+    unmount = mount(<AgentStatusIndicator state={state} sidebar={sidebar} />, container);
+    const svg = required(container.querySelector(".agent-status-running"));
+    expect(svg.querySelector("animateTransform")).toBeNull();
+    const target = sidebar ? required(svg.parentElement) : svg;
+    if (sidebar) {
+      expect(target).toBeInstanceOf(HTMLSpanElement);
+      expect(target.children).toHaveLength(1);
+    }
+    expect(animate.mock.contexts).toEqual([target]);
+    expect(animate).toHaveBeenCalledWith(
+      { transform: ["rotate(0deg)", "rotate(360deg)"] },
+      { duration: 1000, easing: "linear", iterations: Infinity },
+    );
+    const animation = animate.mock.results[0]?.value;
+    expect(animation.startTime).toBe(0);
+    state.set("completed");
+    expect(animation.cancel).toHaveBeenCalledOnce();
+  },
+);
 
 test("changing reduced motion stops and restores the ring without losing the unread dot or label", () => {
   const motion = Object.assign(new EventTarget(), { matches: false });

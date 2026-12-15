@@ -34,6 +34,7 @@ type: "itemUpsert"
 } | {
 completedAt?: (number | null)
 paneId: string
+runningSince?: (number | null)
 runtimeSequence: number
 state: AgentTurnState
 streamEpoch: string
@@ -52,6 +53,7 @@ completedAt?: (number | null)
 hostUpdate?: (AgentPaneHostUpdate | null)
 paneId: string
 pendingQuestion?: (AgentPendingQuestion | null)
+runningSince?: (number | null)
 runtimeSequence: number
 state: AgentTurnState
 streamEpoch: string

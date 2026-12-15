@@ -38,6 +38,7 @@ jobs:
       version: ${{ steps.release.outputs.version }}
       commit: ${{ steps.release.outputs.commit }}
       image: ${{ steps.release.outputs.image }}
+      previous: ${{ steps.compat.outputs.previous }}
     steps:
       - name: Validate release tag
         shell: bash
@@ -70,6 +71,9 @@ jobs:
             echo "commit=$(git rev-parse HEAD)"
             echo "image=ghcr.io/${OWNER,,}/stoa-server"
           } >> "$GITHUB_OUTPUT"
+      - name: Check the release against its stable predecessors
+        id: compat
+        run: python3 scripts/check_compatibility.py --server "${RELEASE_TAG#server-v}"
       # Tag only after the snapshot's CI passed on main; re-run this workflow once it has.
       - name: Release only a commit whose CI passed on main
         env:
@@ -139,6 +143,13 @@ jobs:
             org.opencontainers.image.revision=${{ needs.source.outputs.commit }}
             org.opencontainers.image.version=${{ needs.source.outputs.version }}
           outputs: type=image,name=${{ needs.source.outputs.image }},push-by-digest=true,name-canonical=true,push=true
+      - name: Start the previous patch on the upgraded database
+        if: needs.source.outputs.previous != ''
+        env:
+          IMAGE: ${{ needs.source.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          PREVIOUS: ${{ needs.source.outputs.previous }}
+        run: bash scripts/check-server-rollback.sh "$IMAGE:$PREVIOUS" "$IMAGE@$DIGEST"
       - name: Record the digest
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
@@ -166,7 +177,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: read
+      contents: write
       packages: write
       id-token: write
       attestations: write
@@ -220,3 +231,29 @@ jobs:
           subject-name: ${{ needs.source.outputs.image }}
           subject-digest: ${{ steps.index.outputs.digest }}
           push-to-registry: true
+      - name: Publish the Server release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ needs.source.outputs.image }}
+          DIGEST: ${{ steps.index.outputs.digest }}
+          VERSION: ${{ needs.source.outputs.version }}
+        run: |
+          set -euo pipefail
+          notes="$RUNNER_TEMP/server-notes.md"
+          cat "docs/releases/$RELEASE_TAG.md" > "$notes"
+          cat >> "$notes" <<EOF
+
+          **Linux amd64 and arm64**
+
+          \`$IMAGE:$VERSION@$DIGEST\`
+
+          \`gh attestation verify oci://$IMAGE@$DIGEST --repo $GITHUB_REPOSITORY\`
+
+          [Install](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/operations/self-hosted-server.md) · [Upgrade and rollback](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/operations/self-hosted-server.md#compatibility-and-upgrades)
+          EOF
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --notes-file "$notes"
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --latest=false \
+              --title "Stoa Server $VERSION" --notes-file "$notes"
+          fi

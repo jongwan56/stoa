@@ -207,6 +207,7 @@ impl AgentManager {
                     pane_id,
                     stream_epoch: runtime.epoch,
                     runtime_sequence: runtime.sequence,
+                    running_since: None,
                     turn_id,
                     state: terminal,
                     completed_at: runtime.last_outcome_completed_at,
@@ -291,6 +292,7 @@ impl AgentManager {
                 pane_id,
                 stream_epoch: runtime.epoch,
                 runtime_sequence: runtime.sequence,
+                running_since: None,
                 turn_id: runtime.turn_id.clone(),
                 state: AgentTurnState::Unavailable,
                 completed_at: None,
@@ -363,6 +365,7 @@ impl AgentManager {
                     pane_id,
                     stream_epoch: runtime.epoch,
                     runtime_sequence: runtime.sequence,
+                    running_since: runtime.running_since(),
                     turn_id: runtime.turn_id.clone(),
                     state: runtime.state,
                     completed_at: None,
@@ -395,23 +398,24 @@ impl AgentManager {
                 if let Some(host_turns) = envelope["completedTurns"].as_u64() {
                     runtime.completed_turns = runtime.completed_turns.max(host_turns);
                 }
-                let active = envelope["activeTurns"]
+                let remaining = envelope["activeTurns"]
                     .as_array()
-                    .is_some_and(|ids| !ids.is_empty());
+                    .and_then(|ids| ids.last())
+                    .and_then(Value::as_str);
+                let active = remaining.is_some();
                 runtime.state = if active {
                     AgentTurnState::Running
                 } else {
                     AgentTurnState::Idle
                 };
-                if !active {
-                    runtime.turn_id = turn.clone();
-                }
+                runtime.turn_id = remaining.map(str::to_owned).or(turn);
                 runtime.sequence += 1;
                 self.emit(AgentDaemonMessage::TurnState {
                     pane_id,
                     stream_epoch: runtime.epoch,
                     runtime_sequence: runtime.sequence,
-                    turn_id: turn,
+                    running_since: runtime.running_since(),
+                    turn_id: runtime.turn_id.clone(),
                     state: if active {
                         AgentTurnState::Running
                     } else {
@@ -473,7 +477,7 @@ impl AgentManager {
                     runtime.state = state;
                     if let Some(turn) = envelope["activeTurns"]
                         .as_array()
-                        .and_then(|ids| ids.first())
+                        .and_then(|ids| ids.last())
                         .and_then(Value::as_str)
                     {
                         runtime.turn_id = Some(turn.into());
@@ -483,6 +487,7 @@ impl AgentManager {
                         pane_id,
                         stream_epoch: runtime.epoch,
                         runtime_sequence: runtime.sequence,
+                        running_since: runtime.running_since(),
                         turn_id: runtime.turn_id.clone(),
                         state,
                         completed_at: None,
@@ -600,6 +605,7 @@ impl AgentManager {
                         pane_id: *pane_id,
                         stream_epoch: runtime.epoch,
                         runtime_sequence: runtime.sequence,
+                        running_since: None,
                         turn_id: runtime.turn_id.clone(),
                         state,
                         completed_at: None,
@@ -916,6 +922,8 @@ mod tests {
             let mut start = event(sequence, json!({"type":"turn_started","turnId":turn}));
             start["lifecycle"] = json!("running");
             start["activeTurns"] = json!([turn]);
+            start["agent"] =
+                json!({"activeTurn":{"turnId": turn,"startedAt":"2026-01-01T00:00:00.123Z"}});
             manager.consume_provider_event(pane, start).await;
             assert_eq!(
                 manager.runtimes.lock().await[&pane].navigation_state(),
@@ -925,6 +933,14 @@ mod tests {
             done["completionText"] = json!(format!("answer for {turn}"));
             manager.consume_provider_event(pane, done.clone()).await;
             let messages = drain(&mut events);
+            assert!(messages.iter().any(|message| matches!(
+                message,
+                AgentDaemonMessage::TurnState {
+                    running_since: Some(1_767_225_600_123),
+                    state: AgentTurnState::Running,
+                    ..
+                }
+            )));
             let answer=messages.iter().position(|message|matches!(message,AgentDaemonMessage::ItemUpsert {item,..} if item.kind==AgentItemKind::FinalAnswer && item.text==Some(format!("answer for {turn}")))).unwrap();
             let completion = messages
                 .iter()
@@ -983,7 +999,14 @@ mod tests {
         let mut completed = event(2, json!({"type":"turn_completed","turnId":"helper-wake"}));
         completed["activeTurns"] = json!(["foreground"]);
         completed["lifecycle"] = json!("running");
+        completed["agent"] =
+            json!({"activeTurn":{"turnId":"foreground","startedAt":"2026-01-01T00:00:00.123Z"}});
+        let mut events = manager.subscribe();
         manager.consume_provider_event(pane, completed).await;
+        assert!(drain(&mut events).iter().any(|message| matches!(message,
+            AgentDaemonMessage::TurnState { turn_id: Some(id), running_since: Some(1_767_225_600_123), .. }
+            if id == "foreground"
+        )));
         assert_eq!(
             manager.runtimes.lock().await[&pane].navigation_state(),
             AgentTurnState::Running
@@ -1879,6 +1902,10 @@ mod tests {
             "attentionCleared",
         ] {
             let mut envelope = events[name].clone();
+            if matches!(name, "turnStarted" | "permissionRequested") {
+                envelope["agent"]["activeTurn"] =
+                    json!({"turnId":"instance:foreground","startedAt":"2026-01-01T00:00:00.123Z"});
+            }
             if name == "turnCompleted" {
                 envelope["event"]["completedAt"] = json!(ended_at);
             }
@@ -1943,6 +1970,24 @@ mod tests {
             .get_mut(&pane)
             .unwrap()
             .status_snapshot(pane);
+        let running = projected
+            .iter()
+            .find(|event| {
+                matches!(
+                    event,
+                    AgentDaemonMessage::TurnState {
+                        state: AgentTurnState::Running,
+                        ..
+                    }
+                )
+            })
+            .unwrap()
+            .clone();
+        let waiting = projected
+            .iter()
+            .find(|event| matches!(event, AgentDaemonMessage::StatusSnapshot { .. }))
+            .unwrap()
+            .clone();
         let live = projected
             .into_iter()
             .find(|event| {
@@ -1956,10 +2001,25 @@ mod tests {
             })
             .unwrap();
         manager.set_fixture_host_key();
-        for event in [live, snapshot] {
+        for (event, header, field, time) in [
+            (
+                running,
+                "stoa-agent-running-since",
+                "runningSince",
+                1_767_225_600_123,
+            ),
+            (
+                waiting,
+                "stoa-agent-running-since",
+                "runningSince",
+                1_767_225_600_123,
+            ),
+            (live, "stoa-agent-completed-at", "completedAt", ended_at),
+            (snapshot, "stoa-agent-completed-at", "completedAt", ended_at),
+        ] {
             for supported in [false, true] {
-                let frames = crate::agent_sealed::AgentSealedRoute::shared(|header| {
-                    supported && header == "stoa-agent-completed-at"
+                let frames = crate::agent_sealed::AgentSealedRoute::shared(|name| {
+                    supported && name == header
                 })
                 .events(event.clone(), &manager, true, None)
                 .unwrap();
@@ -1967,10 +2027,7 @@ mod tests {
                     panic!("expected one Host-global frame")
                 };
                 let frame: Value = serde_json::from_str(frame).unwrap();
-                assert_eq!(
-                    frame.get("completedAt"),
-                    supported.then(|| json!(ended_at)).as_ref()
-                );
+                assert_eq!(frame.get(field), supported.then(|| json!(time)).as_ref());
                 assert!(frame["sealed"].is_string());
             }
         }

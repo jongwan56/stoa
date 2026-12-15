@@ -27,6 +27,17 @@ static StoaScheduleWritingToolsAffordance stoa_original_schedule_writing_tools_a
 }
 @end
 
+// Return a distinct failure when Launch Services has no handler for the URL.
+int stoa_open_external_url(const char *address) {
+    @autoreleasepool {
+        NSURL *url = [NSURL URLWithString:[NSString stringWithUTF8String:address]];
+        if (!url || url.fileURL) return -1;
+        NSWorkspace *workspace = NSWorkspace.sharedWorkspace;
+        if (![workspace URLForApplicationToOpenURL:url]) return 0;
+        return [workspace openURL:url] ? 1 : -1;
+    }
+}
+
 void *stoa_webview_configuration(void) {
     WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
     // Writing Tools put a button beside every text selection, including read-only conversation

@@ -1,5 +1,6 @@
 import { text } from "@stoa/agent-core/i18n/text";
 import { isAbsolutePath } from "@stoa/agent-core/local-file-path";
+import { appAddress } from "./external-link";
 import type { LinkOrigin } from "./markdown-source";
 import {
   classifyAssistantFileLink,
@@ -42,10 +43,12 @@ export type FindPaths = (request: {
  * (`guess` is where it would be in the workspace itself, `token` the text the user knows it by).
  */
 export type LinkDestination =
-  /** A web page or a mail address; other schemes would start another app and lead nowhere. */
+  /** A web, mail or device application address. */
   | { kind: "url"; url: string }
   | { kind: "file"; target: InlinePathTarget }
   | { kind: "search"; suffix: string; token: string; guess: InlinePathTarget };
+
+export class AmbiguousFile extends Error {}
 
 const forward = (path: string) => path.replaceAll("\\", "/");
 const trimEnd = (folder: string) => forward(folder).replace(/\/+$/, "");
@@ -60,7 +63,7 @@ function insideWorkspace(path: string, root: string) {
 const fromFileSystemRoot = (token: string) => isAbsolutePath(token) || /^file:\/\//i.test(token);
 
 /**
- * The first file the Host finds under the workspace whose path ends in `suffix`, kept at the
+ * The exact file or a unique match the Host finds under the workspace whose path ends in `suffix`, kept at the
  * guessed lines. Rejects with the message the Pane shows when there is none, when the Host cannot
  * be asked, or when there is no workspace to look in.
  */
@@ -87,12 +90,16 @@ export async function searchHost({
         includeFiles: true,
         includeDirectories: false,
         matchMode: "suffix",
-        limit: 1,
+        limit: 2,
       });
     } catch {
       // A Host that cannot be asked finds nothing, as the Pane tells the user.
     }
-    const file = reply?.error ? undefined : reply?.entries.find(({ kind }) => kind === "file");
+    const files = reply?.error ? [] : (reply?.entries.filter(({ kind }) => kind === "file") ?? []);
+    const exact = files.find(({ path }) => forward(path) === suffix);
+    if (!exact && files.length > 1)
+      throw new AmbiguousFile(text("common.errors.ambiguousFile", { token }));
+    const file = exact ?? files[0];
     if (file) {
       const folder = trimEnd(cwd);
       const below = forward(file.path).replace(/^\/+/, "");
@@ -123,14 +130,15 @@ export async function findNestedFile({
   if (!suffix?.includes("/") || !isFileLookingAssistantToken(encodeURI(suffix))) return target;
   try {
     return await searchHost({ suffix, token: raw, guess: target, workspaceRoot, find });
-  } catch {
+  } catch (error) {
+    if (error instanceof AmbiguousFile) throw error;
     return target;
   }
 }
 
 /**
  * Where `link` leads, or null when it leads nowhere the Pane opens, such as an address in a scheme
- * other than the web's and mail's. A written link is read as an
+ * that can execute code. A written link is read as an
  * address (percent-escapes decoded) from the document's folder; text and inline code are read as
  * typed, from the workspace. A bare file name in text or inline code inside the workspace, and any
  * inline code path the workspace holds, is searched for on the Host; inline code that is no path
@@ -143,18 +151,23 @@ export function linkDestination(link: DocumentLink, base: LinkBase): LinkDestina
   const decode = written || (link.origin === "text" && !isFileLookingAssistantToken(link.address));
   const found = classifyAssistantFileLink(token, {
     workspaceRoot: base.workspaceRoot,
-    relativePathBase: base.documentFolder,
+    relativePathBase: written ? base.documentFolder : undefined,
     decodeHref: decode,
     explicitLink: written,
   });
   if (!found) return null;
   if (found.kind === "external")
-    return /^(https?|mailto):/i.test(found.raw) ? { kind: "url", url: found.raw } : null;
+    return /^(https?|mailto):/i.test(found.raw) || (written && appAddress(found.raw))
+      ? { kind: "url", url: found.raw }
+      : null;
   const { target } = found;
   const root = base.workspaceRoot?.trim();
   const inside = root ? insideWorkspace(target.path, root) : null;
   const direct = found.kind === "directFile";
-  if (direct && (!code || fromFileSystemRoot(token) || inside === null))
+  if (
+    direct &&
+    (!code || /^(?:\.{1,2}|~)[\\/]/.test(token) || fromFileSystemRoot(token) || inside === null)
+  )
     return { kind: "file", target };
   if (!root) return null;
   const suffix = inside ?? forward(target.path).split("/").at(-1) ?? target.path;

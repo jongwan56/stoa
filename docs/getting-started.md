@@ -108,7 +108,8 @@ device you are registering:
   download. On its start page, paste the invitation link into **Add Host**; the app adds the Server
   to its **Server list** and opens the registration. The macOS app has a development signature but
   is not notarized, and the Windows installer is unsigned, so Gatekeeper or SmartScreen asks you to
-  confirm the first launch.
+  confirm the first launch. You can also stay in the browser or
+  [build Desktop yourself](operations/building-apps.md#personal-desktop-build).
 - **Android app:** install the APK from an `android-v*` release or your Server's download. Paste the
   link into **Add Host** in the app, or open it in the phone's browser and choose **Open in the
   Stoa app** on the registration page.
@@ -124,7 +125,10 @@ Pane, and `stoa git` turns it into a Git Pane.
   from your device, not from the Server. The two devices also remember each other, so a Host you add
   on one later reaches the other.
 - **Someone else:** in the Host's settings, under **People and devices**, choose **Invite someone**.
-  They get that Host and all of its Workspaces, under their own name.
+  They get that Host and all of its Workspaces, under their own name. Invite only people you
+  trust to run commands as the Daemon user. Remembered devices can invite others and unregister
+  devices sharing the Host. Names are self-reported. Send a separate single-use link privately
+  to each person. **Add a device** would give them access to all your Hosts as you.
 - **More Hosts:** install the Daemon on another computer (step 4) and open the approval link it
   prints on one of your registered devices. The Host is added there and passed on to your other
   devices; no new device is registered.
@@ -132,6 +136,19 @@ Pane, and `stoa git` turns it into a Git Pane.
 A device unused for 14 days is removed, as is temporary access unused for two hours. When no device
 is left, `stoa daemon pair` on the Host invites a new one. Registered devices are listed and can be
 unregistered under the Host's **People and devices** and in **Settings › You and this device**.
+
+### Lost devices and ending access
+
+From another remembered device, open **People and devices** on the Host and unregister the lost
+device. This ends its registration across Hosts. To remove a person, unregister **every** device
+they use, including other browsers. Check the list again and review outstanding invitations and
+shared Pane links separately. If the person is leaving voluntarily, **Remove from my devices**
+drops that Host for their group. A lost last device can also expire after 14 days of inactivity.
+
+Revocation starts Host key rotation. The Daemon and remaining devices need to reconnect to
+complete the change. [Rotation](architecture/authentication.md#host-key-rotation-and-reset)
+cannot erase copies or revoke separate share links. End those shares, review running jobs and
+rotate any credentials the person or device could have copied.
 
 ## Next
 

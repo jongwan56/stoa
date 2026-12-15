@@ -599,24 +599,35 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps): Child {
       openAt(event.clientX, event.clientY, event);
     };
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let held = false;
     const onTouchStart = (event: TouchEvent) => {
       const touch = event.touches[0];
+      held = false;
       if (props.longPress === false || !touch || read(props.disabled ?? false)) return;
       const { clientX, clientY } = touch;
-      timer = setTimeout(() => openAt(clientX, clientY, event), LONG_PRESS_MS);
+      timer = setTimeout(() => {
+        held = true;
+        openAt(clientX, clientY, event);
+      }, LONG_PRESS_MS);
     };
     const cancel = () => clearTimeout(timer);
+    // Lifting the finger that held the menu open must not also press the trigger.
+    const onTouchEnd = (event: TouchEvent) => {
+      cancel();
+      if (held) event.preventDefault();
+      held = false;
+    };
     element.addEventListener("contextmenu", onContextMenu);
     element.addEventListener("touchstart", onTouchStart, { passive: true });
     element.addEventListener("touchmove", cancel, { passive: true });
-    element.addEventListener("touchend", cancel);
+    element.addEventListener("touchend", onTouchEnd);
     element.addEventListener("touchcancel", cancel);
     onCleanup(() => {
       cancel();
       element.removeEventListener("contextmenu", onContextMenu);
       element.removeEventListener("touchstart", onTouchStart);
       element.removeEventListener("touchmove", cancel);
-      element.removeEventListener("touchend", cancel);
+      element.removeEventListener("touchend", onTouchEnd);
       element.removeEventListener("touchcancel", cancel);
       if (menu.popup.trigger.peek() === element) menu.popup.trigger.set(null);
     });

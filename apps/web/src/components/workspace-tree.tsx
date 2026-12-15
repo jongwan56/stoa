@@ -105,7 +105,6 @@ export function TabPaneIcons(props: {
   item: MaybeAccessor<WorkspaceTreeTab>;
   limit?: number;
   class?: string;
-  monochrome?: MaybeAccessor<boolean>;
 }): Child {
   const limit = props.limit ?? 4;
   const keys = computed(() => read(props.item).panes.map((item) => paneIconKey(item.pane)), {
@@ -113,18 +112,10 @@ export function TabPaneIcons(props: {
   });
   return () => {
     const all = keys();
-    const monochrome = read(props.monochrome);
     const [single = ""] = all;
     if (all.length <= 1) {
       const [kind, provider] = splitIconKey(single);
-      return (
-        <PaneKindIcon
-          kind={kind}
-          provider={provider}
-          class={cn("size-4", props.class)}
-          monochrome={monochrome}
-        />
-      );
+      return <PaneKindIcon kind={kind} provider={provider} class={cn("size-4", props.class)} />;
     }
     const shown = all.slice(0, limit);
     return (
@@ -138,12 +129,7 @@ export function TabPaneIcons(props: {
           const mark = (kind === "agent" || kind === "subagent") && hasProviderIcon(provider);
           return (
             <span class="tab-pane-icon" style={{ "z-index": String(shown.length - index) }}>
-              <PaneKindIcon
-                kind={kind}
-                provider={provider}
-                class={mark ? "size-3.5" : "size-3"}
-                monochrome={monochrome}
-              />
+              <PaneKindIcon kind={kind} provider={provider} class={mark ? "size-3.5" : "size-3"} />
             </span>
           );
         })}
@@ -185,6 +171,7 @@ function PaneActivity(props: { item: Accessor<WorkspaceTreePane> }): Child {
     if (value === "agent")
       return (
         <AgentStatusIndicator
+          sidebar
           state={() => agent()?.state}
           read={() => agent()?.read}
           handled={() => agent()?.handled}
@@ -208,6 +195,38 @@ function PaneActivity(props: { item: Accessor<WorkspaceTreePane> }): Child {
           </span>
         )}
       </Hint>
+    );
+  };
+}
+
+/**
+ * The word a progress row's caption leads with while its Agent waits on the user: a question, or an
+ * unread failed or interrupted turn, in the ink its state icon takes.
+ */
+function PaneAttentionWord(props: { item: Accessor<WorkspaceTreePane> }): Child {
+  const word = computed(() => {
+    const agent = props.item().agent;
+    if (!agent) return null;
+    if (attentionKind(agent) === "question")
+      return { label: text("shell.attention.needsAnswer"), ink: "text-warning" };
+    if (agent.read || (agent.state !== "failed" && agent.state !== "interrupted")) return null;
+    return {
+      label: agentStatusLabel(agent.state),
+      ink: agent.state === "failed" ? "text-destructive" : "text-warning",
+    };
+  });
+  return () => {
+    const value = word();
+    if (!value) return null;
+    return (
+      <>
+        <span class={cn("flex-none font-medium", value.ink)} data-slot="attention-word">
+          {value.label}
+        </span>
+        <span class="flex-none" aria-hidden="true">
+          ·
+        </span>
+      </>
     );
   };
 }
@@ -273,7 +292,7 @@ export function WorkspaceTree(props: WorkspaceTreeProps): Child {
         ids={workspaceIds}
         direction="vertical"
         onReorder={props.onReorder}
-        itemClassName={() => "workspace-row -mx-1 mb-1 px-1 last:mb-0"}
+        itemClassName={() => "workspace-row mb-4 last:mb-0"}
       >
         {(id, activator) => {
           const workspace = computed(() => projection().workspaces[id]);
@@ -669,7 +688,10 @@ function TabNode(props: {
           activator={props.activator}
           variant="ghost"
           type="button"
-          class={cn(treeRowClass(props.surface), "text-foreground")}
+          class={cn(
+            treeRowClass(props.surface),
+            "text-muted-foreground hover:text-foreground aria-[current=true]:text-foreground",
+          )}
           aria-label={() => text("workspaces.tab.open", { title: title(), count: paneCount() })}
           aria-current={() => (props.active() ? "true" : undefined)}
           onClick={() => props.onSelectTarget({ tabId })}
@@ -796,15 +818,14 @@ export function PaneRow(
           surface={`${props.surface}-pane-context`}
           variant="ghost"
           type="button"
+          longPress={props.surface !== "sheet"}
           class={cn(
             treeRowClass(props.surface),
-            "tree-row text-muted-foreground hover:text-foreground data-[open-tab=true]:text-foreground data-[selected=true]:text-foreground",
+            "tree-row group/row text-muted-foreground hover:text-foreground data-[open-tab=true]:text-foreground data-[selected=true]:text-foreground data-attention:text-foreground",
           )}
           data-open-tab={props.surface === "sheet" ? undefined : props.openTab}
           data-selected={props.focused}
-          data-waiting-on-user={() =>
-            !props.focused() && attentionKind(props.item().agent) === "question" ? "" : undefined
-          }
+          data-attention={() => attentionKind(props.item().agent) ?? undefined}
           aria-label={() => {
             const statusText = status();
             const item = props.surface === "sheet" ? title() : name();
@@ -823,33 +844,44 @@ export function PaneRow(
                 <PaneKindIcon
                   kind={paneKind}
                   provider={provider}
-                  class="mr-2 size-4 flex-none"
+                  class={cn(
+                    "mr-2 size-4 flex-none text-muted-foreground group-data-[selected=true]/row:text-foreground",
+                    props.elapsed && "self-start",
+                  )}
                   monochrome
                 />
               );
             }}
             {props.elapsed ? (
-              <span class="flex min-w-0 flex-1 flex-col">
-                <span class="truncate">
-                  <IdentityLabel id={paneId} fallback={fallback} formatTitle={(title) => title} />
+              <span class="flex min-w-0 flex-1 flex-col touch:gap-1">
+                <span class="flex items-center gap-2">
+                  <span class="min-w-0 flex-1 truncate">
+                    <IdentityLabel id={paneId} fallback={fallback} formatTitle={(title) => title} />
+                  </span>
+                  <span class="flex-none text-caption tabular-nums text-muted-foreground">
+                    {props.elapsed}
+                  </span>
                 </span>
-                <span class="flex items-center gap-2 text-caption text-muted-foreground">
+                <span class="flex items-center gap-1 text-caption text-muted-foreground">
+                  <PaneAttentionWord item={props.item} />
                   <span class="min-w-0 flex-1 truncate">{props.workspaceTitle}</span>
-                  <span class="flex-none tabular-nums">{props.elapsed}</span>
+                  <PaneActivity item={props.item} />
                 </span>
               </span>
             ) : (
-              <span class={treeTitleClass}>
-                <IdentityLabel
-                  id={paneId}
-                  fallback={fallback}
-                  formatTitle={(title) =>
-                    navigationRowTitle(title, props.workspaceTitle(), props.tabTitle())
-                  }
-                />
-              </span>
+              <>
+                <span class={treeTitleClass}>
+                  <IdentityLabel
+                    id={paneId}
+                    fallback={fallback}
+                    formatTitle={(title) =>
+                      navigationRowTitle(title, props.workspaceTitle(), props.tabTitle())
+                    }
+                  />
+                </span>
+                <PaneActivity item={props.item} />
+              </>
             )}
-            <PaneActivity item={props.item} />
           </span>
         </ItemTitleButton>
         <TreeActions

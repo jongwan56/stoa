@@ -64,6 +64,7 @@ async fn runtime_recovery_scenario(transient_failure: bool) {
             // No release files: this Server offers no downloads and starts no Daemon upgrades.
             release_dir: fixture.state_dir().join("releases"),
             releases_url: None,
+            daemon_auto_update: true,
             otlp_endpoint: None,
             otlp_authorization: None,
         }

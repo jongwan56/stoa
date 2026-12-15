@@ -112,6 +112,9 @@ pub struct ServeConfig {
     /// origin.
     #[arg(long, env = "STOA_RELEASES_URL", hide_env_values = true)]
     pub releases_url: Option<String>,
+    /// Start upgrades automatically when a newer Daemon is available.
+    #[arg(long, env = "STOA_DAEMON_AUTO_UPDATE", hide_env_values = true, action = clap::ArgAction::Set, default_value_t = true)]
+    pub daemon_auto_update: bool,
     /// The OpenTelemetry collector's OTLP/HTTP base URL. The Server exports its own telemetry
     /// there and relays its clients' to it; without it, neither is kept.
     #[arg(long, env = "STOA_OTLP_ENDPOINT", hide_env_values = true)]
@@ -221,6 +224,7 @@ impl ServeConfig {
             push_relay_service: self.push_relay_service,
             release_dir: self.release_dir.clone(),
             releases_url,
+            daemon_auto_update: self.daemon_auto_update,
             otlp: self.otlp()?,
         })
     }
@@ -245,6 +249,7 @@ pub struct ValidatedConfig {
     pub release_dir: PathBuf,
     /// `GET /api/releases` on the Server whose downloads this one lists when it has none.
     pub releases_url: Option<Url>,
+    pub daemon_auto_update: bool,
     /// Where OpenTelemetry goes, when anywhere.
     pub otlp: Option<OtlpCollector>,
 }
@@ -422,6 +427,7 @@ mod tests {
             push_relay_service: false,
             release_dir: "/var/lib/stoa-releases".into(),
             releases_url: None,
+            daemon_auto_update: true,
             otlp_endpoint: None,
             otlp_authorization: None,
         }

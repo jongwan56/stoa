@@ -726,7 +726,7 @@ const MARKDOWN_ELEMENTS = [
   "---",
   `![작은 그림](${ANSWER_IMAGE})`,
   FIXTURE_DIAGRAM,
-  '링크는 [명시 링크](https://example.com/explicit "설명 제목"), <https://example.com/auto>, www.example.org, https://example.com/bare. 그리고 `/fixture/src/config.ts` 파일입니다.',
+  '링크는 [명시 링크](https://example.com/explicit "설명 제목"), <https://example.com/auto>, www.example.org, https://example.com/bare. 그리고 `/fixture/src/config.ts` 파일입니다. [상위 폴더](../reports/board.png?v=2) [외부 앱](slack://open)',
   `\`\`\`python\ndef deliver(event):\n    return queue.push(event)  # ${"아주 긴 주석이 패널 너비를 넘어갑니다 ".repeat(6).trim()}\n\`\`\``,
 ].join("\n\n");
 

@@ -198,7 +198,9 @@ for (const profile of selectedProfiles())
         expect(await explicit.getAttribute("href")).toBe("https://example.com/explicit");
         if (!profile.touch) {
           await explicit.hover();
-          await page.getByRole("tooltip", { name: "설명 제목" }).waitFor();
+          await page
+            .getByRole("tooltip", { name: "설명 제목 · https://example.com/explicit" })
+            .waitFor();
         }
         for (const [name, href] of [
           ["https://example.com/auto", "https://example.com/auto"],
@@ -209,6 +211,21 @@ for (const profile of selectedProfiles())
           expect(await page.getByRole("link", { name, exact: true }).getAttribute("href")).toBe(
             href,
           );
+      }));
+
+    test("explicit device links ask before dispatch and parent paths open on the Host", () =>
+      withFixture(profile, "markdown-elements", async (fixture) => {
+        const { page } = fixture;
+        await fixture.press(page.getByRole("link", { name: "외부 앱" }));
+        const dialog = page.getByRole("alertdialog");
+        await dialog.getByText("slack://open").waitFor();
+        await fixture.press(dialog.getByRole("button", { name: "취소" }));
+        await fixture.press(page.getByRole("link", { name: "상위 폴더" }));
+        await eventually(async () =>
+          expect((await fixture.navigations()).map((navigation) => navigation.target)).toEqual([
+            { kind: "file", path: "/reports/board.png" },
+          ]),
+        );
       }));
 
     test("a file path in inline code opens a file Pane", () =>

@@ -12,6 +12,10 @@ Claude Code, Codex, Copilot, Antigravity and ACP agents run on the Host exactly 
 terminal; Stoa lays their sessions out in Workspaces, Tabs and Panes next to terminals, Git and
 files, and keeps every device in sync.
 
+Stoa is for individuals and trusted teams who already share full access to a computer.
+Everyone invited to a Host can access all its Workspaces and run commands with the permissions
+of the user running the Daemon.
+
 **The Agent principle.** An agent belongs to the people who make it. Inside a session, using an
 agent through Stoa is no different from using its CLI directly on the same Host: the same binary,
 settings, instructions and environment, the agent's own features and session records, and its

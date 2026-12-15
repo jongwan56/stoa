@@ -144,7 +144,12 @@
     "resize": "Resize {{name}}"
   },
   "attention": {
+    "needsAnswer": "Needs answer",
     "justNow": "Just now",
+    "justStarted": "Just started",
+    "justWaiting": "Just started waiting",
+    "runningFor": "Running {{duration}}",
+    "waitingFor": "Waiting {{duration}}",
     "noProgress": "No agents in progress",
     "unreadCount_one": "{{count}} unread",
     "unreadCount_other": "{{count}} unread",

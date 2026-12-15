@@ -125,6 +125,12 @@ export function WorkspaceSidebar(props: {
               >
                 <PanelLeftClose />
               </IconButton>
+              <NavigationHistoryControls
+                back={props.history.back}
+                forward={props.history.forward}
+                go={props.history.go}
+                titleForLocation={props.titleForLocation}
+              />
               <div class="ml-auto flex flex-none items-center gap-0">
                 <ClosedItemsPopover
                   open={() => read(props.closedItems.open)}
@@ -141,12 +147,6 @@ export function WorkspaceSidebar(props: {
                 >
                   {() => (creating() ? <LoaderCircle class="animate-spin" /> : <FolderPlus />)}
                 </IconButton>
-                <NavigationHistoryControls
-                  back={props.history.back}
-                  forward={props.history.forward}
-                  go={props.history.go}
-                  titleForLocation={props.titleForLocation}
-                />
               </div>
             </>
           )

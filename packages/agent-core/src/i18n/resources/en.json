@@ -445,6 +445,7 @@
     "errors": {
       "unknown": "An unknown error occurred.",
       "daemonClientUnavailable": "Host connection unavailable",
+      "ambiguousFile": "Several files match {{token}}. Specify the full path.",
       "noFileFound": "No workspace file matches {{token}}",
       "hostRequired": "A Host connection is required.",
       "gitPaneUnavailable": "The Git Pane can't be opened here.",
@@ -674,6 +675,12 @@
     },
     "fileLinks": {
       "unviewableTitle": "Stoa can't preview this file",
+      "appQuestion": "Open in another app?",
+      "openApp": "Open in external app",
+      "noApp": "No app can open this link.",
+      "failed": "Could not open this link.",
+      "missingHeading": "Heading not found in this document.",
+      "blocked": "This link was blocked for safety.",
       "openInDefaultAppQuestion": "Open \"{{name}}\" in its default app?",
       "downloadQuestion": "Download \"{{name}}\"?",
       "openInDefaultApp": "Open in default app",

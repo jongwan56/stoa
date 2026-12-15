@@ -6,6 +6,22 @@ your own, give them your own distribution identity; the [name and logo policy](.
 asks for it, and the official keys and Firebase project work only with the official builds. For
 your own use, the official apps work with any Server, including a self-hosted one.
 
+## Personal Desktop build
+
+For your own computer, check out the Desktop tag you want, install [mise](https://mise.jdx.dev)
+and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS. From the
+repository root run `mise install` and `mise run setup`. Keep the default distribution config.
+You need no release keys for a local installer.
+
+- macOS with a local signing identity: `bun run --filter @stoa/desktop build --bundles dmg`.
+  Without one, append `--no-sign` and do without native notifications.
+- Native Windows: `bun run --filter @stoa/desktop build --bundles nsis`.
+
+Find the installer under `target/release/bundle/dmg/` or `target/release/bundle/nsis/`.
+A local build may still trigger OS warnings. Paste the Host invitation into **Add Host**.
+The Server supplies the Web app. See [Desktop packages](native-app-releases.md#desktop-packages)
+for signing details. The remaining steps are for publishing your own distribution.
+
 ## Your distribution config
 
 Every build reads `distribution/official.json` unless `STOA_DISTRIBUTION` names another file

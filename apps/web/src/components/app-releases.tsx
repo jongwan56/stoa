@@ -117,6 +117,11 @@ export function AppVersionSettings(props: {
           </div>
         </Show>
       </SettingsRow>
+      <Show when={() => downloads().some(({ product }) => product === "desktop")}>
+        <SettingsContentRow>
+          <p class="text-meta text-muted-foreground">{text("versions.app.desktopSigning")}</p>
+        </SettingsContentRow>
+      </Show>
       <Diagnostics app={app} versions={versions} />
       <Show when={error}>
         <SettingsContentRow>

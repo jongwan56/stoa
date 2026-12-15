@@ -71,6 +71,7 @@ async fn the_real_server_streams_a_session_to_an_http_client_and_resumes_it() {
             // No release files: this Server offers no downloads and starts no Daemon upgrades.
             release_dir: directory.path().join("releases"),
             releases_url: None,
+            daemon_auto_update: true,
             otlp_endpoint: None,
             otlp_authorization: None,
         }

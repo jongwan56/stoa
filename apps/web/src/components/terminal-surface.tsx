@@ -252,8 +252,7 @@ export function TerminalSurface(props: {
     };
     const terminal = new Terminal({
       allowProposedApi: true,
-      // Hyperlinks programs write (OSC 8) open as the Terminal's own links do; their other
-      // schemes reach `openTerminalLink`, which opens only web, mail and Host file addresses.
+      // Send OSC 8 links through the same device and Host policy as the link menu.
       linkHandler: {
         allowNonHttpProtocols: true,
         activate: (_event, uri) => openTerminalLink(daemonId, uri, paneId),

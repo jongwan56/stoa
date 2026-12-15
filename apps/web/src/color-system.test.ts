@@ -226,6 +226,8 @@ describe("application color system", () => {
         ["success", "surface"],
         ["warning", "surface"],
         ["danger", "surface"],
+        ["warning", "background"],
+        ["danger", "background"],
         ["tooltip-foreground", "tooltip"],
       ] as const) {
         expect(

@@ -33,6 +33,24 @@ export function WebLinkMenuItems(props: {
   ];
 }
 
+export function AppLinkMenuItems(props: {
+  address: () => string;
+  open: () => void;
+  openHost?: () => void;
+}): Child {
+  return [
+    <DropdownMenuItem onClick={props.open}>
+      <ExternalLink /> {text("message.fileLinks.openApp")}
+    </DropdownMenuItem>,
+    props.openHost ? (
+      <DropdownMenuItem onClick={props.openHost}>
+        <File /> {text("previews.links.openInStoa")}
+      </DropdownMenuItem>
+    ) : null,
+    <CopyLinkMenuItem address={props.address} />,
+  ];
+}
+
 /** Writing to a mail address in the mail app, and copying the address. */
 export function MailLinkMenuItems(props: { address: () => string; open: () => void }): Child {
   return [

@@ -558,7 +558,7 @@
           "type": "boolean"
         },
         "runningSince": {
-          "description": "Unix milliseconds when the Server observed the start of the current running turn.",
+          "description": "Unix milliseconds when the current running turn started, if known.",
           "format": "int64",
           "type": [
             "integer",

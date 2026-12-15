@@ -104,7 +104,7 @@ export function DaemonSwitcher(props: DaemonSelection & { drawer?: boolean }): C
         : "";
   const selection = computed(() => orderedDaemons(read(props.daemons), read(props.localId)));
   const row = cn(
-    "daemon-switcher flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left font-normal text-muted-foreground",
+    "daemon-switcher flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left font-medium text-foreground",
     drawer ? "h-11 min-h-11 text-control" : "h-8 min-h-8 text-meta touch:h-(--size-touch-target)",
   );
   const itemClass = drawer ? "min-h-11" : undefined;
@@ -116,7 +116,7 @@ export function DaemonSwitcher(props: DaemonSelection & { drawer?: boolean }): C
         class={() =>
           !stateLabel() || (status() === "online" && !maintenance())
             ? "sr-only"
-            : "shrink-0 text-caption"
+            : "shrink-0 text-caption font-normal text-muted-foreground"
         }
         role="status"
       >
@@ -126,13 +126,15 @@ export function DaemonSwitcher(props: DaemonSelection & { drawer?: boolean }): C
   );
   const label = () =>
     [text("shell.host.switch", { name: name() }), stateLabel()].filter(Boolean).join(" · ");
-  const triggerClass = cn(row, "justify-start hover:text-foreground [&_svg]:text-muted-foreground");
+  const triggerClass = cn(row, "justify-start [&_svg]:text-muted-foreground");
   return () => {
     if (nativePicker() === "update") {
       return (
         <div class={row}>
           {content()}
-          <span class="shrink-0 text-caption">{text("shell.update.requiredShort")}</span>
+          <span class="shrink-0 text-caption font-normal text-muted-foreground">
+            {text("shell.update.requiredShort")}
+          </span>
         </div>
       );
     }

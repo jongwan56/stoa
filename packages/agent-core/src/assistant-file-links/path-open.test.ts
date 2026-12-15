@@ -159,3 +159,19 @@ test("a later link wins while the Host resolves an earlier abbreviated filename"
     expect.objectContaining({ path: "report.md", lineStart: 8 }),
   );
 });
+
+test("authored paths are never redirected to a deeper suffix match", async () => {
+  const lookup = vi.fn(async () => ({
+    entries: [{ kind: "file" as const, path: "nested/src/config.ts" }],
+    error: null,
+  }));
+  const links = openLinks({
+    searchNested: true,
+    client: { listDirectory: vi.fn(), getDirectorySuggestions: lookup },
+  });
+  await links.open({ raw: "src/config.ts:5", path: `${scope}/src/config.ts`, lineStart: 5 }, true);
+  expect(lookup).not.toHaveBeenCalled();
+  expect(links.openFile).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ path: "src/config.ts", lineStart: 5 }),
+  );
+});

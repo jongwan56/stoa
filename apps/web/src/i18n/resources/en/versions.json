@@ -18,8 +18,8 @@
   "hostNote": {
     "upgrading": "Stoa on the Host is updating ({{current}} → {{target}}). Try again when it's done.",
     "upgradingToNew": "Stoa on the Host is updating ({{current}} → new version). Try again when it's done.",
-    "outdatedWithLatest": "Stoa on the Host is out of date ({{current}}, latest {{latest}}). It will update automatically soon.",
-    "outdated": "Stoa on the Host is out of date ({{current}}). It will update automatically soon."
+    "outdatedWithLatest": "Stoa on the Host is out of date ({{current}}, latest {{latest}}).",
+    "outdated": "Stoa on the Host is out of date ({{current}})."
   },
   "count": {
     "runningAgents_one": "{{count}} running agent",
@@ -134,6 +134,7 @@
     "otherDevices": "Apps for other devices",
     "loading": "Loading…",
     "releasesFailed": "Couldn't load release information.",
+    "desktopSigning": "Official Desktop builds can trigger a security warning. The Mac app is development-signed without Apple notarization. The Windows installer is unsigned. You can also use a browser or build from source.",
     "noDownloads": "No apps available to download.",
     "downloadFailed": "Couldn't download the app. Try again in a moment.",
     "reload": "Reload",

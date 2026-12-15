@@ -5,15 +5,18 @@ import {
   type PaneLinks,
 } from "@stoa/agent-core/document-links";
 import type { WebLinkTarget } from "@stoa/agent-core/external-link";
-import { openPaneSource } from "@stoa/agent-core/navigation";
-import type { InlinePathTarget } from "@stoa/agent-core/path-links";
-import { type DocumentLink, linkDestination } from "@stoa/agent-core/path-resolution";
 import { downloadHostFile } from "@stoa/agent-core/file-download";
+import { hostFileRead } from "@stoa/agent-core/host-file-location";
 import { localFileManagerName } from "@stoa/agent-core/local-files";
+import { headingLine } from "@stoa/agent-core/markdown-parser";
+import { openPaneSource } from "@stoa/agent-core/navigation";
+import { type InlinePathTarget, parseAssistantFileLink } from "@stoa/agent-core/path-links";
+import { type DocumentLink, linkDestination } from "@stoa/agent-core/path-resolution";
 import { getServices } from "@stoa/agent-core/services";
 import { confirmDialog } from "@stoa/agent-core/utils/confirm-dialog";
 import { text } from "@/i18n/text";
 import {
+  AppLinkMenuItems,
   CopyLinkMenuItem,
   type FileLinkActions,
   FileLinkMenuItems,
@@ -32,7 +35,7 @@ import type { LinkView } from "./document";
  * - a mail address is written to or copied in the installed apps, and left to a browser's menu;
  * - a Host file or folder opens in Stoa, a page also as source, on its own computer in its apps,
  *   and copies its path;
- * - anything else, such as another app's address, draws as text that copies its address.
+ * - a blocked address draws as text that copies its address.
  */
 export function linkView(
   links: PaneLinks,
@@ -48,6 +51,26 @@ export function linkView(
           ? () => <WebLinkMenuItems address={() => found.url} open={press} />
           : null,
       };
+    case "app": {
+      const path = /^vscode(?:-insiders)?:\/\/file(\/[^?#]+)/i.exec(found.url)?.[1];
+      const hostFile =
+        path && parseAssistantFileLink(path.replace(/^\/([a-z]:\/)/i, "$1"), { decodeHref: true });
+      return {
+        inert: false,
+        controlled: true,
+        menu: () => (
+          <AppLinkMenuItems
+            address={() => found.url}
+            open={() => press()}
+            openHost={
+              hostFile && links.scope().openFile
+                ? () => links.scope().openFile?.(hostFile, true)
+                : undefined
+            }
+          />
+        ),
+      };
+    }
     case "mail":
       return {
         inert: false,
@@ -61,7 +84,11 @@ export function linkView(
       return { inert: false, menu: () => <FileLinkMenuItems actions={actions} /> };
     }
     case "none":
-      return { inert: true, menu: () => <CopyLinkMenuItem address={() => link.address} /> };
+      return {
+        inert: true,
+        blocked: /^[a-z][a-z0-9+.-]+:/i.test(link.address),
+        menu: () => <CopyLinkMenuItem address={() => link.address} />,
+      };
   }
 }
 
@@ -100,6 +127,26 @@ function withFile(links: PaneLinks, link: DocumentLink, act: FileAction) {
   };
 }
 
+/** An authored path is exact. Resolve a heading only on a press, never during hover. */
+async function openInPane(link: DocumentLink, target: InlinePathTarget, scope: LinkScope) {
+  const fragment = link.address.split("#")[1];
+  const exact = link.origin !== "text" || /^\.{1,2}[\\/]/.test(target.raw);
+  if (
+    !target.lineStart &&
+    fragment &&
+    /\.(?:md|markdown|mdown)$/i.test(target.path) &&
+    scope.client?.readFile
+  ) {
+    const location = hostFileRead(target.path, scope.workspaceRoot);
+    if (!location) throw new Error(text("message.fileLinks.sourceUnavailable"));
+    const file = await scope.client.readFile(location.cwd, location.path);
+    const lineStart = headingLine(new TextDecoder().decode(file.bytes), fragment);
+    if (lineStart) return scope.openFile?.({ ...target, lineStart }, true);
+    scope.toast?.show(text("message.fileLinks.missingHeading"), { tone: "error" });
+  }
+  scope.openFile?.(target, exact);
+}
+
 /** Opens a Host file in this computer's app for it, or shows it in the file manager. */
 async function openOnThisComputer(target: InlinePathTarget, scope: LinkScope, reveal: boolean) {
   const done = await openHostFile({ cwd: scope.workspaceRoot, path: target.path, reveal });
@@ -115,7 +162,7 @@ export function openFileLink(links: PaneLinks, link: DocumentLink) {
   withFile(links, link, async (target, scope) => {
     const { serverId, workspaceRoot = "", toast } = scope;
     // A page outside an Agent Pane, such as a share, has its own file opening.
-    if (!unviewableFile(target.path) || !serverId || !toast) return scope.openFile?.(target);
+    if (!unviewableFile(target.path) || !serverId || !toast) return openInPane(link, target, scope);
     const name = target.path.split(/[\\/]/).at(-1) ?? target.path;
     const local = fileManagerFor(serverId) !== null;
     const sure = await confirmDialog({
@@ -140,7 +187,7 @@ function fileActions(
   fileManager: string | null,
 ): FileLinkActions {
   return {
-    open: withFile(links, link, (target, scope) => scope.openFile?.(target)),
+    open: withFile(links, link, (target, scope) => openInPane(link, target, scope)),
     openSource: isPage(guess)
       ? withFile(links, link, (target, scope) => {
           if (!scope.serverId) throw new Error(text("message.fileLinks.sourceUnavailable"));

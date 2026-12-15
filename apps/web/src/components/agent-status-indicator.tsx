@@ -21,6 +21,7 @@ import {
 } from "../agent-status";
 import type { AgentBackgroundTask, AgentTurnState } from "../generated/v3-server-message.schema";
 import { cn } from "../lib/utils";
+import { trackSidebarSpinner } from "../spinner-diagnostics";
 
 const SPINNER_PERIOD_MS = 1000;
 const BACKGROUND_SPINNER_PERIOD_MS = 6000;
@@ -115,7 +116,7 @@ const icons = {
 } as const;
 
 export function AgentStatusIndicator(
-  props: AgentStatusFields & { label?: boolean; live?: boolean; class?: string },
+  props: AgentStatusFields & { label?: boolean; live?: boolean; sidebar?: boolean; class?: string },
 ): Child {
   const reducedMotion = mediaQuery("(prefers-reduced-motion: reduce)");
   const model = computed(
@@ -234,15 +235,22 @@ export function AgentStatusIndicator(
               const current = model.peek();
               if (!current) return null;
               const IconView: Icon = icons[current.icon];
-              return (
-                <IconView
-                  ref={
-                    current.spinPeriodMs
-                      ? (element) => rotateRing(element, current.spinPeriodMs)
-                      : undefined
-                  }
-                />
-              );
+              if (!current.spinPeriodMs) return <IconView />;
+              if (props.sidebar && current.spinning) {
+                // Keep the SVG static inside the rotating HTML box, as in StatusRing.
+                return (
+                  <span
+                    class="inline-flex"
+                    ref={(element) => {
+                      const spin = rotateRing(element, current.spinPeriodMs);
+                      if (spin) trackSidebarSpinner(element, spin);
+                    }}
+                  >
+                    <IconView />
+                  </span>
+                );
+              }
+              return <IconView ref={(element) => rotateRing(element, current.spinPeriodMs)} />;
             }}
             {props.label ? (
               <span>{text}</span>

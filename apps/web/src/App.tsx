@@ -22,6 +22,7 @@ import {
 } from "@/ui/app-toast";
 import { Button } from "@/ui/button";
 import { startAccessActivity } from "./access-activity";
+import { ConfirmDialogHost } from "./agent/overlays/confirm-dialog";
 import { warmDirectAgent } from "./agent-direct";
 import { PaneNotificationsContext, setPaneNotifications } from "./agent-notifications";
 import {
@@ -2461,6 +2462,7 @@ function WorkspaceShellContent(
             >
               <ItemCommandsContext.Provider value={menuContext}>
                 <PaneCommandQueue.Provider value={paneCommandQueue}>
+                  <ConfirmDialogHost />
                   {() =>
                     loaded()
                       ? untrack(content)

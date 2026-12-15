@@ -331,8 +331,15 @@ def publish_release(repository, tag, directory, names, commit):
     publishes the release. Returns its URL."""
     product, version = split_tag(tag)
     title = f"Stoa {product.title()} {version}"
-    create_draft(repository, tag, directory, names, title,
-                 f"Stoa {product.title()} built and signed from {commit}.")
+    notes = f"Stoa {product.title()} built and signed from {commit}."
+    if product == "desktop":
+        notes = (f"Stoa Desktop built from {commit}.\n\n"
+                 "The macOS app is development-signed without Apple notarization. The Windows "
+                 "installer is unsigned. Your system may warn you during installation. "
+                 "You can use Stoa in a browser or "
+                 f"[build Desktop yourself](https://github.com/{repository}/blob/{tag}/"
+                 "docs/operations/building-apps.md#personal-desktop-build).")
+    create_draft(repository, tag, directory, names, title, notes)
     verify_uploaded(repository, tag, directory, names)
     run("gh", "release", "edit", tag, "--repo", repository, "--draft=false",
         f"--latest={latest(tag)}")

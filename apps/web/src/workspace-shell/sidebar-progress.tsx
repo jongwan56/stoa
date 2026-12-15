@@ -15,7 +15,7 @@ import { progressActivityAt } from "../agent-status";
 import { identityTitles } from "../components/identity";
 import { leavingPanes, PaneRow } from "../components/workspace-tree";
 import type { FocusTarget } from "../focus-target";
-import type { Tab, Workspace } from "../generated/v3-server-message.schema";
+import type { AgentPaneStatus, Tab, Workspace } from "../generated/v3-server-message.schema";
 import { agentLabels } from "../host-agents";
 import type { Projection } from "../model";
 import { tabTitle } from "../pane-titles";
@@ -25,13 +25,31 @@ import type { SidebarAttention } from "./sidebar-views";
 
 const relative = new Intl.RelativeTimeFormat(locale);
 
-function elapsedLabel(at: number, now: number) {
+const durationUnit = (unit: string) =>
+  new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "narrow" });
+const units = {
+  minute: durationUnit("minute"),
+  hour: durationUnit("hour"),
+  day: durationUnit("day"),
+};
+
+function elapsedLabel(status: AgentPaneStatus, now: number) {
+  const at = progressActivityAt(status);
+  if (at == null) return undefined;
   const minutes = Math.floor((now - at) / 60_000);
-  if (minutes < 1) return text("shell.attention.justNow");
-  if (minutes < 60) return relative.format(-minutes, "minute");
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return relative.format(-hours, "hour");
-  return relative.format(-Math.floor(hours / 24), "day");
+  if (minutes < 1) {
+    if (status.state !== "running") return text("shell.attention.justNow");
+    return status.pendingQuestion
+      ? text("shell.attention.justWaiting")
+      : text("shell.attention.justStarted");
+  }
+  const unit = minutes < 60 ? "minute" : minutes < 1440 ? "hour" : "day";
+  const count = Math.floor(minutes / (unit === "minute" ? 1 : unit === "hour" ? 60 : 1440));
+  if (status.state !== "running") return relative.format(-count, unit);
+  const duration = units[unit].format(count);
+  return status.pendingQuestion
+    ? text("shell.attention.waitingFor", { duration })
+    : text("shell.attention.runningFor", { duration });
 }
 
 /** A Pane in progress with the Tab and the Workspace it is in. */
@@ -114,13 +132,9 @@ export function SidebarProgress(props: {
               last = panes().get(paneId) ?? last;
               return last;
             });
-            const activityAt = computed(() => {
-              const status = read(props.projection).agentStatuses[paneId];
-              return status && progressActivityAt(status);
-            });
             const elapsed = computed(() => {
-              const at = activityAt();
-              return at == null ? undefined : elapsedLabel(at, now());
+              const status = read(props.projection).agentStatuses[paneId];
+              return status && elapsedLabel(status, now());
             });
             const tab = () => pane().tab;
             const workspaceTitle = () =>

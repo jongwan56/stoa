@@ -948,7 +948,7 @@ pub(crate) mod tests {
                 {"seq":1,"turnId":"turn","item":{"type":"user_message","messageId":"original-user","text":"original request"}},
                 {"seq":2,"turnId":"turn","item":{"type":"assistant_message","messageId":"progress","text":"still working"}}
             ]},"subagents":[],"pendingPermissions":[{"id":"approval:99","kind":"tool","title":"echo fixture"}],
-            "agent":{"currentModeId":mode}})
+            "agent":{"currentModeId":mode,"activeTurn":{"turnId":"turn","startedAt":"2026-01-01T00:00:00.123Z"}}})
     }
 
     fn provider(script: Arc<Script>, cwd: PathBuf) -> ProviderFixture {
@@ -1163,6 +1163,20 @@ pub(crate) mod tests {
             );
         }
         assert_eq!(fixture.script.opens.load(Ordering::SeqCst), 1);
+        assert!(matches!(
+            fixture
+                .manager
+                .runtimes
+                .lock()
+                .await
+                .get_mut(&pane)
+                .unwrap()
+                .status_snapshot(pane),
+            AgentDaemonMessage::StatusSnapshot {
+                running_since: Some(1_767_225_600_123),
+                ..
+            }
+        ));
         // A Server-only restart uses the same live runtimes; no destructive rehydration.
         fixture.reconcile(pane).await;
         assert_eq!(fixture.script.opens.load(Ordering::SeqCst), 1);

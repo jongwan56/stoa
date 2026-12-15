@@ -26,6 +26,15 @@ const opens = (raw: string, path: string, first?: number, last?: number) => ({
 });
 
 describe("destination selection", () => {
+  test.each(["text", "inline-code", "markdown"] as const)(
+    "opens parent paths in %s from chat",
+    (origin) => {
+      expect(linkDestination({ address: "../review/board.png", origin }, chat)).toEqual(
+        opens("../review/board.png", "/review/board.png"),
+      );
+    },
+  );
+
   test.each([
     ["guide/detail.md", "/workspace/docs/guide/detail.md", undefined],
     ["../README.md", "/workspace/README.md", undefined],
@@ -80,26 +89,34 @@ describe("destination selection", () => {
     { address: "docs/guides", origin: "inline-code" },
     { address: "origin/main", origin: "inline-code" },
     { address: "docs/guides", origin: "text" },
-    { address: "docs/guides?view=all" },
+
     { address: "" },
-  ] satisfies DocumentLink[])("ignores extensionless inferred paths and query URLs: %o", (link) => {
-    expect(linkDestination(link, chat)).toBeNull();
-  });
+  ] satisfies DocumentLink[])(
+    "ignores extensionless inferred paths and empty links: %o",
+    (link) => {
+      expect(linkDestination(link, chat)).toBeNull();
+    },
+  );
 
   test.each([
     { address: "http://dumm.md" },
     { address: "http://google.com", origin: "text" },
     { address: "https://example.com/docs" },
     { address: "mailto:someone@example.com" },
-  ] satisfies DocumentLink[])("keeps web and mail addresses external: %o", (link) => {
+    { address: "slack://open" },
+    { address: "vscode://file/workspace/a.ts" },
+    { address: "tel:+82-10-0000-0000" },
+  ] satisfies DocumentLink[])("keeps web, mail and device addresses external: %o", (link) => {
     expect(linkDestination(link, doc)).toEqual({ kind: "url", url: link.address });
   });
 
   test.each([
-    { address: "vscode://file/workspace/a.ts" },
-    { address: "slack://open" },
-    { address: "tel:+82-10-0000-0000" },
-  ] satisfies DocumentLink[])("leads nowhere for other schemes: %o", (link) => {
+    { address: "javascript:alert(1)" },
+    { address: "intent://open" },
+    { address: "data:text/html,x" },
+    { address: "shell:AppsFolder" },
+    ...["smb", "afp", "nfs", "cifs"].map((scheme) => ({ address: `${scheme}://server/share` })),
+  ] satisfies DocumentLink[])("leads nowhere for unsafe schemes: %o", (link) => {
     expect(linkDestination(link, doc)).toBeNull();
   });
 
@@ -114,6 +131,9 @@ describe("destination selection", () => {
   });
 
   test.each([
+    ["../reports/board.png", "/reports/board.png", undefined, undefined],
+    ["board.png?v=2", "/workspace/board.png", undefined, undefined],
+    ["docs/a%3Fb%23c.md?v=2#L3", "/workspace/docs/a?b#c.md", 3, undefined],
     ["src/index.rs#L33", "/workspace/src/index.rs", 33, undefined],
     ["src/index.rs:33-40", "/workspace/src/index.rs", 33, 40],
     ["/tmp/outside.txt", "/tmp/outside.txt", undefined, undefined],
@@ -184,7 +204,7 @@ describe("Host suffix lookup", () => {
   const guess = file(token, "/workspace/entry.rs", 12);
   const lookup = (find: FindPaths) =>
     searchHost({ suffix: "entry.rs", guess, token, workspaceRoot, find });
-  test("asks the Host for one match and keeps the original coordinates", async () => {
+  test("asks the Host for two matches and keeps the original coordinates", async () => {
     const find = suggestions("native/src/entry.rs");
     expect(await lookup(find)).toEqual({
       ...guess,
@@ -196,8 +216,12 @@ describe("Host suffix lookup", () => {
       matchMode: "suffix",
       includeFiles: true,
       includeDirectories: false,
-      limit: 1,
+      limit: 2,
     });
+  });
+  test("prefers an exact match and rejects ambiguous suffixes", async () => {
+    await expect(lookup(suggestions("a/entry.rs", "entry.rs"))).resolves.toEqual(guess);
+    await expect(lookup(suggestions("a/entry.rs", "b/entry.rs"))).rejects.toThrow("여러");
   });
   test.each(["empty", "offline"])("surfaces a typed result when the Host is %s", async (mode) => {
     const find = suggestions();
@@ -225,9 +249,14 @@ describe("fallback after a workspace-relative path is missing", () => {
       matchMode: "suffix",
       includeFiles: true,
       includeDirectories: false,
-      limit: 1,
+      limit: 2,
     });
     expect(result).toEqual({ ...target, path });
+  });
+
+  test("an ambiguous nested lookup cannot open a missing guessed path", async () => {
+    const find = suggestions("a/schema/types.rs", "b/schema/types.rs");
+    await expect(findNestedFile({ target, workspaceRoot, find })).rejects.toThrow("여러");
   });
 
   test("abandoned suggestion lookup leaves the original destination available", async () => {
@@ -272,7 +301,7 @@ describe("fallback after a workspace-relative path is missing", () => {
       matchMode: "suffix",
       includeFiles: true,
       includeDirectories: false,
-      limit: 1,
+      limit: 2,
     });
   });
 });

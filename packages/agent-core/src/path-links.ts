@@ -1,5 +1,6 @@
 import { isAbsolutePath, isHomePath } from "@stoa/agent-core/local-file-path";
 import { ASSISTANT_FILE_EXTENSIONS } from "@stoa/agent-core/source-file-types";
+import { normalizeHostFilePath } from "./host-file-location";
 
 export interface InlinePathTarget {
   raw: string;
@@ -156,6 +157,8 @@ export function parseFileProtocolUrl(value: string): InlinePathTarget | null {
 }
 
 function external(value: string, inline: InlinePathTarget | null) {
+  if (/^(?:javascript|vbscript|data|intent|shell|command|sms|tel|mailto):/i.test(value))
+    return true;
   return value.includes("://")
     ? !/^file:\/\//i.test(value)
     : !inline && scheme.test(value) && !drive.test(value);
@@ -197,43 +200,12 @@ function relativeParts(value: string, options: AssistantHrefParseOptions): PathP
   };
 }
 
-function addToDirectory(relative: string, base: string, restrictToBase: boolean) {
-  const prefix = base.startsWith("/") ? "/" : "";
-  const parts = restrictToBase ? [] : base.split("/").filter(Boolean);
-  for (const part of relative.split("/")) {
-    if (!part || part === ".") continue;
-    if (part !== "..") {
-      parts.push(part);
-      continue;
-    }
-    const last = parts.at(-1);
-    if (restrictToBase) {
-      if (!parts.length) return null;
-      parts.pop();
-    } else if (last && last !== "~" && last !== ".." && !driveOnly.test(last)) {
-      parts.pop();
-    } else if (!prefix && !driveOnly.test(last ?? "")) {
-      parts.push("..");
-    }
-  }
-  const tail = parts.join("/");
-  if (restrictToBase) {
-    const root = base.replace(/\/+$/, "") || "/";
-    return tail ? `${root === "/" ? "" : root}/${tail}` : root;
-  }
-  const result = prefix + tail;
-  return driveOnly.test(result) ? `${result}/` : result;
-}
-
 function relativeTarget(parts: PathParts | null, raw: string, options: AssistantHrefParseOptions) {
   if (!parts || isAbsolutePath(parts.path)) return null;
   if (/^~(?:$|[\\/])/.test(parts.path)) return { raw, ...parts.lines, path: parts.path };
-  const document = options.explicitLink && rootPath(options.relativePathBase);
-  const workspace = rootPath(options.workspaceRoot);
-  const path = document
-    ? addToDirectory(parts.path, document, false)
-    : workspace && addToDirectory(tidy(parts.path) ?? "", workspace, true);
-  return path !== null && (path !== "" || Boolean(document)) ? { raw, ...parts.lines, path } : null;
+  const base = rootPath(options.relativePathBase ?? options.workspaceRoot);
+  const path = base && normalizeHostFilePath(`${base.replace(/\/+$/, "")}/${parts.path}`, true);
+  return path ? { raw, ...parts.lines, path } : null;
 }
 
 function absoluteTarget(raw: string, value: string, options: AssistantHrefParseOptions) {
@@ -268,6 +240,7 @@ function candidate(
     if (path && isAbsolutePath(path)) return { target: { ...inline, path }, relative: null };
   }
 
+  if (options.explicitLink) token = token.replace(/\?[^#]*/, "");
   const windows = /^([A-Za-z]:[\\/][^?#]*)(#[^?]+)?$/.exec(token);
   if (windows?.[1]) {
     const path = tidy(options.decodeHref ? decode(windows[1]) : windows[1]);
@@ -276,7 +249,7 @@ function candidate(
   }
 
   const parts = relativeParts(token, options);
-  const relative = relativeTarget(parts, token, options);
+  const relative = relativeTarget(parts, raw, options);
   const target = relative ?? absoluteTarget(raw, token, options);
   return target ? { target, relative: parts } : null;
 }

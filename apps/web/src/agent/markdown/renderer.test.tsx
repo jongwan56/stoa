@@ -91,7 +91,7 @@ it("offers what each kind of link can do in its context menu", async () => {
   const code = anchor(container, "Code");
   expect(code.hasAttribute("href")).toBe(false);
   const copied = await menu("Code");
-  expect(copied?.labels).toEqual(["링크 복사"]);
+  expect(copied?.labels).toEqual(["외부 앱에서 열기", "Stoa에서 열기", "링크 복사"]);
   const copyPath = (await menu("notes"))?.items.at(-1);
   copyPath?.click();
   await vi.waitFor(() => expect(writes).toEqual(["/work/docs/notes.md"]));
@@ -251,4 +251,45 @@ it("shows code on a card, a line per line, scrolling sideways unless it wraps", 
   expect(card.querySelector(".overflow-x-auto")).toBeNull();
   expect(lines()[0]?.className).toContain("whitespace-pre-wrap");
   expect(lines()[0]?.className).toContain("select-none");
+});
+
+it("follows encoded headings locally and in another Markdown file without reading on hover", async () => {
+  const openFile = vi.fn();
+  const readFile = vi.fn(async () => ({
+    path: "/other/guide.md",
+    mime: "text/markdown",
+    size: 40,
+    modifiedAt: "",
+    kind: "text" as const,
+    bytes: new TextEncoder().encode("# Intro\n\n## 설치 **안내**\n\n## 설치 안내"),
+  }));
+  const { container } = show(
+    "## 설치 안내\n\n[here](#%EC%84%A4%EC%B9%98-안내) [there](../other/guide.md#설치-안내-1)",
+    {
+      links: {
+        scope: () => ({
+          workspaceRoot: "/work",
+          openFile,
+          client: { readFile, getDirectorySuggestions: vi.fn() },
+        }),
+      },
+    },
+  );
+  const heading = container.querySelector("h2");
+  if (!heading) throw new Error("Heading missing");
+  heading.scrollIntoView = vi.fn();
+  expect(anchor(container, "here").hasAttribute("href")).toBe(false);
+  anchor(container, "here").click();
+  expect(heading.scrollIntoView).toHaveBeenCalledOnce();
+  anchor(container, "there").dispatchEvent(
+    new PointerEvent("pointerenter", { pointerType: "mouse" }),
+  );
+  expect(readFile).not.toHaveBeenCalled();
+  anchor(container, "there").click();
+  await vi.waitFor(() =>
+    expect(openFile).toHaveBeenCalledWith(
+      expect.objectContaining({ path: "/other/guide.md", lineStart: 5 }),
+      true,
+    ),
+  );
 });

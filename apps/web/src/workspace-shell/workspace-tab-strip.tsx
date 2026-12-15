@@ -234,11 +234,7 @@ function TabItem(props: {
         onClick={() => props.onSelect(id)}
       >
         <span class="navigation-content flex min-w-0 items-center">
-          <TabPaneIcons
-            item={() => ({ tab: props.item(), panes: panes() })}
-            class="flex-none"
-            monochrome={waitingOnUser}
-          />
+          <TabPaneIcons item={() => ({ tab: props.item(), panes: panes() })} class="flex-none" />
           <span class="ml-2 min-w-0 flex-1 truncate text-left">
             <IdentityLabel id={id} fallback={fallback} />
           </span>

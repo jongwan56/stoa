@@ -33,7 +33,10 @@ export interface LinkPressEvent {
 
 /** How a link draws and what its context menu offers. */
 export interface LinkView {
-  /** It leads nowhere Stoa opens, such as another app's address, so it draws as text. */
+  /** Stoa handles device links and document fragments without native browser navigation. */
+  controlled?: boolean;
+  blocked?: boolean;
+  /** A blocked or unresolved address draws as text. */
   inert: boolean;
   /** Draws the context menu's choices, or null to leave the page its own menu. */
   menu: (() => Child) | null;
@@ -468,8 +471,14 @@ function Link(props: NodeProps): Child {
     <Tooltip
       content={() => {
         const title = node().attributes?.title;
-        const path = inert() ? url() : file().path();
-        return title === path ? title : [title, path].filter(Boolean).join(" · ");
+        const path = file().path() ?? url();
+        return [
+          title === path ? null : title,
+          path,
+          view().blocked && text("message.fileLinks.blocked"),
+        ]
+          .filter(Boolean)
+          .join(" · ");
       }}
       delay={400}
       side="top"
@@ -486,7 +495,15 @@ function Link(props: NodeProps): Child {
                 menu.ref(element);
               }}
               data-app-context-menu={menu["data-app-context-menu"]}
-              href={() => (inert() ? undefined : url())}
+              href={() => (inert() || view().controlled ? undefined : url())}
+              role={() => (view().controlled ? "link" : undefined)}
+              tabIndex={() => (view().controlled ? 0 : undefined)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && untrack(view).controlled) {
+                  event.preventDefault();
+                  press();
+                }
+              }}
               target="_blank"
               rel="noopener noreferrer"
               class={() =>

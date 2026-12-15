@@ -316,7 +316,7 @@ Terminal Host ends, the PTY and its screen are gone.
   a program writes (OSC 8) open through the same link handling (`terminal-links.tsx`): web addresses
   follow the device's link setting, `mailto` opens the mail app, and `file://` opens in the default
   app (executables only reveal their location) when the Desktop app runs on that Host. Files of a
-  Host on another computer and other schemes are not opened. A Terminal cannot be the source of a
+  Host on another computer cannot open here. Device app links use the same confirmation as in answers. A Terminal cannot be the source of a
   file Pane, so it never opens Host files inside Stoa. The WebGL, attach and serialize addons are not
   used: the attach addon would bypass Stoa's routes, operation IDs, sequences and snapshots, and the
   client buffer is never the source of a snapshot.

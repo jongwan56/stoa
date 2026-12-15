@@ -7,6 +7,8 @@ import {
   SystemBarsStyle,
 } from "@capacitor/core";
 import { bytesToBase64 } from "@stoa/agent-core/attachment-bytes";
+import { appAddress } from "@stoa/agent-core/external-link";
+import { confirmDialog } from "@stoa/agent-core/utils/confirm-dialog";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -42,6 +44,7 @@ export type NativeCapability =
   | "keyboardHapticsV1"
   | "pushV1"
   | "deepLinkV1"
+  | "appLinkV1"
   | "fileOpenV1"
   | "localMediaV1"
   | "localPreviewV1"
@@ -114,6 +117,7 @@ export function browserPaneCommand(paneId: string, action: NativeBrowserAction) 
 }
 
 interface StoaNativePlugin {
+  openAppLink(request: { url: string }): Promise<void>;
   browserPane(command: {
     paneId: string;
     action: NativeBrowserAction;
@@ -164,6 +168,7 @@ const CAPABILITIES = new Set<NativeCapability>([
   "keyboardHapticsV1",
   "pushV1",
   "deepLinkV1",
+  "appLinkV1",
   "fileOpenV1",
   "localMediaV1",
   "localPreviewV1",
@@ -595,13 +600,48 @@ export function inNativeShell(): boolean {
   return isTauri() || Capacitor.isNativePlatform();
 }
 
-/** Opens a web page in the system browser, or a mail address in the mail app; nothing else. */
+function linkOpenError(cause: unknown) {
+  const missing =
+    cause === "NO_HANDLER" || (cause instanceof Error && cause.message === "NO_HANDLER");
+  return new Error(text(missing ? "message.fileLinks.noApp" : "message.fileLinks.failed"), {
+    cause,
+  });
+}
+
+/** Only called by pressed device links. Background web requests never dispatch app protocols. */
+export async function openAppLink(url: string): Promise<void> {
+  const app = appAddress(url);
+  if (!app) throw new NativeBridgeError("denied", text("message.fileLinks.blocked"));
+  if (inNativeShell() && !(await nativeEnvironment())?.capabilities.includes("appLinkV1"))
+    throw new NativeBridgeError("unsupported", text("native.errors.updateApp"));
+  if (
+    !/^tel:\+?[0-9().-]+$/i.test(app.href) &&
+    !(await confirmDialog({
+      title: text("message.fileLinks.appQuestion"),
+      message: app.href,
+      confirmLabel: text("message.fileLinks.openApp"),
+    }))
+  )
+    return;
+  try {
+    if (isTauri()) await invoke("external_url_open", { url: app.href, appLink: true });
+    else if (Capacitor.isNativePlatform()) await capacitorNative.openAppLink({ url: app.href });
+    else window.open(app.href, "_blank", "noopener,noreferrer");
+  } catch (error) {
+    throw linkOpenError(error);
+  }
+}
+
 export async function openExternalUrl(url: string): Promise<void> {
   const parsed = new URL(url, window.location.href);
   if (!["http:", "https:", "mailto:"].includes(parsed.protocol))
     throw new NativeBridgeError("invalid", "Only web and mail links can be opened externally");
   if (isTauri()) {
-    await invoke("external_url_open", { url: parsed.href });
+    try {
+      await invoke("external_url_open", { url: parsed.href });
+    } catch (error) {
+      throw linkOpenError(error);
+    }
     return;
   }
   // A browser hands a mail address to its mail app without leaving the page or opening a tab.

@@ -231,9 +231,11 @@ when it is cleared, or recalls.
   `all` or `progress`) across logout. A dot by the count in Workspaces signals immediate attention.
 - In progress lists pending questions and approvals oldest first, then unread outcomes including
   background waits newest first, then other work newest first. Activity uses the Host's
-  `completedAt` for results and the Server's `runningSince` for running turns. The Server records
-  the first running turn event and keeps its time across status updates in that turn and epoch.
-  A snapshot alone cannot date a restored run. Undated activity sorts last in each newest-first
+  `completedAt` for results and `runningSince` for running turns. The Daemon forwards the Host's
+  active turn start in both live events and status snapshots, including after reconnection. For
+  live turns without a reported time the Server keeps the first observed start in that epoch.
+  Rows show how long the oldest pending request has waited, how long the current turn has run,
+  or how long ago a result arrived. Undated activity sorts last in each newest-first
   group. Ties follow layout order. Reading changes priority, and rows leaving the list fold away.
 - When another Pane needs attention, the arrow beside the view switch runs
   **Next agent to check**.

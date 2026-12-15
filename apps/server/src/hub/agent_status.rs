@@ -147,6 +147,7 @@ impl Hub {
                             pane_id,
                             state,
                             pending_question: false,
+                            running_since: None,
                             pending_question_since: None,
                             completion_key: Some(row.get("event_key")),
                             completion_turn_id: row.get("turn_id"),
@@ -650,6 +651,7 @@ impl Hub {
             pane_id,
             state,
             pending_question: false,
+            running_since: None,
             pending_question_since: None,
             completion_key: None,
             completion_turn_id: None,
@@ -687,14 +689,29 @@ impl Hub {
             }
         }
         if state == AgentTurnState::Running {
-            if let Some(question) = pending_question {
-                status.pending_question = question.is_some();
-                status.pending_question_since = question.and_then(|question| question.since);
-            } else if let Some(previous) = previous.filter(|record| {
+            let same_turn = previous.filter(|record| {
                 record.reported_state == AgentTurnState::Running
                     && record.stream_epoch == stream_epoch
                     && record.turn_id == turn_id
-            }) {
+            });
+            // A restored snapshot alone does not establish when the turn began.
+            status.running_since = same_turn
+                .and_then(|record| record.public.running_since)
+                .or_else(|| {
+                    matches!(message, AgentDaemonMessage::TurnState { .. }).then(|| {
+                        i64::try_from(
+                            std::time::SystemTime::now()
+                                .duration_since(std::time::UNIX_EPOCH)
+                                .expect("system clock predates Unix epoch")
+                                .as_millis(),
+                        )
+                        .expect("Unix milliseconds fit in i64")
+                    })
+                });
+            if let Some(question) = pending_question {
+                status.pending_question = question.is_some();
+                status.pending_question_since = question.and_then(|question| question.since);
+            } else if let Some(previous) = same_turn {
                 status.pending_question = previous.public.pending_question;
                 status.pending_question_since = previous.public.pending_question_since;
             }
@@ -757,6 +774,7 @@ fn idle_notification_status(
         notification_cursor: None,
         state: AgentTurnState::Idle,
         pending_question: false,
+        running_since: None,
         pending_question_since: None,
         completion_key: None,
         completion_turn_id: None,
@@ -793,6 +811,7 @@ async fn load_agent_outcome_on(
         pane_id,
         state,
         pending_question: false,
+        running_since: None,
         pending_question_since: None,
         completion_key: Some(row.get("event_key")),
         completion_turn_id: row.get("turn_id"),
@@ -948,6 +967,7 @@ mod tests {
             pane_id,
             state: AgentTurnState::Completed,
             pending_question: false,
+            running_since: None,
             pending_question_since: None,
             completion_key: Some("turn-1".into()),
             completion_turn_id: Some("turn-1".into()),
@@ -1360,6 +1380,7 @@ mod tests {
             Some(100)
         );
 
+        assert_eq!(hub.agent_statuses().await[0].running_since, None);
         hub.route_agent_from_daemon(turn_state(3, "turn-1", "running"))
             .await;
         assert_eq!(
@@ -1367,10 +1388,12 @@ mod tests {
             Some(100)
         );
 
+        let started = hub.agent_statuses().await[0].running_since.unwrap();
         hub.route_agent_from_daemon(status(4, "turn-1", serde_json::json!({"since": 200})))
             .await;
         hub.route_agent_from_daemon(status(2, "turn-1", serde_json::json!({"since": 100})))
             .await;
+        assert_eq!(hub.agent_statuses().await[0].running_since, Some(started));
         assert_eq!(
             hub.agent_statuses().await[0].pending_question_since,
             Some(200)
@@ -1474,6 +1497,7 @@ mod tests {
                 pane_id,
                 state: AgentTurnState::Completed,
                 pending_question: false,
+                running_since: None,
                 pending_question_since: None,
                 completion_key: Some("turn-1".into()),
                 completion_turn_id: Some("turn-1".into()),

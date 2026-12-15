@@ -151,6 +151,9 @@ pub struct AgentPaneStatus {
     pub state: AgentTurnState,
     #[serde(default)]
     pub pending_question: bool,
+    /// Unix milliseconds when the Server observed the start of the current running turn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub running_since: Option<i64>,
     /// Unix milliseconds when the oldest pending question or approval was requested, if known.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pending_question_since: Option<i64>,

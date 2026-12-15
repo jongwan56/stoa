@@ -58,7 +58,6 @@ import {
   tabTransfer,
 } from "../workspace-shell/tab-moves";
 import {
-  filterWorkspaceTree,
   type TerminalCommands,
   type WorkspaceTreePane,
   type WorkspaceTreeTab,
@@ -245,37 +244,12 @@ export interface WorkspaceTreeProps {
   onClose: (workspace: Workspace) => void;
   onCloseTab: (tab: Tab) => void;
   onClosePane: (tab: Tab, paneId: string) => void;
-  filteredPanes: Accessor<ReadonlySet<string> | null>;
 }
 
 export function WorkspaceTree(props: WorkspaceTreeProps): Child {
   const projection = () => read(props.projection);
   const commands = () => read(props.terminalCommands);
-  const allIds = () => read(props.workspaceIds);
-  const listed = computed(props.filteredPanes, {
-    equals: (a, b) =>
-      a === b || Boolean(a && b && a.size === b.size && [...a].every((id) => b.has(id))),
-  });
-  const leaving = leavingPanes(listed);
-  const shown = computed(() => {
-    const current = listed();
-    if (!current) return null;
-    const away = leaving();
-    return attentionTrees(
-      projection(),
-      allIds(),
-      commands(),
-      (paneId) => current.has(paneId) || away.has(paneId),
-    );
-  });
-  const workspaceIds = computed(
-    () => {
-      const trees = shown();
-      return trees ? allIds().filter((id) => trees.has(id)) : allIds();
-    },
-    { equals: (a, b) => a.length === b.length && a.every((id, index) => id === b[index]) },
-  );
-  const empty = computed(() => shown() !== null && workspaceIds().length === 0);
+  const workspaceIds = () => read(props.workspaceIds);
   const tabIdsOf = (id: string) => {
     const workspace = projection().workspaces[id];
     return workspace && movedTabIds(workspace);
@@ -284,90 +258,73 @@ export function WorkspaceTree(props: WorkspaceTreeProps): Child {
   const startsWorkspace = computed(() => {
     const drag = tabDrag();
     return Boolean(
-      drag && allIds().includes(drag.workspaceId) && (tabIdsOf(drag.workspaceId)?.length ?? 0) > 1,
+      drag &&
+        workspaceIds().includes(drag.workspaceId) &&
+        (tabIdsOf(drag.workspaceId)?.length ?? 0) > 1,
     );
   });
   const newWorkspaceTarget = () => tabDrag()?.target?.kind === "new";
   const surface = (element: HTMLElement) =>
     onCleanup(registerTabDropSurface({ element, tabIds: (id) => untrack(() => tabIdsOf(id)) }));
-  return () =>
-    empty() ? (
-      <p class="m-0 px-3 py-2 text-meta text-muted-foreground" role="status">
-        {text("shell.attention.noProgress")}
-      </p>
-    ) : (
-      <div ref={surface} class="workspace-tree">
-        <SortableList
-          portalOverlay={props.surface === "drawer"}
-          ids={workspaceIds}
-          direction="vertical"
-          // A filtered list moves a Workspace to where the Workspace it lands on sits in the full one.
-          onReorder={(id, position) => {
-            const ids = untrack(workspaceIds);
-            return props.onReorder(
-              id,
-              untrack(shown) ? untrack(allIds).indexOf(ids[position] ?? id) : position,
-            );
-          }}
-          itemClassName={() => "workspace-row -mx-1 mb-1 px-1 last:mb-0"}
+  return (
+    <div ref={surface} class="workspace-tree">
+      <SortableList
+        portalOverlay={props.surface === "drawer"}
+        ids={workspaceIds}
+        direction="vertical"
+        onReorder={props.onReorder}
+        itemClassName={() => "workspace-row -mx-1 mb-1 px-1 last:mb-0"}
+      >
+        {(id, activator) => {
+          const workspace = computed(() => projection().workspaces[id]);
+          const active = () => id === read(props.activeWorkspaceId);
+          return (
+            <Show when={() => Boolean(workspace())}>
+              <WorkspaceNode
+                surface={props.surface}
+                workspace={() => workspace() as Workspace}
+                projection={projection}
+                activator={activator}
+                active={active}
+                activeTabId={() => (active() ? read(props.activeTabId) : null)}
+                focusedPaneId={() => (active() ? read(props.focusedPaneId) : null)}
+                terminalCommands={commands}
+                onSelect={() => props.onSelectWorkspace(id)}
+                onSelectTarget={(target) => props.onSelectTarget(id, target)}
+                onClose={() => {
+                  const current = untrack(workspace);
+                  if (current) props.onClose(current);
+                }}
+                onCloseTab={props.onCloseTab}
+                onClosePane={props.onClosePane}
+              />
+            </Show>
+          );
+        }}
+      </SortableList>
+      <Show when={startsWorkspace}>
+        <div
+          data-tab-drop-new=""
+          data-tab-drop-target={() => (newWorkspaceTarget() ? "true" : undefined)}
+          data-tree-surface={props.surface}
+          class={cn(
+            "tab-drop-new mt-3 flex items-center gap-2 rounded-md border border-dashed px-2 text-muted-foreground",
+            treeRowSize,
+          )}
+          aria-hidden="true"
         >
-          {(id, activator) => {
-            const workspace = computed(() => projection().workspaces[id]);
-            const shownTree = () => shown()?.get(id);
-            const folding = computed(() => allLeaving(shownTree(), leaving()));
-            const active = () => id === read(props.activeWorkspaceId);
-            return (
-              <Show when={() => Boolean(workspace())}>
-                <WorkspaceNode
-                  surface={props.surface}
-                  workspace={() => workspace() as Workspace}
-                  projection={projection}
-                  shownTree={shownTree}
-                  folding={folding}
-                  leaving={() => (folding() ? noPanes : leaving())}
-                  activator={activator}
-                  active={active}
-                  activeTabId={() => (active() ? read(props.activeTabId) : null)}
-                  focusedPaneId={() => (active() ? read(props.focusedPaneId) : null)}
-                  terminalCommands={commands}
-                  onSelect={() => props.onSelectWorkspace(id)}
-                  onSelectTarget={(target) => props.onSelectTarget(id, target)}
-                  onClose={() => {
-                    const current = untrack(workspace);
-                    if (current) props.onClose(current);
-                  }}
-                  onCloseTab={props.onCloseTab}
-                  onClosePane={props.onClosePane}
-                />
-              </Show>
-            );
-          }}
-        </SortableList>
-        <Show when={startsWorkspace}>
-          <div
-            data-tab-drop-new=""
-            data-tab-drop-target={() => (newWorkspaceTarget() ? "true" : undefined)}
-            data-tree-surface={props.surface}
-            class={cn(
-              "tab-drop-new mt-3 flex items-center gap-2 rounded-md border border-dashed px-2 text-muted-foreground",
-              treeRowSize,
-            )}
-            aria-hidden="true"
-          >
-            <Plus class="size-4 flex-none" />
-            <span class="min-w-0 truncate">{shortcutNames.newWorkspace}</span>
-          </div>
-        </Show>
-      </div>
-    );
+          <Plus class="size-4 flex-none" />
+          <span class="min-w-0 truncate">{shortcutNames.newWorkspace}</span>
+        </div>
+      </Show>
+    </div>
+  );
 }
 
 const noPanes: ReadonlySet<string> = new Set();
 
 /** Retains the rows departing a list of Panes for one layout motion, so they can fold away. */
-export function leavingPanes(
-  listed: Accessor<ReadonlySet<string> | null>,
-): Accessor<ReadonlySet<string>> {
+export function leavingPanes(listed: Accessor<ReadonlySet<string>>): Accessor<ReadonlySet<string>> {
   let trace = { listed: untrack(listed), leaving: noPanes };
   const expired = signal<ReadonlySet<string> | null>(null);
   const leaving = computed(() => {
@@ -375,10 +332,9 @@ export function leavingPanes(
     const done = expired();
     if (current !== trace.listed) {
       const next = new Set<string>();
-      if (current && trace.listed) {
-        for (const id of trace.leaving) if (!current.has(id)) next.add(id);
-        for (const id of trace.listed) if (!current.has(id)) next.add(id);
-      }
+
+      for (const id of trace.leaving) if (!current.has(id)) next.add(id);
+      for (const id of trace.listed) if (!current.has(id)) next.add(id);
       trace = { listed: current, leaving: next.size > 0 ? next : noPanes };
     } else if (done === trace.leaving) {
       trace = { ...trace, leaving: noPanes };
@@ -392,12 +348,6 @@ export function leavingPanes(
     onCleanup(() => window.clearTimeout(timer));
   });
   return leaving;
-}
-
-/** Whether every Pane a listed tree shows is leaving, so the tree's own row folds away. */
-function allLeaving(tree: readonly WorkspaceTreeTab[] | undefined, leaving: ReadonlySet<string>) {
-  if (!tree || leaving.size === 0) return false;
-  return tree.every((item) => item.panes.every((pane) => leaving.has(pane.pane.id)));
 }
 
 /** The design system's layout motion, in the form the Web Animations API takes. */
@@ -441,23 +391,6 @@ function foldAway(element: HTMLElement | null) {
   };
 }
 
-/** Folds the Workspace's whole sortable item away from its heading. */
-function foldAwayItem(heading: HTMLElement | null) {
-  const item = heading?.parentElement ?? null;
-  if (item) {
-    item.dataset.leaving = "true";
-    item.inert = true;
-  }
-  const cancel = foldAway(item);
-  return () => {
-    if (item) {
-      delete item.dataset.leaving;
-      item.inert = false;
-    }
-    cancel?.();
-  };
-}
-
 /** Runs `fold` on the element while `folding` holds, undoing it when it stops or the row goes. */
 function foldWhile(
   folding: Accessor<boolean>,
@@ -472,41 +405,10 @@ function foldWhile(
   };
 }
 
-/** The tree each Workspace shows when only the Panes `keep` accepts are listed. */
-function attentionTrees(
-  projection: Projection,
-  workspaceIds: readonly string[],
-  terminalCommands: TerminalCommands | undefined,
-  keep: (paneId: string) => boolean,
-) {
-  const trees = new Map<string, WorkspaceTreeTab[]>();
-  for (const id of workspaceIds) {
-    const workspace = projection.workspaces[id];
-    if (!workspace) continue;
-    const tree = filterWorkspaceTree(
-      workspaceTree(
-        { ...workspace, tabIds: [...movedTabIds(workspace)] },
-        projection.tabs,
-        projection.agentStatuses,
-        terminalCommands,
-      ),
-      keep,
-    );
-    if (tree.length > 0) trees.set(id, tree);
-  }
-  return trees;
-}
-
 function WorkspaceNode(props: {
   surface: TreeSurface;
   workspace: Accessor<Workspace>;
   projection: Accessor<Projection>;
-  /** The part of the tree to list, when not all of it. */
-  shownTree: Accessor<WorkspaceTreeTab[] | undefined>;
-  /** Whether the Workspace's row folds away, its last listed Pane leaving the list. */
-  folding: Accessor<boolean>;
-  /** The Panes leaving the list, whose rows fold away. */
-  leaving: Accessor<ReadonlySet<string>>;
   activator: SortableActivator;
   active: Accessor<boolean>;
   activeTabId: Accessor<string | null>;
@@ -538,8 +440,7 @@ function WorkspaceNode(props: {
   const closing = () => activity.pending({ type: "workspaceDelete", workspaceId: id });
   const workspaceItem = (): WorkspaceItem => ({ kind: "workspace", workspace: workspace() });
   const context = commandContext();
-  const shown = () => props.shownTree() ?? tree();
-  const shownIds = computed(() => shown().map((item) => item.tab.id), {
+  const shownIds = computed(() => tree().map((item) => item.tab.id), {
     equals: (a, b) => a.length === b.length && a.every((id, index) => id === b[index]),
   });
   // Where a Tab dragged from another Workspace would land in this one.
@@ -554,7 +455,6 @@ function WorkspaceNode(props: {
   );
   const renderTab = (item: Accessor<WorkspaceTreeTab>, activator: SortableActivator) => {
     const tabId = untrack(item).tab.id;
-    const folding = computed(() => allLeaving([item()], props.leaving()));
     const active = () => tabId === props.activeTabId();
     return (
       <TabNode
@@ -562,8 +462,6 @@ function WorkspaceNode(props: {
         item={item}
         workspaceTitle={title}
         activator={activator}
-        folding={folding}
-        leaving={() => (folding() ? noPanes : props.leaving())}
         active={active}
         focusedPaneId={() => (active() ? props.focusedPaneId() : null)}
         onSelectTarget={props.onSelectTarget}
@@ -576,7 +474,6 @@ function WorkspaceNode(props: {
   return (
     <>
       <div
-        ref={foldWhile(props.folding, foldAwayItem)}
         class="tree-item workspace-heading navigation-action-row"
         data-tree-surface={props.surface}
         data-tab-drop-target={() => (dropTarget() ? "true" : undefined)}
@@ -651,7 +548,7 @@ function WorkspaceNode(props: {
                 // Workspace.
                 let carried: WorkspaceTreeTab | undefined;
                 const item = computed(() => {
-                  carried = shown().find((entry) => entry.tab.id === tabId) ?? carried;
+                  carried = tree().find((entry) => entry.tab.id === tabId) ?? carried;
                   return carried;
                 });
                 return (
@@ -748,8 +645,6 @@ function TabNode(props: {
   item: Accessor<WorkspaceTreeTab>;
   workspaceTitle: Accessor<string>;
   activator?: SortableActivator;
-  folding: Accessor<boolean>;
-  leaving: Accessor<ReadonlySet<string>>;
   active: Accessor<boolean>;
   focusedPaneId: Accessor<string | null>;
   onSelectTarget: (target: Target) => void;
@@ -766,13 +661,7 @@ function TabNode(props: {
   const tabItem = (): WorkspaceItem => ({ kind: "tab", tab: tab() });
   const closing = () => activity.pending({ type: "tabDelete", tabId });
   return (
-    <div
-      ref={foldWhile(props.folding, (element) => foldAway(element))}
-      class="tree-tab"
-      data-tab-id={tabId}
-      data-leaving={() => (props.folding() ? "true" : undefined)}
-      inert={() => props.folding() || undefined}
-    >
+    <div class="tree-tab" data-tab-id={tabId}>
       <div class="tree-item navigation-action-row" data-tree-surface={props.surface}>
         <ItemTitleButton
           item={tabItem}
@@ -827,7 +716,7 @@ function TabNode(props: {
                 workspaceTitle={props.workspaceTitle}
                 tabTitle={title}
                 item={pane}
-                folding={() => props.leaving().has(paneId)}
+                folding={() => false}
                 openTab={props.active}
                 focused={() => paneId === props.focusedPaneId()}
                 pending={() => activity.pending({ type: "tabClosePane", tabId, paneId })}

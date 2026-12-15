@@ -84,17 +84,6 @@ export function workspaceTree(
   });
 }
 
-/** The part of a tree whose Panes `keep` accepts, in the Tabs that still have one. */
-export function filterWorkspaceTree(
-  tree: readonly WorkspaceTreeTab[],
-  keep: (paneId: string) => boolean,
-): WorkspaceTreeTab[] {
-  return tree.flatMap((item) => {
-    const panes = item.panes.filter((pane) => keep(pane.pane.id));
-    return panes.length > 0 ? [{ ...item, panes }] : [];
-  });
-}
-
 /** What a Workspace row announces about its tree: Panes, Agent states and running commands. */
 export function workspaceTreeSummary(tree: readonly WorkspaceTreeTab[]): WorkspaceTreeSummary {
   const panes = tree.flatMap((item) => item.panes);

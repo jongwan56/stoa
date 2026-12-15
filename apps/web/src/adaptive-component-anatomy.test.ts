@@ -166,7 +166,7 @@ describe("adaptive component anatomy", () => {
   test("keeps the rail's and the drawer's actions in their headers beside history", () => {
     // The rail header leads with Hide sidebar and holds Recently closed and New Workspace as 28px
     // icon buttons before back and forward; the drawer header carries the same two beside its
-    // history, so both trees start under their section heading.
+    // history, so both lists start under the view switch.
     const desktop = sidebar.slice(
       sidebar.indexOf("export function WorkspaceSidebar"),
       sidebar.indexOf("export function MobileWorkspaceActions"),
@@ -183,8 +183,8 @@ describe("adaptive component anatomy", () => {
     expect(drawerActions).toContain('label={text("workspaces.closed.title")}');
     expect(drawerActions).toContain("label={shortcutNames.newWorkspace}");
     expect(drawer).not.toContain("새 워크스페이스");
-    expect(desktop).toContain("<SidebarAttentionFilter {...props.attention} />");
-    expect(drawer).toContain("<SidebarAttentionFilter {...props.attention} drawer />");
+    expect(desktop).toContain("<SidebarViews {...props.attention} />");
+    expect(drawer).toContain("<SidebarViews {...props.attention} drawer />");
   });
 
   test("shares the new-Pane menu across the Tab button, split button and Pane menus", () => {

@@ -140,6 +140,14 @@
           "default": false,
           "type": "boolean"
         },
+        "runningSince": {
+          "description": "Unix milliseconds when the Server observed the start of the current running turn.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "state": {
           "$ref": "#/$defs/AgentTurnState"
         }

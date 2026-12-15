@@ -258,6 +258,10 @@ pendingQuestion?: boolean
  */
 pendingQuestionSince?: (number | null)
 read?: boolean
+/**
+ * Unix milliseconds when the Server observed the start of the current running turn.
+ */
+runningSince?: (number | null)
 state: AgentTurnState
 [k: string]: unknown
 }

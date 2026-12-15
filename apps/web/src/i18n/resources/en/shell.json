@@ -145,7 +145,6 @@
   },
   "attention": {
     "noProgress": "No agents in progress",
-    "unread": "Unread",
     "unreadCount_one": "{{count}} unread",
     "unreadCount_other": "{{count}} unread",
     "progress": "In progress",

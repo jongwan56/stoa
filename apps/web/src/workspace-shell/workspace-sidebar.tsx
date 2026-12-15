@@ -1,4 +1,4 @@
-import { type Child, computed, type MaybeAccessor, onCleanup, read } from "@stoa/view";
+import { type Child, computed, effect, type MaybeAccessor, onCleanup, read } from "@stoa/view";
 import { text } from "@/i18n/text";
 import { mutationActivity } from "@/ui/app-context";
 import { drawerHeaderActionClass } from "@/ui/drawer";
@@ -26,13 +26,9 @@ import type { HistoryDestination } from "../navigation-history";
 import type { TerminalCommands } from "../workspace-tree";
 import { type DaemonSelection, DaemonSwitcher } from "./daemon-switcher";
 import { trackScrollEdges } from "./scroll-edges";
-import {
-  type SidebarAttention,
-  SidebarAttentionFilter,
-  sidebarFilteredPanes,
-} from "./sidebar-attention-filter";
+import { SidebarProgress } from "./sidebar-progress";
 import { SidebarSearchField, SidebarSearchResults, sidebarSearchQuery } from "./sidebar-search";
-import { SidebarUnread } from "./sidebar-unread";
+import { type SidebarAttention, SidebarViews, showingProgress } from "./sidebar-views";
 
 /** Where the window's history steps go: the locations Back and Forward open, and the step. */
 export interface NavigationHistoryState {
@@ -43,13 +39,18 @@ export interface NavigationHistoryState {
 
 /** Tracks the list's scroll edges for as long as it is shown. */
 function scrollEdges(element: HTMLElement) {
+  // Switching from a long tree must not put the highest-priority Panes above the viewport.
+  effect(() => {
+    showingProgress();
+    element.scrollTop = 0;
+  });
   const stop = trackScrollEdges(element);
   if (typeof stop === "function") onCleanup(stop);
 }
 
 /**
- * The desktop rail: the header row with the rail's actions and history, the unread Panes, the
- * Workspace tree under its section heading, and the Daemon switcher.
+ * The desktop rail: the header row with the rail's actions and history, the view switch and
+ * selected list, and the Daemon switcher.
  */
 export function WorkspaceSidebar(props: {
   settingsOpen: MaybeAccessor<boolean>;
@@ -155,22 +156,13 @@ export function WorkspaceSidebar(props: {
         <SidebarSearchField query={query} />
       </div>
       {/* The lists stay mounted under a search, so their rows keep their state. */}
-      <div class={() => cn(searching() && "hidden")}>
-        <SidebarUnread
-          surface="rail"
-          attention={props.attention}
-          projection={projection}
-          workspaceIds={props.workspaceIds}
-          activeTabId={props.activeTabId}
-          focusedPaneId={props.focusedPaneId}
-          onSelectTarget={props.onSelectTarget}
-          onClosePane={props.onClosePane}
-        />
-      </div>
       <div class={() => cn("px-2 pt-1", searching() && "hidden")}>
-        <SidebarAttentionFilter {...props.attention} />
+        <SidebarViews {...props.attention} />
       </div>
       <nav
+        aria-label={() =>
+          showingProgress() ? text("shell.attention.progress") : text("shell.sidebar.workspaces")
+        }
         ref={scrollEdges}
         class={() =>
           cn(
@@ -179,22 +171,36 @@ export function WorkspaceSidebar(props: {
           )
         }
       >
-        <WorkspaceTree
-          surface="rail"
-          filteredPanes={computed(() => sidebarFilteredPanes(props.attention))}
-          projection={projection}
-          workspaceIds={props.workspaceIds}
-          activeWorkspaceId={props.activeWorkspaceId}
-          activeTabId={props.activeTabId}
-          focusedPaneId={props.focusedPaneId}
-          terminalCommands={props.terminalCommands}
-          onSelectWorkspace={props.onSelect}
-          onSelectTarget={props.onSelectTarget}
-          onReorder={props.onReorder}
-          onClose={props.onClose}
-          onCloseTab={props.onCloseTab}
-          onClosePane={props.onClosePane}
-        />
+        {() =>
+          showingProgress() ? (
+            <SidebarProgress
+              surface="rail"
+              attention={props.attention}
+              projection={projection}
+              workspaceIds={props.workspaceIds}
+              activeTabId={props.activeTabId}
+              focusedPaneId={props.focusedPaneId}
+              onSelectTarget={props.onSelectTarget}
+              onClosePane={props.onClosePane}
+            />
+          ) : (
+            <WorkspaceTree
+              surface="rail"
+              projection={projection}
+              workspaceIds={props.workspaceIds}
+              activeWorkspaceId={props.activeWorkspaceId}
+              activeTabId={props.activeTabId}
+              focusedPaneId={props.focusedPaneId}
+              terminalCommands={props.terminalCommands}
+              onSelectWorkspace={props.onSelect}
+              onSelectTarget={props.onSelectTarget}
+              onReorder={props.onReorder}
+              onClose={props.onClose}
+              onCloseTab={props.onCloseTab}
+              onClosePane={props.onClosePane}
+            />
+          )
+        }
       </nav>
       {() =>
         searching() ? (
@@ -303,8 +309,8 @@ export function MobileWorkspaceActions(props: {
 }
 
 /**
- * The workspace drawer's body under its header: the unread Panes and the Workspace tree under its
- * section heading, scrolling as one and fading out at an edge that hides rows, then the Daemon
+ * The workspace drawer's body under its header: the view switch and scrolling list,
+ * fading out at an edge that hides rows, then the Daemon
  * switcher.
  */
 export function MobileWorkspaceNavigation(props: {
@@ -351,7 +357,13 @@ export function MobileWorkspaceNavigation(props: {
           </div>
         ) : null
       }
+      <div class={() => cn("px-2", searching() && "hidden")}>
+        <SidebarViews {...props.attention} drawer />
+      </div>
       <nav
+        aria-label={() =>
+          showingProgress() ? text("shell.attention.progress") : text("shell.sidebar.workspaces")
+        }
         ref={scrollEdges}
         class={() =>
           cn(
@@ -359,35 +371,37 @@ export function MobileWorkspaceNavigation(props: {
             searching() && "hidden",
           )
         }
-        aria-label={text("shell.sidebar.workspaces")}
       >
-        <SidebarUnread
-          surface="drawer"
-          attention={props.attention}
-          projection={props.projection}
-          workspaceIds={props.workspaceIds}
-          activeTabId={props.activeTabId}
-          focusedPaneId={props.focusedPaneId}
-          onSelectTarget={props.onSelectTarget}
-          onClosePane={props.onClosePane}
-        />
-        <SidebarAttentionFilter {...props.attention} drawer />
-        <WorkspaceTree
-          surface="drawer"
-          filteredPanes={computed(() => sidebarFilteredPanes(props.attention))}
-          projection={props.projection}
-          workspaceIds={props.workspaceIds}
-          activeWorkspaceId={props.activeWorkspaceId}
-          activeTabId={props.activeTabId}
-          focusedPaneId={props.focusedPaneId}
-          terminalCommands={props.terminalCommands}
-          onSelectWorkspace={props.onSelect}
-          onSelectTarget={props.onSelectTarget}
-          onReorder={props.onReorder}
-          onClose={props.onClose}
-          onCloseTab={props.onCloseTab}
-          onClosePane={props.onClosePane}
-        />
+        {() =>
+          showingProgress() ? (
+            <SidebarProgress
+              surface="drawer"
+              attention={props.attention}
+              projection={props.projection}
+              workspaceIds={props.workspaceIds}
+              activeTabId={props.activeTabId}
+              focusedPaneId={props.focusedPaneId}
+              onSelectTarget={props.onSelectTarget}
+              onClosePane={props.onClosePane}
+            />
+          ) : (
+            <WorkspaceTree
+              surface="drawer"
+              projection={props.projection}
+              workspaceIds={props.workspaceIds}
+              activeWorkspaceId={props.activeWorkspaceId}
+              activeTabId={props.activeTabId}
+              focusedPaneId={props.focusedPaneId}
+              terminalCommands={props.terminalCommands}
+              onSelectWorkspace={props.onSelect}
+              onSelectTarget={props.onSelectTarget}
+              onReorder={props.onReorder}
+              onClose={props.onClose}
+              onCloseTab={props.onCloseTab}
+              onClosePane={props.onClosePane}
+            />
+          )
+        }
       </nav>
       <div class="flex items-center gap-1 py-2 pr-2 pl-2">
         <DaemonSwitcher {...props.daemonSelection} drawer />

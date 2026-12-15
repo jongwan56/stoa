@@ -358,30 +358,35 @@ export function attentionKind(
   return isOutcome(status.state) && !status.read ? "outcome" : null;
 }
 
-/** The Panes counted and shown by the Workspace progress filter. */
-export function agentInProgressPanes(
-  order: readonly string[],
-  statuses: AgentStatusMap,
-): ReadonlySet<string> {
-  const inProgress = new Set<string>();
-  for (const paneId of order) {
-    const status = statuses[paneId];
-    if (
-      status?.state === "running" ||
-      waitsOnBackground(status) ||
-      attentionKind(status) !== null ||
-      awaitsHandling(status)
-    ) {
-      inProgress.add(paneId);
-    }
-  }
-  return inProgress;
+/** Pending requests oldest first, then unread and other work newest first within each group.
+ * Stable sorting keeps layout order for ties and places undated activity last in its group. */
+export function agentInProgressPanes(order: readonly string[], statuses: AgentStatusMap): string[] {
+  return order
+    .flatMap((paneId) => {
+      const status = statuses[paneId];
+      if (!status) return [];
+      const kind = attentionKind(status);
+      if (kind === "question") {
+        return [{ paneId, rank: 0, time: status.pendingQuestionSince ?? Number.NEGATIVE_INFINITY }];
+      }
+      if (
+        !kind &&
+        status.state !== "running" &&
+        !waitsOnBackground(status) &&
+        !awaitsHandling(status)
+      )
+        return [];
+      const at = status.state === "running" ? status.runningSince : status.completedAt;
+      return [{ paneId, rank: kind ? 1 : 2, time: at == null ? Number.POSITIVE_INFINITY : -at }];
+    })
+    .sort((a, b) => a.rank - b.rank || (a.time === b.time ? 0 : a.time - b.time))
+    .map(({ paneId }) => paneId);
 }
 
 const ATTENTION_PRIORITY = { question: 0, outcome: 1, background: 2 };
 
 /**
- * The Panes that need the user now, which the sidebar lists as unread: pending questions, then
+ * The Panes that need the user now, in shortcut order: pending questions, then
  * unread results, then unread background waits, each oldest first and then in layout order.
  */
 export function attentionQueue(order: readonly string[], statuses: AgentStatusMap): string[] {

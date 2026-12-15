@@ -142,7 +142,7 @@ devices): `all` or `questions`.
 - **`questions`**: only permission and question requests (`permission`) that need the person go to
   Desktop and Android Push. Finished, new response and error are not sent out (no Android delivery
   job, and the Desktop target's `desktop` flag stays off). Pane status, read state and
-  `notificationCursor`, [handling](#handling), the in-progress filter and the shortcuts work as
+  `notificationCursor`, [handling](#handling), the in-progress view and the shortcuts work as
   usual.
 - Settings › You and this device › Notifications › **Notifications for new agent Panes** is an account default
   shared by the person's devices and editable from any of them. When an agent draft opens in a new
@@ -223,16 +223,17 @@ when it is cleared, or recalls.
   the in-progress list but are not in this order. Within a stage a missing time counts as oldest, and
   ties follow navigation order (Workspace, Tab, layout). It moves to the item after the current Pane,
   and from outside the list or its last item, to the first.
-- The sidebar and the compact drawer list the current Host's pending questions and unread outcomes
-  under **Unread**, above the Workspace list and in the next-to-check order, with the count beside
-  the heading; the section is there only while the order holds a Pane. The Workspace list has one
-  filter, **M in progress**, which counts each Pane that is running, waiting on background work,
-  unread, or read but not handled, once. It shows only the counted Panes and the Tabs and
-  Workspaces that contain them; pressing it again shows everything. Rows that drop out of the
-  unread section or the filtered list when their state changes fold away with layout motion. The
-  choice (`all`, `progress`) stays in the device's `localStorage` (`stoa.sidebar.filter`), also
-  across logout.
-- When there is a Pane to check other than the current one, an arrow button beside the filters runs
+- The sidebar and compact drawer switch between **Workspaces** (the whole tree) and
+  **In progress** (one row per running, background-waiting, unread or read-but-unhandled Pane
+  on this Host). The device remembers the choice in `localStorage` (`stoa.sidebar.filter`,
+  `all` or `progress`) across logout. A dot by the count in Workspaces signals immediate attention.
+- In progress lists pending questions and approvals oldest first, then unread outcomes including
+  background waits newest first, then other work newest first. Activity uses the Host's
+  `completedAt` for results and the Server's `runningSince` for running turns. The Server records
+  the first running turn event and keeps its time across status updates in that turn and epoch.
+  A snapshot alone cannot date a restored run. Undated activity sorts last in each newest-first
+  group. Ties follow layout order. Reading changes priority, and rows leaving the list fold away.
+- When another Pane needs attention, the arrow beside the view switch runs
   **Next agent to check**.
 
 ## What the Server stores

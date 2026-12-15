@@ -188,7 +188,7 @@ function navigationRows(surface: Element) {
   });
 }
 
-test("the drawer and rail show the same ordered navigation rows with the progress filter off and on", async () => {
+test("the drawer and rail show the same ordered navigation rows in both views", async () => {
   const initial = await api.bootstrap();
   vi.mocked(api.bootstrap).mockResolvedValueOnce({
     ...initial,
@@ -260,21 +260,19 @@ test("the drawer and rail show the same ordered navigation rows with the progres
   );
   const snapshot = async (surface: Element) => {
     const filters = surface.querySelectorAll<HTMLButtonElement>(
-      ".sidebar-attention-filter button[aria-pressed]",
+      ".sidebar-views button[aria-pressed]",
     );
-    expect(filters).toHaveLength(1);
-    const progressFilter = required(filters[0]);
-    expect(progressFilter.getAttribute("aria-label")).toBe("진행 중 3개");
-    const section = required(surface.querySelector('[data-slot="sidebar-unread"]'));
-    expect(section.getAttribute("aria-label")).toBe("읽지 않음 2개");
-    const unread = navigationRows(section);
+    expect(filters).toHaveLength(2);
+    const progress = required(filters[1]);
+    expect(progress.getAttribute("aria-label")).toBe("진행 중 3개");
+    expect(progress.getAttribute("aria-description")).toBe("읽지 않음 2개");
     const tree = () => navigationRows(required(surface.querySelector(".workspace-tree")));
     const all = tree();
-    await act(async () => progressFilter.click());
-    const filtered = tree();
-    await act(async () => progressFilter.click());
+    await act(async () => progress.click());
+    const flat = navigationRows(required(surface.querySelector('[data-slot="sidebar-progress"]')));
+    await act(async () => required(filters[0]).click());
     expect(tree()).toEqual(all);
-    return { all, filtered, unread };
+    return { all, flat };
   };
   const rail = await snapshot(required(container.querySelector(".workspace-sidebar")));
   expect(rail.all.map(({ level }) => level)).toEqual([
@@ -294,9 +292,7 @@ test("the drawer and rail show the same ordered navigation rows with the progres
   expect(rail.all.some(({ waiting }) => waiting)).toBe(true);
   expect(rail.all.some(({ command }) => command === "cargo")).toBe(true);
   expect(rail.all.some(({ selected }) => selected === "true")).toBe(true);
-  expect(rail.filtered.map(({ id }) => id)).toEqual(["w1", "t1", "p1", "p4", "t2", "p2"]);
-  // The unread section lists the pending question before the unread result, each with its place.
-  expect(rail.unread.map(({ id }) => id)).toEqual(["p2", "p1"]);
+  expect(rail.flat.map(({ id }) => id)).toEqual(["p2", "p1", "p4"]);
 
   await resizeCompact(true);
   await clickAnywhere(".mobile-brand-trigger");

@@ -337,6 +337,7 @@ mod status_tests {
                 pane_id,
                 state: AgentTurnState::Running,
                 pending_question: false,
+                running_since: None,
                 pending_question_since: None,
                 completion_key: None,
                 completion_turn_id: None,

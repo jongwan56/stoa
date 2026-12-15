@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   agentInProgressPanes,
-  attentionQueue,
   aggregateAgentStatus,
   attentionKind,
+  attentionQueue,
   awaitsHandling,
   backgroundStatusText,
   completedAgentsRead,
@@ -242,7 +242,7 @@ describe("the next Pane that wants the user", () => {
     expect(attentionKind(undefined)).toBeNull();
   });
 
-  it("matches unread filter to next-attention queue and progress filter to unread, read-unhandled, running, and background", () => {
+  it("matches the attention queue to unread work and the progress view to unread, read-unhandled, running, and background", () => {
     const states: AgentPaneStatus["state"][] = [
       "idle",
       "unavailable",
@@ -297,10 +297,31 @@ describe("the next Pane that wants the user", () => {
           waitsOnBackground(generated[id]) ||
           awaitsHandling(generated[id]),
       );
-      expect(agentInProgressPanes(order, generated)).toEqual(
+      expect(new Set(agentInProgressPanes(order, generated))).toEqual(
         new Set([...found, ...workingOrWaiting]),
       );
     }
+  });
+
+  it("progress mixes runs and read answers by activity after questions and newest unread", () => {
+    const statuses = {
+      old: { paneId: "old", state: "completed", read: true, completedAt: 10 },
+      run: { paneId: "run", state: "running", runningSince: 20 },
+      recent: { paneId: "recent", state: "completed", read: true, completedAt: 30 },
+      a: { paneId: "a", state: "completed", completedAt: 1 },
+      b: { paneId: "b", state: "completed", completedAt: 2 },
+      q: { paneId: "q", state: "running", pendingQuestion: true, pendingQuestionSince: 5 },
+      first: { paneId: "first", state: "running", pendingQuestion: true, pendingQuestionSince: 3 },
+    } satisfies Record<string, AgentPaneStatus>;
+    expect(agentInProgressPanes(Object.keys(statuses), statuses)).toEqual([
+      "first",
+      "q",
+      "b",
+      "a",
+      "recent",
+      "run",
+      "old",
+    ]);
   });
 
   function nextOrder(

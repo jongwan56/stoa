@@ -50,7 +50,7 @@ async function shortcut(code: string, key: string) {
 const paneRow = (pane: number) =>
   required(
     container.querySelector<HTMLElement>(
-      `.workspace-tree [data-pane-row-id="p${pane}"] > .tree-item`,
+      `.workspace-sidebar [data-pane-row-id="p${pane}"] > .tree-item`,
     ),
   );
 const rowLabel = (tab: number) =>
@@ -180,7 +180,7 @@ test("unread, read-waiting, and handled completions distinguish icons, buttons, 
   expect(rowLabel(2)).toBe("Tab 2 탭의 1번 Codex 패널 열기, 완료 · 처리됨");
 });
 
-test("the unread section and the progress filter separate immediate triage from ongoing work across layouts", async () => {
+test("progress keeps read work in one flat list across layouts", async () => {
   Object.assign(api, {
     handleAgentOutcome: vi.fn(
       async (
@@ -220,57 +220,42 @@ test("the unread section and the progress filter separate immediate triage from 
   const pills = rail.querySelectorAll<HTMLButtonElement>(
     'fieldset[aria-label="워크스페이스"] button[aria-pressed]',
   );
-  expect(pills).toHaveLength(1);
-  const progressPill = required(pills[0]);
+  expect(pills).toHaveLength(2);
+  const progressPill = required(pills[1]);
   const tabs = () =>
     [...rail.querySelectorAll<HTMLElement>(".tree-tab")].map((item) => item.dataset.tabId);
-  const unreadOf = (surface: ParentNode) => {
-    const section = surface.querySelector('[data-slot="sidebar-unread"]');
-    return {
-      label: section?.getAttribute("aria-label") ?? null,
-      panes: [...(section?.querySelectorAll<HTMLElement>("[data-pane-row-id]") ?? [])].map(
-        (row) => row.dataset.paneRowId,
-      ),
-    };
-  };
+  const panes = (surface: ParentNode) =>
+    [...surface.querySelectorAll<HTMLElement>("[data-pane-row-id]")].map(
+      (row) => row.dataset.paneRowId,
+    );
   expect(progressPill.getAttribute("aria-label")).toBe("진행 중 3개");
   expect(progressPill.getAttribute("aria-pressed")).toBe("false");
   expect(tabs()).toEqual(["t1", "t2", "t3"]);
 
-  // Above the tree, the unread section lists the pending question p1, then the unread result p2,
-  // with the Workspace each is in; running p3 stays in the tree alone.
-  expect(unreadOf(rail)).toEqual({ label: "읽지 않음 2개", panes: ["p1", "p2"] });
-  const unreadRow = required(
-    rail.querySelector('[data-slot="sidebar-unread"] [data-pane-row-id="p2"]'),
-  );
-  expect(unreadRow.textContent).toContain("Workspace A");
-
-  // Next attention, which the section's heading carries, advances from p1 to unread p2.
+  expect(panes(rail)).toEqual(["p1", "p2", "p3"]);
+  expect(progressPill.querySelector('[data-slot="attention-dot"]')).not.toBeNull();
+  await act(async () => progressPill.click());
+  expect(tabs()).toEqual([]);
+  expect(panes(rail)).toEqual(["p1", "p2", "p3"]);
+  expect(progressPill.querySelector('[data-slot="attention-dot"]')).toBeNull();
+  expect(rail.querySelector('[data-pane-row-id="p2"]')?.textContent).toContain("Workspace A");
+  expect(window.localStorage.getItem("stoa.sidebar.filter")).toBe("progress");
   const next = required(
-    rail.querySelector<HTMLButtonElement>(
-      '[data-slot="sidebar-unread"] [aria-label="다음 확인할 에이전트"]',
-    ),
+    rail.querySelector<HTMLButtonElement>('[aria-label="다음 확인할 에이전트"]'),
   );
   await act(async () => next.click());
   await until(() => view().getAttribute("aria-labelledby") === "tab-t2");
 
-  // Marking p2 read takes it out of the unread section while keeping it in progress.
+  // Marking p2 read reduces the unread count while keeping it in progress.
   await act(async () =>
     controlSocket().receive({
       type: "agentStatus",
       status: { paneId: "p2", state: "completed", completionKey: "k2", read: true },
     }),
   );
-  await until(() => unreadOf(rail).panes.join() === "p1");
-  expect(unreadOf(rail).label).toBe("읽지 않음 1개");
-  expect(progressPill.getAttribute("aria-label")).toBe("진행 중 3개");
-  expect(tabs()).toEqual(["t1", "t2", "t3"]);
-
-  // Switching to progress shows pending question p1, read-waiting p2, and running p3.
-  await act(async () => progressPill.click());
+  expect(progressPill.getAttribute("aria-description")).toBe("읽지 않음 1개");
+  expect(panes(rail)).toEqual(["p1", "p2", "p3"]);
   expect(progressPill.getAttribute("aria-pressed")).toBe("true");
-  expect(window.localStorage.getItem("stoa.sidebar.filter")).toBe("progress");
-  expect(tabs()).toEqual(["t1", "t2", "t3"]);
 
   await act(async () =>
     controlSocket().receive({
@@ -287,24 +272,23 @@ test("the unread section and the progress filter separate immediate triage from 
 
   // Handling read-waiting p2 removes it from progress while remaining open in the stage.
   await act(async () => required(handleButton(2)).click());
-  await until(() => tabs().join() === "t1,t3");
+  await until(() => panes(rail).join() === "p1,p3");
   expect(view().getAttribute("aria-labelledby")).toBe("tab-t2");
   expect(progressPill.getAttribute("aria-label")).toBe("진행 중 2개");
   expect(progressPill.getAttribute("aria-pressed")).toBe("true");
 
-  // The compact drawer shares the unread section and the filter pill, which toggles back to all.
   await resizeCompact(true);
   await clickAnywhere(".mobile-brand-trigger");
   const drawerContent = required(document.querySelector('[data-slot="drawer-content"]'));
-  expect(unreadOf(drawerContent)).toEqual({ label: "읽지 않음 1개", panes: ["p1"] });
+  expect(panes(drawerContent)).toEqual(["p1", "p3"]);
   const drawerPills = drawerContent.querySelectorAll<HTMLButtonElement>(
     'fieldset[aria-label="워크스페이스"] button[aria-pressed]',
   );
-  expect(drawerPills).toHaveLength(1);
-  const compactProgress = required(drawerPills[0]);
+  expect(drawerPills).toHaveLength(2);
+  const compactProgress = required(drawerPills[1]);
   expect(compactProgress.getAttribute("aria-label")).toBe("진행 중 2개");
   expect(compactProgress.getAttribute("aria-pressed")).toBe("true");
-  await act(async () => compactProgress.click());
+  await act(async () => required(drawerPills[0]).click());
   expect(compactProgress.getAttribute("aria-pressed")).toBe("false");
   expect(window.localStorage.getItem("stoa.sidebar.filter")).toBe("all");
   await resizeCompact(false);
@@ -325,7 +309,6 @@ test("the arrow and shortcut advance only through pending questions and unread r
 
   const action = '[aria-label="다음 확인할 에이전트"]';
   const drawer = '[data-slot="drawer-content"]';
-  const drawerUnread = `${drawer} [data-slot="sidebar-unread"]`;
   const rail = required(container.querySelector(".workspace-sidebar"));
   const currentTab = () => view().id;
   const first: AgentPaneStatus = {
@@ -347,7 +330,7 @@ test("the arrow and shortcut advance only through pending questions and unread r
     );
   };
   await setStatuses({ paneId: "p2", state: "idle" }, false);
-  expect(rail.querySelector('[aria-label="읽지 않음 1개"]')).not.toBeNull();
+  expect(rail.querySelector('[aria-description="읽지 않음 1개"]')).not.toBeNull();
   expect(rail.querySelector('[aria-label="진행 중 1개"]')).not.toBeNull();
   expect(rail.querySelector(action)).toBeNull();
   await shortcut("Semicolon", ";");
@@ -371,7 +354,7 @@ test("the arrow and shortcut advance only through pending questions and unread r
     controlSocket().receive({ type: "agentStatus", status: { ...first, read: true } }),
   );
   expect(rowLabel(1)).toContain("처리 대기");
-  expect(rail.querySelector('[aria-label="읽지 않음 1개"]')).not.toBeNull();
+  expect(rail.querySelector('[aria-description="읽지 않음 1개"]')).not.toBeNull();
   expect(rail.querySelector('[aria-label="진행 중 2개"]')).not.toBeNull();
   await shortcut("Semicolon", ";");
   expect(currentTab()).toBe("tab-panel-t2");
@@ -387,15 +370,15 @@ test("the arrow and shortcut advance only through pending questions and unread r
   );
   await resizeCompact(true);
   await clickAnywhere(".mobile-brand-trigger");
-  await clickAnywhere(`${drawerUnread} ${action}`);
+  await clickAnywhere(`${drawer} ${action}`);
   expect(currentTab()).toBe("tab-panel-t1");
 
   await setStatuses({ paneId: "p2", state: "idle" }, true);
   await clickAnywhere(".mobile-brand-trigger");
-  // With nothing unread on this Host the section is gone, and Next attention with it.
+  // With nothing unread on this Host the dot is gone, and Next attention with it.
   const compactDrawer = required(document.querySelector(drawer));
   expect(compactDrawer.querySelector('[aria-label="진행 중 1개"]')).not.toBeNull();
-  expect(document.querySelector(drawerUnread)).toBeNull();
+  expect(compactDrawer.querySelector('[data-slot="attention-dot"]')).toBeNull();
   expect(compactDrawer.querySelector(action)).toBeNull();
 });
 

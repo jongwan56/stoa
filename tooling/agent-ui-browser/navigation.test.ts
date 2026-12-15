@@ -349,61 +349,10 @@ for (const profile of selectedProfiles().filter(({ name }) => name === "tablet")
   });
 }
 
-/** The Pane targets the Agent Pane asked Stoa to open, in order. */
-/** Where the Workspace heading drew its label: whole on the heading's row beside the controls,
- * or out of sight below it, and whether the label's text fits beside the controls. */
-async function workspaceHeading(page: Page, scope: string) {
-  await page.evaluate(() => document.fonts.ready);
-  return page
-    .locator(`${scope} .sidebar-attention-filter`)
-    .first()
-    .evaluate((heading) => {
-      const row = heading.firstElementChild as HTMLElement;
-      const label = heading.querySelector<HTMLElement>('[data-slot="attention-heading-label"]');
-      const controls = heading.querySelector<HTMLElement>('[data-slot="attention-controls"]');
-      if (!label || !controls) throw new Error("The Workspace heading lost its label or controls");
-      const rowBox = row.getBoundingClientRect();
-      const labelBox = label.getBoundingClientRect();
-      const style = (element: Element) => getComputedStyle(element);
-      const px = (value: string) => Number.parseFloat(value) || 0;
-      const text = document.createRange();
-      text.selectNodeContents(label);
-      const gap = px(style(row).columnGap);
-      const needed =
-        px(style(label).paddingLeft) +
-        text.getBoundingClientRect().width +
-        gap +
-        [...controls.children].reduce(
-          (width, child) =>
-            width +
-            child.getBoundingClientRect().width +
-            px(style(child).marginLeft === "auto" ? "0" : style(child).marginLeft) +
-            px(style(child).marginRight),
-          px(style(controls).columnGap) * (controls.children.length - 1),
-        );
-      const room = rowBox.width - px(style(row).paddingLeft) - px(style(row).paddingRight);
-      const shown = labelBox.top >= rowBox.top && labelBox.bottom <= rowBox.bottom;
-      return {
-        fits: needed <= room + 0.5,
-        shown,
-        hidden: labelBox.top >= rowBox.bottom,
-        // A shown label ends before the controls begin.
-        clear: !shown || labelBox.right <= controls.getBoundingClientRect().left + 0.5,
-      };
-    });
-}
-
-// The heading's label gives way to its controls by whether its words fit, in either language,
-// in the rail at any width and in the compact drawer.
 for (const profile of selectedProfiles().filter(({ name }) => name !== "tablet")) {
-  test("the Workspace heading shows its label exactly where it fits beside the controls", async () => {
+  test("sidebar views fit and switch between tree and flat list", async () => {
     const browser = await chromium.launch();
     try {
-      const cases: {
-        at: string;
-        locale: string;
-        heading: Awaited<ReturnType<typeof workspaceHeading>>;
-      }[] = [];
       for (const [locale, shell] of [
         ["ko-KR", shellKo],
         ["en-US", shellEn],
@@ -416,26 +365,35 @@ for (const profile of selectedProfiles().filter(({ name }) => name !== "tablet")
               String(width),
             );
           const page = await context.newPage();
-          await page.goto(new URL("/?navigationFixtures", suiteBase()).href);
+          await page.goto(new URL("/?navigationFixtures=many", suiteBase()).href);
           const scope = profile.touch ? '[data-slot="drawer-content"]' : ".workspace-sidebar";
           if (profile.touch)
             await page.getByRole("button", { name: shell.mobile.switchWorkspace }).tap();
-          await page.locator(`${scope} .sidebar-attention-filter`).first().waitFor();
-          cases.push({
-            at: `${locale} ${width || "drawer"}`,
-            locale,
-            heading: await workspaceHeading(page, scope),
+          const views = page.locator(`${scope} .sidebar-views`).first();
+          await views.waitFor();
+          await page.evaluate(() => document.fonts.ready);
+          const buttons = views.locator("button[aria-pressed]");
+          const fits = await views.evaluate(
+            (el) =>
+              el.scrollWidth <= el.clientWidth &&
+              [...el.querySelectorAll(".truncate")].every(
+                (label) => label.scrollWidth <= label.clientWidth,
+              ),
+          );
+          expect({ locale, width, fits }).toEqual({ locale, width, fits: true });
+          const list = page.locator(`${scope} .workspace-list`).first();
+          await list.evaluate((el) => {
+            el.scrollTop = 450;
           });
+          expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+          await buttons.nth(1).click();
+          await list.locator('[data-slot="sidebar-progress"] [data-pane-row-id]').first().waitFor();
+          expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
+          expect(await page.locator(`${scope} .workspace-tree`).count()).toBe(0);
+          await buttons.first().click();
+          await page.locator(`${scope} .workspace-tree`).first().waitFor();
           await context.close();
         }
-      }
-      for (const { at, heading } of cases) {
-        expect({ at, drawn: heading.shown !== heading.hidden, clear: heading.clear }).toEqual({
-          at,
-          drawn: true,
-          clear: true,
-        });
-        expect({ at, shown: heading.shown }).toEqual({ at, shown: heading.fits });
       }
     } finally {
       await browser.close();

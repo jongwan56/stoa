@@ -101,7 +101,14 @@ jobs:
           curl --fail --silent --show-error --location \
             --output "$RUNNER_TEMP/AppleWWDRCAG3.cer" \
             https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
-          security import "$RUNNER_TEMP/AppleWWDRCAG3.cer" -k "$keychain"
+          # macOS finds a certificate across keychains and refuses to import one it already holds,
+          # as runners and an identity exported with its chain do; any other failure stops here.
+          if ! imported=$(security import "$RUNNER_TEMP/AppleWWDRCAG3.cer" -k "$keychain" 2>&1); then
+            case "$imported" in
+              *"already exists in the keychain"*) ;;
+              *) echo "$imported" >&2; exit 1 ;;
+            esac
+          fi
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain"
           # Each searched keychain on a line of its own, indented and quoted; bash 3.2 has no
           # mapfile.

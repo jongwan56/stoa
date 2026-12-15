@@ -9,6 +9,7 @@ export {
   Fragment,
   insert,
   mount,
+  onRowMove,
   Portal,
   readContext,
   render,

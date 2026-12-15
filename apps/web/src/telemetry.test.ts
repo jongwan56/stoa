@@ -11,14 +11,8 @@ import {
   MeterProvider,
   PeriodicExportingMetricReader,
 } from "@opentelemetry/sdk-metrics";
-import { root } from "@stoa/view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { measureAgentWidth } from "./agent-layout-metrics";
-import {
-  identitiesUpdated,
-  observeSidebarSpinners,
-  trackSidebarSpinner,
-} from "./spinner-diagnostics";
 import {
   errorFingerprint,
   recordConnectNetwork,
@@ -27,7 +21,6 @@ import {
   startTransportOpen,
   type TelemetryRecord,
 } from "./telemetry";
-import { filteredLogSerializer } from "./telemetry-export-policy";
 import { emitTelemetryRecord, observePageMetrics, telemetryResource } from "./telemetry-sdk";
 
 const nativeMetrics = vi.hoisted(() => vi.fn());
@@ -302,119 +295,4 @@ test("times a physical WebSocket once, from creation to its outcome", () => {
       tags: { type: "agents", route: "shared", result: "timeout" },
     }),
   ]);
-});
-
-test("visible Mac sidebar rings distinguish a stopped clock, a frozen transform and a missing frame", () => {
-  vi.useFakeTimers();
-  const ring = document.createElement("div");
-  document.body.append(ring);
-  const spin = { currentTime: 0, playState: "running" };
-  const dispose = root((stop) => {
-    trackSidebarSpinner(ring, spin as Animation);
-    return stop;
-  });
-  let intersect: ((visible: boolean) => void) | undefined;
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      constructor(callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {
-        intersect = (visible) => callback([{ target: ring, isIntersecting: visible }]);
-      }
-      observe = vi.fn();
-      unobserve = vi.fn();
-      disconnect = vi.fn();
-    },
-  );
-  let frame: (() => void) | undefined;
-  vi.stubGlobal("requestAnimationFrame", (fn: () => void) => {
-    frame = fn;
-    return 1;
-  });
-  vi.stubGlobal("cancelAnimationFrame", () => {
-    frame = undefined;
-  });
-  const draw = (time: number, angle: number) => {
-    spin.currentTime = time;
-    ring.style.transform = `rotate(${angle}deg)`;
-    const run = frame;
-    frame = undefined;
-    run?.();
-  };
-  expect(observeSidebarSpinners("web")).toBeUndefined();
-  const stop = observeSidebarSpinners("macos");
-  try {
-    intersect?.(true);
-    draw(0, 0);
-    identitiesUpdated();
-    for (let i = 1; i <= 7; i++) {
-      vi.advanceTimersByTime(317);
-      draw(i * 317, 0);
-    }
-    expect(records).toHaveLength(1);
-    expect(records[0]).toMatchObject({
-      name: "client.spinner_transform_still",
-      values: { idleMs: 0, elapsedMs: 1268, ageMs: 1268 },
-    });
-    vi.advanceTimersByTime(317);
-    draw(2536, 12);
-    expect(records.at(-1)).toMatchObject({ name: "client.spinner_resumed", durationMs: 2536 });
-    spin.playState = "paused";
-    for (let i = 0; i < 4; i++) {
-      vi.advanceTimersByTime(317);
-      draw(2536, 12);
-    }
-    expect(records.at(-1)).toMatchObject({
-      name: "client.spinner_paused",
-      values: { idleMs: 1268 },
-    });
-    intersect?.(false);
-    vi.advanceTimersByTime(5000);
-    expect(records).toHaveLength(3);
-    intersect?.(true);
-    vi.advanceTimersByTime(1268);
-    expect(records.at(-1)).toMatchObject({
-      name: "client.spinner_frame_gap",
-      values: { waitMs: 1268, intervalMs: 317 },
-    });
-    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-    document.dispatchEvent(new Event("visibilitychange"));
-    expect(frame).toBeUndefined();
-    vi.advanceTimersByTime(5000);
-    visibility.mockRestore();
-    document.dispatchEvent(new Event("visibilitychange"));
-    draw(0, 0);
-    expect(records).toHaveLength(4);
-    // The pending frame gets to run before the next timer after a main-thread stall.
-    vi.advanceTimersByTime(317);
-    const clock = vi.spyOn(performance, "now").mockReturnValue(performance.now() + 2400);
-    draw(2400, 60);
-    vi.advanceTimersByTime(317);
-    draw(2410, 64);
-    clock.mockRestore();
-    expect(records.slice(4).map((record) => record.name)).toEqual([
-      "client.spinner_timer_gap",
-      "client.spinner_resumed",
-    ]);
-    const wire = new TextDecoder().decode(
-      filteredLogSerializer.serializeRequest(exported(...records)),
-    );
-    for (const key of [
-      "ageMs",
-      "idleMs",
-      "elapsedMs",
-      "waitMs",
-      "intervalMs",
-      "client.spinner_transform_still",
-    ])
-      expect(wire).toContain(key);
-    dispose();
-    expect(frame).toBeUndefined();
-    expect(vi.getTimerCount()).toBe(0);
-  } finally {
-    dispose();
-    stop?.();
-    ring.remove();
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  }
 });

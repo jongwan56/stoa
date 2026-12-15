@@ -471,7 +471,8 @@ function Link(props: NodeProps): Child {
     <Tooltip
       content={() => {
         const title = node().attributes?.title;
-        const path = file().path() ?? url();
+        const visible = !inert() && !view().controlled && extractNodeText(node()) === url();
+        const path = file().path() ?? (visible ? null : url());
         return [
           title === path ? null : title,
           path,

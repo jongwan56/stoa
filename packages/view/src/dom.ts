@@ -376,11 +376,47 @@ export function Show<T>(props: {
   };
 }
 
+class RowOwner extends Owner {
+  moves?: Set<() => void>;
+}
+
+/** Runs after an existing For row containing this scope moves, including outer rows. */
+export function onRowMove(callback: () => void): void {
+  for (let owner = getOwner(); owner; owner = owner.parent) {
+    if (!(owner instanceof RowOwner)) continue;
+    owner.moves ??= new Set();
+    const moves = owner.moves;
+    moves.add(callback);
+    onCleanup(() => moves.delete(callback));
+  }
+}
+
+// Keep a longest increasing subsequence of the old positions in the new order. A new row
+// (-1) has no position yet. Each tail has the smallest final position seen for its length.
+function stationaryRows(positions: number[]): Set<number> {
+  type Tail = { index: number; position: number; previous?: Tail };
+  const tails: Tail[] = [];
+  for (const [index, position] of positions.entries()) {
+    if (position < 0) continue;
+    let low = 0;
+    let high = tails.length;
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      if ((tails[mid] as Tail).position < position) low = mid + 1;
+      else high = mid;
+    }
+    tails[low] = { index, position, previous: tails[low - 1] };
+  }
+  const stationary = new Set<number>();
+  for (let tail = tails.at(-1); tail; tail = tail.previous) stationary.add(tail.index);
+  return stationary;
+}
+
 interface Row<T> {
   item: ReturnType<typeof signal<T>>;
   index: ReturnType<typeof signal<number>>;
   range: Range;
-  dispose: () => void;
+  owner: RowOwner;
 }
 
 /**
@@ -401,7 +437,7 @@ export function For<T>(props: {
   let fallback: { range: Range; dispose: () => void } | undefined;
 
   onCleanup(() => {
-    for (const row of rows.values()) row.dispose();
+    for (const row of rows.values()) row.owner.dispose();
     fallback?.dispose();
   });
 
@@ -414,6 +450,9 @@ export function For<T>(props: {
       const staging = document.createDocumentFragment();
       const next = new Map<unknown, Row<T>>();
       const order: Row<T>[] = [];
+      const positions: number[] = [];
+      let lastPosition = -1;
+      let reordered = false;
       items.forEach((item, index) => {
         let key = keyOf(item, index);
         // Duplicate keys get rows of their own rather than sharing one.
@@ -421,24 +460,28 @@ export function For<T>(props: {
         let row = rows.get(key);
         if (row) {
           rows.delete(key);
+          const position = row.index.peek();
+          positions.push(position);
+          if (position < lastPosition) reordered = true;
+          lastPosition = position;
           row.item.set(item);
           row.index.set(index);
         } else {
+          positions.push(-1);
           const itemSignal = signal(item);
           const indexSignal = signal(index);
-          row = runWithOwner(owner, () =>
-            scope((dispose) => {
-              const range = new Range(staging, null);
-              insert(staging, props.children(itemSignal, indexSignal), range.end);
-              return { item: itemSignal, index: indexSignal, range, dispose };
-            }),
+          const rowOwner = new RowOwner(owner);
+          const range = new Range(staging, null);
+          runWithOwner(rowOwner, () =>
+            insert(staging, props.children(itemSignal, indexSignal), range.end),
           );
+          row = { item: itemSignal, index: indexSignal, range, owner: rowOwner };
         }
         next.set(key, row);
         order.push(row);
       });
       for (const row of rows.values()) {
-        row.dispose();
+        row.owner.dispose();
         row.range.remove();
       }
       rows = next;
@@ -460,11 +503,16 @@ export function For<T>(props: {
       }
       // Walk back from the end, moving only rows that are out of place. Moving a node takes focus
       // from it, so an element that had focus gets it back.
+      const stationary = reordered ? stationaryRows(positions) : null;
       const focused = parent.ownerDocument?.activeElement ?? null;
       let anchor: Node = list.end;
       for (let i = order.length - 1; i >= 0; i--) {
         const row = order[i] as Row<T>;
-        if (row.range.end.nextSibling !== anchor) row.range.moveBefore(parent, anchor);
+        if (positions[i] === -1) row.range.moveBefore(parent, anchor);
+        else if (stationary && !stationary.has(i)) {
+          row.range.moveBefore(parent, anchor);
+          if (row.owner.moves) for (const moved of row.owner.moves) moved();
+        }
         anchor = row.range.start;
       }
       if (

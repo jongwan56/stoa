@@ -27,7 +27,6 @@ import { type Metric, onCLS, onFCP, onINP, onLCP, onTTFB } from "web-vitals";
 import { agentWidthMeasurements } from "./agent-layout-metrics";
 import { readInventory } from "./memory-inventory";
 import { nativeWebviewProcessMetrics } from "./native-bridge";
-import { observeSidebarSpinners } from "./spinner-diagnostics";
 import {
   recordTelemetry,
   type TelemetryPlatform,
@@ -111,8 +110,7 @@ export function startTelemetrySdk(options: TelemetrySdkOptions): TelemetrySdk {
 
 /** Starts the browser signals that need the SDK: navigation timing, Web Vitals and long
  * animation frames. They report through `recordTelemetry` like every other event. */
-export function observeBrowserSignals(platform: TelemetryPlatform) {
-  observeSidebarSpinners(platform);
+export function observeBrowserSignals() {
   recordNavigationTiming();
   const vital = (metric: Metric) =>
     recordTelemetry("client.web_vital", {

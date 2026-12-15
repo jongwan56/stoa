@@ -286,7 +286,7 @@ export function installClientTelemetry() {
       const { observeBrowserSignals, startTelemetrySdk } = await import("./telemetry-sdk");
       const sdk = startTelemetrySdk({ platform });
       setTelemetrySink(sdk.emit, sdk.flush);
-      observeBrowserSignals(platform);
+      observeBrowserSignals();
     })
     .catch(() => {
       // Telemetry is best effort; a failed chunk load leaves events buffered and bounded.

@@ -21,7 +21,6 @@ import {
 } from "../agent-status";
 import type { AgentBackgroundTask, AgentTurnState } from "../generated/v3-server-message.schema";
 import { cn } from "../lib/utils";
-import { trackSidebarSpinner } from "../spinner-diagnostics";
 
 const SPINNER_PERIOD_MS = 1000;
 const BACKGROUND_SPINNER_PERIOD_MS = 6000;
@@ -241,10 +240,7 @@ export function AgentStatusIndicator(
                 return (
                   <span
                     class="inline-flex"
-                    ref={(element) => {
-                      const spin = rotateRing(element, current.spinPeriodMs);
-                      if (spin) trackSidebarSpinner(element, spin);
-                    }}
+                    ref={(element) => rotateRing(element, current.spinPeriodMs)}
                   >
                     <IconView />
                   </span>

@@ -134,25 +134,8 @@ and the WebView2 browser, renderer, GPU and utility processes on Windows.
   a Pane's content type as `surface`. A failed read of a list the Web keeps current from the
   Server's announcements is `type=read` with the list as `scope` (`identities`,
   `pendingInstalls`, `versions`). Browser ResizeObserver delivery limits with no error object
-  have `kind=ResizeObserverLoop`.
-- On macOS Desktop, WebKit lacks Long Animation Frames timing. While a running Agent ring is
-  visible in the sidebar, one timer samples the rings every 317 ms with at most one outstanding
-  animation frame. Hiding the page or losing the last visible ring resets the observation.
-  `client.spinner_sample` marks a minute of observation without a report. The first gap of at
-  least one second starts one incident across visible rings, and `client.spinner_resumed` gives
-  its approximate duration on recovery. Compare timestamps within the same `session.id`.
-  - `client.spinner_timer_gap` means the timer itself was late. `client.spinner_frame_gap` means
-    a frame was outstanding while timers ran. `intervalMs` measures time since the last timer
-    and `waitMs` measures the frame wait.
-  - `client.spinner_paused` and `client.spinner_clock_still` mean the animation time was unchanged,
-    with and without an explicit pause respectively. `client.spinner_transform_still` means the
-    computed rotation stayed unchanged while the clock advanced. `idleMs` measures unchanged
-    animation time and `elapsedMs` unchanged rotation. These observations cannot detect a stale
-    displayed image when WebKit still reports changing transforms.
-  - `count` is the number of visible rings, `active` is 1 for a focused document and 0 otherwise,
-    `atMs` is the page clock, and `ageMs`, when present, is time since the last changed identity
-    list began applying. This includes title and description changes from any source. No names,
-    descriptions, messages or screen contents are included.
+  have `kind=ResizeObserverLoop`. WebKit (macOS Desktop) has no frame-timing API, so frame smoothness
+  there is not collected continuously.
 - `download.*`: Android download diagnostics. `downloadSession` and `daemonId` connect Android's
   system state and 30-second delays with the Server's `download.request` and `download.transfer`;
   see [file downloads](../architecture/file-downloads.md#android-download-status).

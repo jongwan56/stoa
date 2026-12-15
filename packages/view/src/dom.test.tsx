@@ -199,7 +199,7 @@ test("For keeps rows by key, updates their items in place and moves them", () =>
   expect(rows().map((row) => row.textContent)).toEqual(["0:e"]);
 });
 
-test("For puts new rows in place without moving the rows already shown", () => {
+test("For leaves rows in place when inserting or promoting another row", () => {
   const items = signal(["c", "d"]);
   const container = host();
   mount(
@@ -215,13 +215,29 @@ test("For puts new rows in place without moving the rows already shown", () => {
     for (const record of records) removed.push(...record.removedNodes);
   });
   watch.observe(list, { childList: true });
+  const removedRows = () => {
+    for (const record of watch.takeRecords()) removed.push(...record.removedNodes);
+    return removed.splice(0).filter((node) => node instanceof Element);
+  };
   items.set(["a", "b", "c", "x", "d", "e"]);
-  watch.takeRecords().forEach((record) => {
-    removed.push(...record.removedNodes);
-  });
-  watch.disconnect();
   expect(list.textContent).toBe("abcxde");
-  expect(removed.filter((node) => shown.includes(node as Element))).toEqual([]);
+  expect(removedRows()).toEqual([]);
+  const promoted = list.lastElementChild;
+  items.set(["e", "a", "b", "c", "x", "d"]);
+  expect(list.textContent).toBe("eabcxd");
+  expect(removedRows()).toEqual([promoted]);
+  expect(list.firstElementChild).toBe(promoted);
+  // Move a block in the other direction while removing one row and adding another.
+  items.set(["b", "c", "f", "d", "e", "a"]);
+  expect(list.textContent).toBe("bcfdea");
+  expect(
+    removedRows()
+      .map((node) => node.textContent)
+      .sort(),
+  ).toEqual(["a", "e", "x"]);
+  expect(list.children[1]).toBe(shown[0]);
+  expect(list.children[3]).toBe(shown[1]);
+  watch.disconnect();
 });
 
 test("a row's nested dynamic content moves with the row", () => {

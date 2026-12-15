@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { mount, signal } from "@stoa/view";
+import { For, mount, signal } from "@stoa/view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { AgentBackgroundTask, AgentTurnState } from "../generated/v3-server-message.schema";
 import { AgentStatusIndicator } from "./agent-status-indicator";
@@ -12,7 +12,7 @@ function required<T>(value: T | null | undefined): T {
 let container: HTMLDivElement;
 let unmount: (() => void) | undefined;
 
-const animate = vi.fn(() => ({ startTime: null as number | null, cancel: vi.fn() }));
+const animate = vi.fn(() => ({ startTime: null as number | null, cancel: vi.fn(), play: vi.fn() }));
 
 beforeEach(() => {
   animate.mockClear();
@@ -63,6 +63,38 @@ test.each([false, true])(
     expect(animation.cancel).toHaveBeenCalledOnce();
   },
 );
+
+test("moving a running sidebar row reattaches only its animation to the shared clock", () => {
+  const order = signal(["a", "b", "c"]);
+  const state = signal<AgentTurnState>("running");
+  unmount = mount(
+    <For each={order}>
+      {(id) => (
+        <div data-row={id}>
+          <AgentStatusIndicator sidebar state={state} />
+        </div>
+      )}
+    </For>,
+    container,
+  );
+  const target = required(
+    container.querySelector('[data-row="c"] .agent-status-running')?.parentElement,
+  );
+  const spin = animate.mock.results[animate.mock.contexts.indexOf(target)]?.value;
+  spin.startTime = 123;
+  order.set(["c", "a", "b"]);
+  expect(container.firstElementChild?.contains(target)).toBe(true);
+  expect(animate).toHaveBeenCalledTimes(3);
+  expect(spin.cancel).toHaveBeenCalledOnce();
+  expect(spin.play).toHaveBeenCalledOnce();
+  expect(spin.startTime).toBe(0);
+  for (const result of animate.mock.results) {
+    if (result.value !== spin) expect(result.value.cancel).not.toHaveBeenCalled();
+  }
+  state.set("completed");
+  order.set(["a", "b", "c"]);
+  expect(spin.play).toHaveBeenCalledOnce();
+});
 
 test("changing reduced motion stops and restores the ring without losing the unread dot or label", () => {
   const motion = Object.assign(new EventTarget(), { matches: false });

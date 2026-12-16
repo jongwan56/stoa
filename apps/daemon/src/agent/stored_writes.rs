@@ -25,10 +25,12 @@ impl AgentManager {
         &self,
         provider: &str,
         session: &str,
+        origin: Option<stoa_domain::PaneOrigin>,
     ) -> DaemonResult<(StoredPaneContent, Vec<stoa_protocol::SealedTag>)> {
         self.seal_agent_identity(&PaneContent::RootAgent {
             provider: provider.into(),
             provider_session_id: Some(session.into()),
+            origin,
         })
     }
 
@@ -48,6 +50,7 @@ impl AgentManager {
                 PaneContent::RootAgent {
                     provider,
                     provider_session_id: Some(session),
+                    ..
                 } if sealed.session_tag.is_some() => sealed_tag(
                     key,
                     self.daemon_id,
@@ -85,7 +88,7 @@ impl AgentManager {
         local: &DaemonAgentPaneCreateRequest,
     ) -> DaemonResult<DaemonAgentPaneCreateResponse> {
         let (content, retiring_tags) =
-            self.seal_root_agent(&local.provider, &local.provider_session_id)?;
+            self.seal_root_agent(&local.provider, &local.provider_session_id, None)?;
         let request = StoredAgentCreate {
             operation_id: local.operation_id,
             source_pane_id: local.source_pane_id,
@@ -131,7 +134,7 @@ impl AgentManager {
         local: &DaemonAgentForkCreateRequest,
     ) -> DaemonResult<DaemonAgentForkCreateResponse> {
         let (content, retiring_tags) =
-            self.seal_root_agent(&local.provider, &local.provider_session_id)?;
+            self.seal_root_agent(&local.provider, &local.provider_session_id, None)?;
         let request = StoredAgentFork {
             operation_id: local.operation_id,
             source_pane_id: local.source_pane_id,
@@ -184,8 +187,11 @@ impl AgentManager {
                 DaemonAgentPanePlacement::InTab { tab_id: *tab_id }
             }
         };
-        let (content, retiring_tags) =
-            self.seal_root_agent(&local.provider, &local.provider_session_id)?;
+        let (content, retiring_tags) = self.seal_root_agent(
+            &local.provider,
+            &local.provider_session_id,
+            local.origin.clone(),
+        )?;
         let request = StoredAgentOpen {
             operation_id: local.operation_id,
             pane_id: local.pane_id,
@@ -216,7 +222,7 @@ mod tests {
             active: Some((4, active)),
             rotating: false,
         });
-        let (bound, lookup) = manager.seal_root_agent("codex", "native").unwrap();
+        let (bound, lookup) = manager.seal_root_agent("codex", "native", None).unwrap();
         let tag = |key, generation| {
             sealed_tag(
                 key,
@@ -231,7 +237,7 @@ mod tests {
         assert_eq!(lookup, [tag(&older, 2), tag(&retiring, 3)]);
         assert!(!lookup.contains(bound.session_tag.as_ref().unwrap()));
         let (pending, lookup) = manager
-            .seal_root_agent("codex", "stoa-pending:draft")
+            .seal_root_agent("codex", "stoa-pending:draft", None)
             .unwrap();
         assert!(pending.session_tag.is_none());
         assert!(lookup.is_empty());

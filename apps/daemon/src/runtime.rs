@@ -1893,11 +1893,12 @@ impl Connection<'_> {
                 for pane in agents {
                     let cwd = manager.open_optional_title("pane.recoveryCwd", pane.recovery_cwd)?;
                     let content = manager.open_pane(pane.content)?;
-                    let (provider, provider_session_id, parent_pane_id) = match content {
+                    let (provider, provider_session_id, parent_pane_id, origin) = match content {
                         stoa_domain::PaneContent::RootAgent {
                             provider,
                             provider_session_id: Some(session),
-                        } => (provider, session, None),
+                            origin,
+                        } => (provider, session, None, origin),
                         stoa_domain::PaneContent::RootAgent {
                             provider_session_id: None,
                             ..
@@ -1906,7 +1907,7 @@ impl Connection<'_> {
                             provider,
                             provider_subagent_id,
                             parent_pane_id,
-                        } => (provider, provider_subagent_id, Some(parent_pane_id)),
+                        } => (provider, provider_subagent_id, Some(parent_pane_id), None),
                         _ => {
                             return Err(DaemonError::configuration(
                                 "invalid Agent reconciliation structure",
@@ -1919,6 +1920,7 @@ impl Connection<'_> {
                         provider_session_id,
                         parent_pane_id,
                         cwd,
+                        origin,
                     });
                 }
                 self.queue(RuntimeCommand::ReconcileTerminals {

@@ -44,6 +44,7 @@ async fn converted_agent_pane_keeps_daemon_ownership_for_late_terminal_frames() 
             content: seal_pane(&PaneContent::RootAgent {
                 provider: "codex".into(),
                 provider_session_id: Some("thread-1".into()),
+                origin: None,
             }),
         }),
     )
@@ -249,6 +250,7 @@ async fn one_agent_socket_isolates_attachments_and_reuses_the_connection() {
             PaneContent::RootAgent {
                 provider: "codex".into(),
                 provider_session_id: Some(format!("test-{pane_id}")),
+                origin: None,
             },
         )
         .await;
@@ -597,6 +599,7 @@ async fn sealed_agent_relay_updates_questions_and_completion_times_without_an_at
         PaneContent::RootAgent {
             provider: "codex".into(),
             provider_session_id: Some("question-thread".into()),
+            origin: None,
         },
     )
     .await;

@@ -16,6 +16,23 @@ fn cli_opener(caller: Option<PaneId>) -> String {
         .unwrap_or_else(|| EXTERNAL_OPENER.to_owned())
 }
 
+fn job_origin(job_id: Uuid, job_name: &str) -> stoa_domain::PaneOrigin {
+    let trimmed = job_name.trim();
+    stoa_domain::PaneOrigin::Job {
+        job_id: job_id.to_string(),
+        job_name: (!trimmed.is_empty()).then(|| trimmed.to_owned()),
+    }
+}
+
+fn is_agent_pane(layout: &DaemonLayoutResponse, pane_id: PaneId) -> bool {
+    layout.tabs.iter().any(|tab| {
+        matches!(
+            tab.panes.get(&pane_id).map(|pane| &pane.content),
+            Some(PaneContent::RootAgent { .. } | PaneContent::SubagentProjection { .. })
+        )
+    })
+}
+
 enum ResumeFailure {
     ReturnError,
     StartFresh,
@@ -260,22 +277,58 @@ impl AgentManager {
         peer_pid: Option<u32>,
         request: LocalPaneOpenRequest,
     ) -> DaemonResult<LocalPaneOpenResponse> {
-        self.open_root_pane(peer_pid, request, ResumeFailure::ReturnError)
+        self.open_root_pane(peer_pid, request, None, ResumeFailure::ReturnError)
             .await
+    }
+
+    pub(crate) async fn open_job_pane(
+        self: &Arc<Self>,
+        request: LocalPaneOpenRequest,
+        job_id: Uuid,
+        job_name: &str,
+    ) -> DaemonResult<LocalPaneOpenResponse> {
+        self.open_root_pane(
+            None,
+            request,
+            Some(job_origin(job_id, job_name)),
+            ResumeFailure::ReturnError,
+        )
+        .await
     }
 
     pub(crate) async fn open_job_anchor(
         self: &Arc<Self>,
         request: LocalPaneOpenRequest,
+        job_id: Uuid,
+        job_name: &str,
     ) -> DaemonResult<LocalPaneOpenResponse> {
-        self.open_root_pane(None, request, ResumeFailure::StartFresh)
-            .await
+        self.open_root_pane(
+            None,
+            request,
+            Some(job_origin(job_id, job_name)),
+            ResumeFailure::StartFresh,
+        )
+        .await
+    }
+
+    pub(crate) async fn open_assistant_pane(
+        self: &Arc<Self>,
+        request: LocalPaneOpenRequest,
+    ) -> DaemonResult<LocalPaneOpenResponse> {
+        self.open_root_pane(
+            None,
+            request,
+            Some(stoa_domain::PaneOrigin::Assistant),
+            ResumeFailure::ReturnError,
+        )
+        .await
     }
 
     async fn open_root_pane(
         self: &Arc<Self>,
         peer_pid: Option<u32>,
         request: LocalPaneOpenRequest,
+        explicit_origin: Option<stoa_domain::PaneOrigin>,
         on_resume_failure: ResumeFailure,
     ) -> DaemonResult<LocalPaneOpenResponse> {
         let provider = request.provider.trim().to_owned();
@@ -304,6 +357,11 @@ impl AgentManager {
             .resolve_caller_pane(peer_pid, request.terminal_pane_id, &layout)
             .await;
         let opener = cli_opener(caller_pane_id);
+        let origin = explicit_origin.or_else(|| {
+            caller_pane_id
+                .filter(|caller_id| is_agent_pane(&layout, *caller_id))
+                .map(|pane_id| stoa_domain::PaneOrigin::Agent { pane_id })
+        });
         let resume_session_id = request
             .resume_session_id
             .as_deref()
@@ -421,6 +479,7 @@ impl AgentManager {
                 provider_session_id: thread_id.clone(),
                 placement,
                 notifications: request.notifications,
+                origin: origin.clone(),
             })
             .await
         {
@@ -474,6 +533,7 @@ impl AgentManager {
         if let Some(runtime) = self.runtimes.lock().await.get_mut(&pane_id) {
             runtime.cwd = Some(request.cwd.to_string_lossy().into_owned());
             runtime.settings = session_settings;
+            runtime.origin = origin;
         }
         self.adopt_hosted_session(pane_id, session, "cli-open")
             .await?;
@@ -1870,6 +1930,7 @@ fn build_pane_summary(
         PaneContent::RootAgent {
             provider,
             provider_session_id,
+            ..
         } => (
             "agent",
             provider.clone(),
@@ -3906,6 +3967,257 @@ mod tests {
         );
 
         host.abort();
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
+    async fn opened_panes_seal_origin_for_jobs_agents_and_assistant_and_preserve_on_session_bind() {
+        let daemon_id = DaemonId::new();
+        let ws_id = WorkspaceId::new();
+        let tab_id = TabId::new();
+        let caller_agent_pane = PaneId::new();
+        let caller_terminal_pane = PaneId::new();
+        let recorded_opens = Arc::new(Mutex::new(Vec::<stoa_protocol::StoredAgentOpen>::new()));
+        let recorded_opens_route = Arc::clone(&recorded_opens);
+        let recorded_binds = Arc::new(Mutex::new(Vec::<stoa_protocol::StoredAgentBind>::new()));
+        let recorded_binds_route = Arc::clone(&recorded_binds);
+
+        let mut layout_tab = stoa_domain::Tab::new_terminal(
+            tab_id,
+            ws_id,
+            caller_terminal_pane,
+            stoa_domain::Name::new("Work").unwrap(),
+        );
+        layout_tab
+            .split_pane(
+                caller_terminal_pane,
+                stoa_domain::Pane::root_agent(caller_agent_pane, "codex", "caller-thread".into()),
+                stoa_domain::SplitAxis::Horizontal,
+                5000,
+            )
+            .unwrap();
+        let layout_response = DaemonLayoutResponse {
+            workspaces: vec![stoa_domain::Workspace {
+                id: ws_id,
+                daemon_id,
+                name: stoa_domain::Name::new("Stoa").unwrap(),
+                forked: false,
+                revision: stoa_domain::Revision::default(),
+                tab_ids: vec![tab_id],
+            }],
+            tabs: vec![layout_tab],
+            identities: Vec::new(),
+            pane_notifications: BTreeMap::new(),
+        };
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let layout_for_route = layout_response.clone();
+        let app = Router::new()
+            .route(
+                "/api/daemons/{daemon}/layout",
+                get(move || {
+                    let layout_response = layout_for_route.clone();
+                    async move {
+                        Json(AgentManager::fixture_stored_layout(
+                            daemon_id,
+                            layout_response,
+                        ))
+                    }
+                }),
+            )
+            .route(
+                "/api/daemons/{daemon}/agent-panes/open",
+                post(move |Json(req): Json<stoa_protocol::StoredAgentOpen>| {
+                    let recorded = Arc::clone(&recorded_opens_route);
+                    async move {
+                        let pane_id = req.pane_id;
+                        let notifications = req.notifications.unwrap_or_default();
+                        recorded.lock().await.push(req);
+                        Json(stoa_protocol::DaemonRootAgentPaneOpenResponse {
+                            daemon_id,
+                            workspace_id: ws_id,
+                            tab_id,
+                            pane_id,
+                            notifications,
+                        })
+                    }
+                }),
+            )
+            .route(
+                "/api/daemons/{daemon}/agent-panes/{pane}/session",
+                post(move |Json(req): Json<stoa_protocol::StoredAgentBind>| {
+                    let recorded = Arc::clone(&recorded_binds_route);
+                    async move {
+                        recorded.lock().await.push(req);
+                        axum::http::StatusCode::NO_CONTENT
+                    }
+                }),
+            );
+        let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let root = PathBuf::from("/tmp").join(format!("stoa-origin-test-{}", Uuid::now_v7()));
+        std::fs::create_dir_all(&root).unwrap();
+
+        let open_counter = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let open_counter_clone = Arc::clone(&open_counter);
+        let fixture =
+            crate::agent_fixture::ProviderFixture::fixture_handler(move |method, _| match method {
+                "setEnvironment" => Value::Null,
+                "open" => {
+                    let n = open_counter_clone.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    let session_id = if n == 0 {
+                        format!("{PENDING_PROVIDER_SESSION_PREFIX}job-pane")
+                    } else {
+                        format!("thread-origin-{n}")
+                    };
+                    json!({
+                        "sessionId": session_id,
+                        "sequence": 0,
+                        "lifecycle": "idle",
+                        "timeline": {"epoch": "ep1", "rows": []},
+                        "pendingPermissions": [],
+                        "subagents": [],
+                        "agent": {}
+                    })
+                }
+                "snapshot" => json!({
+                    "sessionId": "thread-origin",
+                    "sequence": 0,
+                    "lifecycle": "idle",
+                    "timeline": {"epoch": "ep1", "rows": []},
+                    "pendingPermissions": [],
+                    "subagents": [],
+                    "agent": {}
+                }),
+                other => panic!("unexpected provider method {other}"),
+            });
+        let host = crate::agent_host::serve_fixture(&root, fixture);
+        let pool = db::test_pool().await;
+        let manager = AgentManager::new(
+            ServerApi::new(url.parse().unwrap()).unwrap(),
+            daemon_id,
+            "cred".into(),
+            pool,
+            root.join("uploads"),
+            root.clone(),
+        );
+        manager.set_fixture_host_key();
+
+        let base_request = || LocalPaneOpenRequest {
+            operation_id: Uuid::now_v7(),
+            terminal_pane_id: None,
+            provider: "claude".into(),
+            cwd: root.clone(),
+            resume_session_id: None,
+            placement: LocalPaneOpenPlacement::Auto,
+            settings: LocalPaneSettings::default(),
+            notifications: None,
+            prompt: None,
+            images: Vec::new(),
+            wait: false,
+            timeout_secs: None,
+            env: None,
+        };
+
+        // 1. Job-opened Pane (starts with pending session, then binds native session)
+        let job_id = Uuid::now_v7();
+        let job_opened = manager
+            .open_job_pane(base_request(), job_id, "Daily Report")
+            .await
+            .unwrap();
+        let expected_job_origin = stoa_domain::PaneOrigin::Job {
+            job_id: job_id.to_string(),
+            job_name: Some("Daily Report".into()),
+        };
+
+        // 2. Assistant-opened Pane
+        manager.open_assistant_pane(base_request()).await.unwrap();
+
+        // 3. Agent-opened Pane (explicitly resolved via Agent caller in layout)
+        manager
+            .open_root_pane(
+                None,
+                base_request(),
+                Some(stoa_domain::PaneOrigin::Agent {
+                    pane_id: caller_agent_pane,
+                }),
+                ResumeFailure::ReturnError,
+            )
+            .await
+            .unwrap();
+
+        // 4. Terminal-opened Pane (not an agent -> no origin badge)
+        let mut terminal_req = base_request();
+        terminal_req.terminal_pane_id = Some(caller_terminal_pane);
+        manager.cli_pane_open(None, terminal_req).await.unwrap();
+
+        assert!(is_agent_pane(&layout_response, caller_agent_pane));
+        assert!(!is_agent_pane(&layout_response, caller_terminal_pane));
+
+        let opens = recorded_opens.lock().await;
+        assert_eq!(opens.len(), 4);
+        let decoded_origins: Vec<Option<stoa_domain::PaneOrigin>> = opens
+            .iter()
+            .map(
+                |req| match manager.open_pane(req.content.clone()).unwrap() {
+                    PaneContent::RootAgent { origin, .. } => origin,
+                    other => panic!("expected RootAgent, got {other:?}"),
+                },
+            )
+            .collect();
+        assert_eq!(
+            decoded_origins,
+            vec![
+                Some(expected_job_origin.clone()),
+                Some(stoa_domain::PaneOrigin::Assistant),
+                Some(stoa_domain::PaneOrigin::Agent {
+                    pane_id: caller_agent_pane,
+                }),
+                None,
+            ]
+        );
+        drop(opens);
+
+        // Verify binding a pending session preserves the Pane's origin in StoredAgentBind.
+        let runtime_origin = manager
+            .runtimes
+            .lock()
+            .await
+            .get(&job_opened.pane_id)
+            .and_then(|rt| rt.origin.clone());
+        assert_eq!(runtime_origin, Some(expected_job_origin.clone()));
+        manager.report_native_session(
+            job_opened.pane_id,
+            "claude".into(),
+            "native-job-session".into(),
+            runtime_origin,
+        );
+        tokio::time::timeout(Duration::from_secs(2), async {
+            loop {
+                if !recorded_binds.lock().await.is_empty() {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .unwrap();
+        let bind = recorded_binds.lock().await.pop().unwrap();
+        match manager.open_pane(bind.content).unwrap() {
+            PaneContent::RootAgent {
+                provider,
+                provider_session_id,
+                origin,
+            } => {
+                assert_eq!(provider, "claude");
+                assert_eq!(provider_session_id.as_deref(), Some("native-job-session"));
+                assert_eq!(origin, Some(expected_job_origin));
+            }
+            other => panic!("expected RootAgent, got {other:?}"),
+        }
+
+        host.abort();
+        server.abort();
         let _ = std::fs::remove_dir_all(root);
     }
 }

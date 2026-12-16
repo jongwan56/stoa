@@ -330,6 +330,11 @@ markdown.addRule("preserveCellContents", {
     return `${start}${content.replace(/\|/g, "\\|")} |`;
   },
 });
+// A table row stays on one line, so a line break in a cell is written as the Pane reads it there.
+markdown.addRule("cellLineBreak", {
+  filter: (node) => node.nodeName === "BR" && node.closest("th,td") !== null,
+  replacement: () => "<br>",
+});
 markdown.addRule("strikethrough", {
   filter: ["del", "s"],
   replacement: (contents) => `~~${contents}~~`,

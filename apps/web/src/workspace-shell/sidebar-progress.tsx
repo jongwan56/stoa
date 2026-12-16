@@ -143,6 +143,8 @@ export function SidebarProgress(props: {
               <PaneRow
                 surface={props.surface}
                 tab={tab}
+                projection={() => read(props.projection)}
+                daemonId={() => pane().workspace.daemonId}
                 workspaceTitle={workspaceTitle}
                 tabTitle={() => tabTitle(tab(), titleFor, labels())}
                 item={() => pane().item}

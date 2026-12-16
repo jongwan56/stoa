@@ -291,6 +291,7 @@ pub(crate) fn seal_pane(content: &stoa_domain::PaneContent) -> stoa_protocol::St
         PaneContent::RootAgent {
             provider,
             provider_session_id,
+            ..
         } => {
             let bound = provider_session_id
                 .as_ref()
@@ -333,7 +334,16 @@ pub(crate) fn seal_pane(content: &stoa_domain::PaneContent) -> stoa_protocol::St
         PaneContent::RootAgent {
             provider,
             provider_session_id,
-        } => Some(json!({"provider":provider,"providerSessionId":provider_session_id})),
+            origin,
+        } => {
+            let mut protected = serde_json::Map::new();
+            protected.insert("provider".into(), json!(provider));
+            protected.insert("providerSessionId".into(), json!(provider_session_id));
+            if let Some(origin) = origin {
+                protected.insert("origin".into(), json!(origin));
+            }
+            Some(serde_json::Value::Object(protected))
+        }
         PaneContent::SubagentProjection {
             provider,
             provider_subagent_id,

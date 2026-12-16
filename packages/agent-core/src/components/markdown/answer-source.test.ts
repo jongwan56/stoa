@@ -27,6 +27,14 @@ describe("HTML an agent writes reads as the Markdown it stands for", () => {
     ["Run <b>all</b> and <strong>some</strong>", "Run **all** and **some**"],
     ["<i>quiet</i> or <em>loud</em>", "*quiet* or *loud*"],
     ["one<br>two<br/>three", "one  \ntwo  \nthree"],
+    [
+      "| a<br/>b | c |\n| - | - |\n| 1<BR>2 | 3 |\n\n> | q |\n> | - |\n> | x<br />y |",
+      "| a<br>b | c |\n| - | - |\n| 1<br>2 | 3 |\n\n> | q |\n> | - |\n> | x<br>y |",
+    ],
+    [
+      '| <p>one</p><p>two</p> | <ul><li>a</li><li>b</li></ul> |\n| - | - |\n| <code>a&#124;b</code> | <img alt="x&#124;y" src="https://e.test/i.png"> <b>ok</b> |\n| <details><summary>More</summary>Body.</details> | x<br> |',
+      "| one<br>two | a<br>b |\n| - | - |\n| `a\\|b` | ![x\\|y](<https://e.test/i.png>) **ok** |\n| **More**<br>Body. | x |",
+    ],
     ['<a href="https://docs.test/run">Run</a>s', "[Run](<https://docs.test/run>)s"],
     ['<a href="https://docs.test"><b>Bold</b></a>', "[**Bold**](<https://docs.test>)"],
     [

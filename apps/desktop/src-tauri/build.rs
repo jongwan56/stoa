@@ -195,8 +195,6 @@ fn main() {
                 "invitation_confirmed",
                 "daemon_picker_open",
                 "daemon_catalog_submit",
-                "daemon_picker_list",
-                "daemon_picker_select",
                 "webview_process_metrics",
                 "system_idle_ms",
                 "app_update_check",

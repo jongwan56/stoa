@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
     private static final long SPLASH_FADE_MS = 180;
     private volatile boolean pageShown = false;
 
+    final DaemonPicker daemonPicker = new DaemonPicker();
     private final BrowserPanes browserPanes = new BrowserPanes(this);
 
     BrowserPanes browserPanes() {
@@ -58,6 +59,7 @@ public class MainActivity extends BridgeActivity {
         bridge.addWebViewListener(new WebViewListener() {
             @Override
             public void onPageStarted(WebView view) {
+                daemonPicker.dismiss();
                 browserPanes.closeAll();
             }
 
@@ -123,6 +125,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onDestroy() {
+        daemonPicker.dismiss();
         browserPanes.closeAll();
         super.onDestroy();
     }

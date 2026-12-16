@@ -264,15 +264,21 @@ public class ServersTest {
     }
 
     @Test
-    @Config(qualifiers = "ko")
     public void thePickerParsesLocallyOpenedDaemonNamesAndStatus() throws Exception {
-        List<DaemonPicker.Choice> entries = DaemonPicker.parse(context, Servers.APP_LINK_ORIGIN, new JSONArray("""
+        List<DaemonPicker.Choice> entries = DaemonPicker.parse(Servers.APP_LINK_ORIGIN, new JSONArray("""
             [{"id":"00000000-0000-7000-8000-000000000002","name":"Work Mac",
             "status":"offline","sleeping":true}]
             """));
         assertEquals(1, entries.size());
         assertEquals("Work Mac", entries.get(0).name);
-        assertEquals("절전 중", entries.get(0).status);
+        DaemonPicker.Choice host = entries.get(0);
+        assertEquals("sleeping", host.status);
+        assertTrue(host.item(host.origin, host.id).getBoolean("selected"));
+        assertFalse(host.item("https://other.example", host.id).getBoolean("selected"));
+        assertFalse(host.item(host.origin, host.id).has("id"));
+        try (var input = context.getAssets().open("daemon-picker.html")) {
+            assertTrue(input.read() != -1);
+        }
     }
 
     @Test

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import { mount, signal } from "@stoa/view";
 import { afterEach, expect, test, vi } from "vitest";
 import type { DaemonProjection } from "../generated/v3-server-message.schema";
@@ -106,8 +107,59 @@ test("a browser can view an offline Daemon and see that it is selected", async (
 test("the installed app opens its own chooser with the current Daemon marked", async () => {
   vi.mocked(nativeDaemonPickerMode).mockResolvedValueOnce("native");
   const { container, open } = await render();
-  expect(container.querySelector("button")?.getAttribute("aria-haspopup")).toBe("dialog");
+  const button = container.querySelector("button");
+  expect(button?.getAttribute("aria-haspopup")).toBe("menu");
+  let close!: () => void;
+  vi.mocked(openNativeDaemonPicker).mockReturnValueOnce(
+    new Promise((resolve) => {
+      close = resolve;
+    }),
+  );
   await open();
-  expect(openNativeDaemonPicker).toHaveBeenCalledWith(mac.id, [mac]);
+  expect(button?.getAttribute("aria-expanded")).toBe("true");
+  await open();
+  expect(openNativeDaemonPicker).toHaveBeenCalledExactlyOnceWith(mac.id, [mac], button);
   expect(document.querySelector('[role="menu"]')).toBeNull();
+  close();
+  await settle();
+  expect(button?.getAttribute("aria-expanded")).toBe("false");
+});
+
+test("the bundled Host menu keeps the original selection indices after sorting", () => {
+  const page = readFileSync(
+    `${import.meta.dirname}/../../../desktop/start/daemon-picker.html`,
+    "utf8",
+  );
+  const frame = document.createElement("iframe");
+  document.body.append(frame);
+  const view = frame.contentWindow;
+  if (!view) throw new Error("Missing picker view");
+  const postMessage = vi.fn();
+  const doc = view.document;
+  doc.open();
+  Object.assign(view, { ipc: { postMessage } });
+  doc.write(page);
+  doc.close();
+  expect(postMessage).toHaveBeenCalledWith("load");
+  const menu = view as Window & {
+    showPicker(anchor: object): void;
+    showHosts(catalog: object): void;
+  };
+  menu.showPicker({ left: 0.1, top: 0.8, dark: true, language: "ko" });
+  const choices = [
+    { origin: "https://z.example", name: "Mac", status: "sleeping", selected: true },
+    { origin: "https://a.example", name: "Mac", status: "online", selected: false },
+  ];
+  menu.showHosts({ choices, incomplete: true });
+  expect(doc.documentElement.classList.contains("dark")).toBe(true);
+  const rows = doc.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]');
+  expect(rows[0]?.textContent).toContain("Mac · a.example");
+  expect(rows[1]?.textContent).toContain("Mac · z.example절전 중");
+  expect(doc.activeElement).toBe(rows[1]);
+  rows[0]?.click();
+  expect(postMessage).toHaveBeenLastCalledWith("1");
+  doc.querySelector<HTMLButtonElement>("#retry")?.click();
+  expect(postMessage).toHaveBeenLastCalledWith("load");
+  doc.body.click();
+  expect(postMessage).toHaveBeenLastCalledWith("close");
 });

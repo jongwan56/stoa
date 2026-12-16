@@ -238,6 +238,27 @@ impl LayoutNode {
 /// Serialized prefix used for pending provider session IDs in stored layouts.
 pub const PENDING_PROVIDER_SESSION_PREFIX: &str = "stoa-pending:";
 
+/// How a Root Agent Pane was opened when it was not started directly by the user.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum PaneOrigin {
+    /// Opened by a Host automation job (`target: open` or reopening a closed job anchor).
+    Job {
+        job_id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        job_name: Option<String>,
+    },
+    /// Opened by another Agent Pane via `stoa pane open`.
+    Agent { pane_id: PaneId },
+    /// Opened by Stoa's Assistant.
+    Assistant,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(
@@ -267,6 +288,9 @@ pub enum PaneContent {
         provider: String,
         /// Starts with [`PENDING_PROVIDER_SESSION_PREFIX`] until the provider allocates its own.
         provider_session_id: Option<String>,
+        /// Present when opened by a Host job, another Agent Pane or Stoa's Assistant.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        origin: Option<PaneOrigin>,
     },
     SubagentProjection {
         parent_pane_id: PaneId,
@@ -303,6 +327,7 @@ impl Pane {
             content: PaneContent::RootAgent {
                 provider: provider.into(),
                 provider_session_id: Some(provider_session_id),
+                origin: None,
             },
         }
     }
@@ -418,6 +443,7 @@ impl Tab {
         pane.content = PaneContent::RootAgent {
             provider: provider.into(),
             provider_session_id: Some(provider_session_id),
+            origin: None,
         };
         self.revision = self.revision.next()?;
         self.validate()
@@ -842,6 +868,7 @@ mod tests {
             PaneContent::RootAgent {
                 provider: "codex".into(),
                 provider_session_id: Some("thread-1".into()),
+                origin: None,
             }
         );
         assert_eq!(
@@ -879,6 +906,7 @@ mod tests {
             PaneContent::RootAgent {
                 provider: "claude".into(),
                 provider_session_id: Some("session-1".into()),
+                origin: None,
             }
         );
         assert_eq!(

@@ -287,6 +287,7 @@ mod tests {
         seal_pane(&PaneContent::RootAgent {
             provider: "codex".into(),
             provider_session_id: Some(session.into()),
+            origin: None,
         })
     }
 
@@ -360,6 +361,7 @@ mod tests {
             PaneContent::RootAgent {
                 provider: "codex".into(),
                 provider_session_id: Some("same".into()),
+                origin: None,
             },
         )
         .await;
@@ -406,6 +408,7 @@ mod tests {
             PaneContent::RootAgent {
                 provider: "codex".into(),
                 provider_session_id: Some("same".into()),
+                origin: None,
             },
         )
         .await;

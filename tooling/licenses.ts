@@ -305,16 +305,23 @@ function heifSources(): { libheifJs: string; emscripten: string; sources: Upstre
 const providerLogos = "apps/web/src/assets/provider-logos";
 
 function logoSources(): {
-  package: string;
-  version: string;
-  files: Record<string, { from: string; sha256: string }>;
+  packages: Record<string, { version: string }>;
+  files: Record<string, { package: string; from: string; sha256: string }>;
 } {
   return JSON.parse(readFileSync(join(root, providerLogos, "sources.json"), "utf8"));
 }
 
 /** Every logo must be the recorded copy of its LobeHub Icons file, and every file a recorded one. */
 function checkProviderLogos() {
-  const recorded = logoSources().files;
+  const { packages, files: recorded } = logoSources();
+  for (const [name, entry] of Object.entries(recorded)) {
+    if (!packages[entry.package])
+      problems.push(`sources.json takes ${name} from ${entry.package}, which it does not record`);
+  }
+  for (const name of Object.keys(packages)) {
+    if (!Object.values(recorded).some((entry) => entry.package === name))
+      problems.push(`sources.json records ${name}, which no logo comes from`);
+  }
   const present = readdirSync(join(root, providerLogos)).filter((name) => name !== "sources.json");
   for (const name of present) {
     const entry = recorded[name];
@@ -739,7 +746,9 @@ const assets: Asset[] = [
   },
   {
     name: "LobeHub Icons",
-    version: `${logoSources().package} ${logoSources().version}`,
+    version: Object.entries(logoSources().packages)
+      .map(([name, { version }]) => `${name} ${version}`)
+      .join(", "),
     license: "MIT",
     repository: "https://github.com/lobehub/lobe-icons",
     artifacts: ["Web"],

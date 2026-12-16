@@ -1,9 +1,6 @@
 import { type Child, type MaybeAccessor, read, Show, signal } from "@stoa/view";
 import { text } from "@/i18n/text";
 import { Button } from "@/ui/button";
-import { IconButton } from "@/ui/icon-button";
-import { ArrowRight } from "@/ui/icons";
-import { shortcutLabel, shortcutNames } from "../app-shortcuts";
 import { SIDEBAR_FILTER_KEY } from "../browser-storage";
 import { cn } from "../lib/utils";
 
@@ -32,8 +29,6 @@ export interface SidebarAttention {
   /** The Panes that need the user now, in the order Next attention walks them. */
   unreadQueue: MaybeAccessor<readonly string[]>;
   progressPanes: MaybeAccessor<readonly string[]>;
-  hasNext: MaybeAccessor<boolean>;
-  onNext: () => void;
 }
 
 export const showingProgress = () => activeView() === "progress";
@@ -44,16 +39,14 @@ export function SidebarViews(props: SidebarAttention & { drawer?: boolean }): Ch
   // A segmented choice: the chosen view is the raised sheet on a field track, as the active Tab is
   // on the window.
   const button = cn(
-    // The views may shrink so a long count truncates its label instead of running under Next
-    // attention.
-    "min-w-0 shrink grow gap-1 px-1 font-medium text-muted-foreground aria-pressed:bg-surface aria-pressed:text-foreground aria-pressed:shadow-layer-tab aria-pressed:focus-visible:shadow-focus-ring",
-    props.drawer ? "h-9 min-h-9 text-control" : "h-7 min-h-7 text-meta touch:h-9 touch:min-h-9",
+    "min-w-0 shrink grow gap-1 px-1 text-control font-medium text-muted-foreground aria-pressed:bg-surface aria-pressed:text-foreground aria-pressed:shadow-layer-tab aria-pressed:focus-visible:shadow-focus-ring",
+    props.drawer ? "h-9 min-h-9" : "h-7 min-h-7 touch:h-9 touch:min-h-9",
   );
   return (
     <fieldset
       class={cn(
-        "sidebar-views flex min-w-0 items-center gap-1",
-        props.drawer ? "h-12" : "h-9 touch:h-12",
+        "sidebar-views flex min-w-0 items-center",
+        props.drawer ? "h-11" : "h-9 touch:h-11",
       )}
       aria-label={text("shell.sidebar.workspaces")}
     >
@@ -96,19 +89,6 @@ export function SidebarViews(props: SidebarAttention & { drawer?: boolean }): Ch
           </Show>
         </Button>
       </div>
-      <Show when={props.hasNext}>
-        <IconButton
-          label={shortcutNames.nextAttention}
-          shortcut={shortcutLabel("nextAttention")}
-          // Drawn 28px on touch so the views keep the width their labels need; its reach spans the
-          // gap and the track's inset, and the resize handle keeps the rail's gutter.
-          touch="reach"
-          class="size-6 flex-none text-muted-foreground touch:size-7"
-          onClick={props.onNext}
-        >
-          <ArrowRight />
-        </IconButton>
-      </Show>
     </fieldset>
   );
 }

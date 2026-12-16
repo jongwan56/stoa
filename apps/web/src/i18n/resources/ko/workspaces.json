@@ -55,7 +55,17 @@
     "noOpenTabs": "열린 탭 없음",
     "panesOf": "{{title}}의 패널",
     "paneName": "{{tab}} 탭의 {{position}}번 {{kind}} 패널",
-    "paneNameTitled": "{{tab}} 탭의 {{position}}번 {{kind}} 패널 {{title}}"
+    "paneNameTitled": "{{tab}} 탭의 {{position}}번 {{kind}} 패널 {{title}}",
+    "origin": {
+      "job": "자동화가 연 패널",
+      "jobNamed": "자동화가 연 패널 · {{name}}",
+      "jobShort": "자동화",
+      "agent": "다른 에이전트가 연 패널",
+      "agentNamed": "다른 에이전트가 연 패널 · {{name}}",
+      "agentShort": "에이전트",
+      "assistant": "비서가 연 패널",
+      "assistantShort": "비서"
+    }
   },
   "closed": {
     "title": "최근 닫은 항목",

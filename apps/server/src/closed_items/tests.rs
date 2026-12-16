@@ -41,6 +41,7 @@ async fn apply(pool: &sqlx::SqlitePool, command: MutationCommand) -> MutationId 
                     content: seal_pane(&PaneContent::RootAgent {
                         provider,
                         provider_session_id: Some(provider_session_id),
+                        origin: None,
                     }),
                 }),
             )
@@ -998,6 +999,7 @@ async fn closing_or_clearing_a_root_agent_preserves_its_sealed_cwd_for_reconcili
     let identity = PaneContent::RootAgent {
         provider: "antigravity".into(),
         provider_session_id: Some("agy-session".into()),
+        origin: None,
     };
     replace_fixture_pane(&pool, root, identity.clone()).await;
     let state = app(&pool);

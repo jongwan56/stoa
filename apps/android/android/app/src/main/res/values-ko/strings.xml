@@ -33,16 +33,6 @@
     <string name="servers_invitation_or_address">초대 링크나 https Server 주소를 넣어 주세요.</string>
     <string name="servers_limit_reached">더 등록할 수 없습니다. 쓰지 않는 Server를 먼저 지우세요.</string>
     <string name="servers_unregistered">등록하지 않은 Server입니다.</string>
-    <string name="host_picker_title">Host 전환</string>
-    <string name="host_picker_loading">Host 목록을 불러오는 중…</string>
-    <string name="host_picker_close">닫기</string>
-    <string name="host_picker_reload">목록 다시 불러오기</string>
-    <string name="host_picker_failed">Host 목록을 불러오지 못했습니다.</string>
-    <string name="host_picker_empty">등록된 Host가 없습니다.</string>
-    <string name="host_status_sleeping">절전 중</string>
-    <string name="host_status_reconnecting">재연결 중</string>
-    <string name="host_status_update_required">업데이트 필요</string>
-    <string name="host_status_offline">오프라인</string>
 
     <!-- Notifications -->
     <string name="notification_sealed_fallback">새 알림이 있습니다. 눌러서 확인하세요.</string>

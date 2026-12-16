@@ -2,6 +2,7 @@ import cjkFriendly from "markdown-it-cjk-friendly";
 import MarkdownIt, { type Delimiter, type StateInline, type Token } from "markdown-it-renderer";
 import invariant from "tiny-invariant";
 import { isAbsolutePath } from "./local-file-path";
+import { htmlBreaks } from "./markdown-syntax";
 
 /** The Markdown elements the parser produces, which the Agent Pane's renderer draws. */
 export type NodeType =
@@ -71,7 +72,9 @@ const SINGLE_TILDE = 0x1007e;
 // The npm alias isolates v15 from the Host's v10. The plugin supports v15, but its
 // declaration resolves the legacy peer's @types/markdown-it through that alias.
 const configureCjk = cjkFriendly as unknown as (md: InstanceType<typeof MarkdownIt>) => void;
-const parser = new MarkdownIt({ html: false, linkify: true, typographer: false }).use(configureCjk);
+const parser = new MarkdownIt({ html: false, linkify: true, typographer: false })
+  .use(configureCjk)
+  .use(htmlBreaks);
 // the Host resolves file links itself and preserves their authored spelling.
 const validateLink = parser.validateLink.bind(parser);
 parser.validateLink = (url) => /^file:/i.test(url) || validateLink(url);

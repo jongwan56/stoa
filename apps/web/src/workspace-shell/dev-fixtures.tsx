@@ -588,9 +588,13 @@ function navigationFixtureSnapshot(
   // Stoa ends with an answer the user has read and handled.
   const handledTabId = fixtureId(11);
   type FixturePane = Tab["panes"][string];
-  const agent = (id: string, provider = "codex"): FixturePane => ({
+  const agent = (
+    id: string,
+    provider = "codex",
+    origin?: Extract<FixturePane["content"], { type: "rootAgent" }>["origin"],
+  ): FixturePane => ({
     id,
-    content: { type: "rootAgent", provider },
+    content: { type: "rootAgent", provider, ...(origin ? { origin } : {}) },
   });
   const terminal = (id: string): FixturePane => ({ id, content: { type: "terminal" } });
   const git = (id: string): FixturePane => ({ id, content: { type: "git", path: "~/stoa" } });
@@ -625,7 +629,9 @@ function navigationFixtureSnapshot(
       split("horizontal", leaf(a1), split("vertical", leaf(t1), leaf(g1))),
       [agent(a1), terminal(t1), git(g1)],
     ),
-    tabFixture(1, workspaceIds[0], "브라우저 QA", leaf(a2), [agent(a2, "claude")]),
+    tabFixture(1, workspaceIds[0], "브라우저 QA", leaf(a2), [
+      agent(a2, "claude", withJobs ? { type: "agent", paneId: a1 } : undefined),
+    ]),
     tabFixture(2, workspaceIds[0], "Terminal", leaf(t2), [terminal(t2)]),
     tabFixture(
       3,
@@ -634,7 +640,7 @@ function navigationFixtureSnapshot(
       split("horizontal", leaf(a3), split("horizontal", leaf(a4), leaf(subagentId))),
       [
         agent(a3),
-        agent(a4, "grok"),
+        agent(a4, "grok", withJobs ? { type: "assistant" } : undefined),
         {
           id: subagentId,
           content: {
@@ -647,7 +653,13 @@ function navigationFixtureSnapshot(
       ],
     ),
     tabFixture(4, workspaceIds[1], "문서 정리", split("vertical", leaf(a5), leaf(t3)), [
-      agent(a5),
+      agent(
+        a5,
+        "codex",
+        withJobs
+          ? { type: "job", jobId: "fixture-job-daily", jobName: "매일 아침 리포트" }
+          : undefined,
+      ),
       terminal(t3),
     ]),
     tabFixture(5, workspaceIds[1], "Git", leaf(g2), [git(g2)]),

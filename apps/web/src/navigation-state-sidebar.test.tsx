@@ -439,7 +439,7 @@ test("desktop sidebar lists every Tab and Pane, idle Agents included, with each 
   );
   expect(tabTarget.parentElement?.getAttribute("data-tree-surface")).toBe("rail");
   expect(tabTarget.classList.contains("h-(--tree-row-height)")).toBe(true);
-  expect(tabTarget.className).toContain("text-meta");
+  expect(tabTarget.className).toContain("text-control");
   const paneTarget = required(
     workspace.querySelector<HTMLButtonElement>(
       '[aria-label="Tab 1 탭의 2번 Codex 패널 열기, 실행 중"]',
@@ -819,4 +819,137 @@ test("plus creates an automatically named workspace with its first terminal on t
     "text-muted-foreground hover:bg-interactive-hover hover:text-foreground",
   );
   expect(terminalAction.className).not.toContain("--terminal");
+});
+
+test("sidebar Pane rows mark automation, agent and Assistant origins in tree and In progress views", async () => {
+  const control = controlSocket();
+  await act(async () =>
+    control.receive({
+      type: "changeBatch",
+      batch: {
+        sequence: 2,
+        changes: [
+          {
+            operation: "replace",
+            aggregate: { type: "tab", id: "t1" },
+            revision: 1,
+            value: {
+              type: "tab",
+              value: {
+                id: "t1",
+                workspaceId: "w1",
+                name: "Tab 1",
+                revision: 1,
+                layout: {
+                  type: "split",
+                  axis: "horizontal",
+                  ratio: 5000,
+                  first: { type: "leaf", paneId: "p1" },
+                  second: {
+                    type: "split",
+                    axis: "vertical",
+                    ratio: 5000,
+                    first: { type: "leaf", paneId: "p4" },
+                    second: {
+                      type: "split",
+                      axis: "vertical",
+                      ratio: 5000,
+                      first: { type: "leaf", paneId: "p5" },
+                      second: { type: "leaf", paneId: "p6" },
+                    },
+                  },
+                },
+                panes: {
+                  p1: {
+                    id: "p1",
+                    content: { type: "rootAgent", provider: "codex", providerSessionId: "s1" },
+                  },
+                  p4: {
+                    id: "p4",
+                    content: {
+                      type: "rootAgent",
+                      provider: "claude",
+                      providerSessionId: "s4",
+                      origin: { type: "job", jobId: "job-daily", jobName: "매일 아침 리포트" },
+                    },
+                  },
+                  p5: {
+                    id: "p5",
+                    content: {
+                      type: "rootAgent",
+                      provider: "codex",
+                      providerSessionId: "s5",
+                      origin: { type: "agent", paneId: "p1" },
+                    },
+                  },
+                  p6: {
+                    id: "p6",
+                    content: {
+                      type: "rootAgent",
+                      provider: "codex",
+                      providerSessionId: "s6",
+                      origin: { type: "assistant" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
+    }),
+  );
+  await act(async () =>
+    control.receive({
+      type: "agentStatuses",
+      statuses: [
+        { paneId: "p1", state: "idle" },
+        { paneId: "p4", state: "completed" },
+        { paneId: "p5", state: "running" },
+        { paneId: "p6", state: "idle" },
+      ],
+    }),
+  );
+
+  const manualRow = required(container.querySelector<HTMLElement>('[data-pane-row-id="p1"]'));
+  expect(manualRow.querySelector('[data-slot="pane-origin"]')).toBeNull();
+
+  const jobRow = required(container.querySelector<HTMLElement>('[data-pane-row-id="p4"]'));
+  expect(jobRow.querySelector('[data-slot="pane-origin"]')?.getAttribute("data-origin")).toBe(
+    "job",
+  );
+  expect(jobRow.querySelector("button")?.getAttribute("aria-label")).toContain(
+    "자동화가 연 패널 · 매일 아침 리포트",
+  );
+
+  const agentRow = required(container.querySelector<HTMLElement>('[data-pane-row-id="p5"]'));
+  expect(agentRow.querySelector('[data-slot="pane-origin"]')?.getAttribute("data-origin")).toBe(
+    "agent",
+  );
+  expect(agentRow.querySelector("button")?.getAttribute("aria-label")).toContain(
+    "다른 에이전트가 연 패널 · Codex",
+  );
+
+  const assistantRow = required(container.querySelector<HTMLElement>('[data-pane-row-id="p6"]'));
+  expect(assistantRow.querySelector('[data-slot="pane-origin"]')?.getAttribute("data-origin")).toBe(
+    "assistant",
+  );
+  expect(assistantRow.querySelector("button")?.getAttribute("aria-label")).toContain(
+    "비서가 연 패널",
+  );
+
+  // Switch to In progress view and verify origin captions appear in the metadata line.
+  const progressTab = required(
+    container.querySelector<HTMLButtonElement>('button[aria-label^="진행 중"]'),
+  );
+  await act(async () => progressTab.click());
+  await settle();
+
+  const progressList = required(container.querySelector('[data-slot="sidebar-progress"]'));
+  const progressJob = required(progressList.querySelector('[data-pane-row-id="p4"]'));
+  expect(progressJob.querySelector('[data-slot="pane-origin"]')?.textContent).toBe(
+    "매일 아침 리포트",
+  );
+  const progressAgent = required(progressList.querySelector('[data-pane-row-id="p5"]'));
+  expect(progressAgent.querySelector('[data-slot="pane-origin"]')?.textContent).toBe("Codex");
 });

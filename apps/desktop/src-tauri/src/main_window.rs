@@ -6,6 +6,21 @@ use tauri::{AppHandle, Manager, Theme, WebviewUrl, WebviewWindow, window::Color}
 
 pub const LABEL: &str = "main";
 
+/// Main and hidden catalog WebViews share the app profile. WebView2 requires the
+/// same environment settings (including the scrollbar style) for this entire profile.
+pub fn builder<'a>(
+    app: &'a AppHandle,
+    label: &str,
+    url: WebviewUrl,
+) -> tauri::WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    let builder = tauri::WebviewWindowBuilder::new(app, label, url);
+    #[cfg(windows)]
+    let builder = builder
+        .scroll_bar_style(tauri::webview::ScrollBarStyle::FluentOverlay)
+        .general_autofill_enabled(false);
+    builder
+}
+
 /// The bundled start page (`apps/desktop/start`) with a query from
 /// [`crate::launcher::server_query`]. With a Server it paints the shell color, checks that the
 /// Server answers and replaces itself with it, or shows an offline state that retries; without one

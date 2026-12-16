@@ -174,6 +174,8 @@ pub struct AgentPaneInventory {
     pub parent_pane_id: Option<PaneId>,
     /// Working directory retained for a restored Root Agent when its Daemon has no local record.
     pub cwd: Option<String>,
+    /// How this Root Agent Pane was opened when it was not started directly by the user.
+    pub origin: Option<stoa_domain::PaneOrigin>,
 }
 
 pub struct AgentManager {
@@ -711,6 +713,7 @@ pub(crate) mod tests {
                 PaneContent::RootAgent {
                     provider: "codex".into(),
                     provider_session_id: None,
+                    origin: None,
                 },
             ),
             (projection, subagent(root)),

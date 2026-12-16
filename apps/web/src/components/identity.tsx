@@ -241,21 +241,29 @@ export function IdentityLabel(props: {
   description?: boolean;
   /** Formats the label while keeping the full title in its Hint. */
   formatTitle?: (title: string) => string;
+  /** Optional extra line appended to the Hint (for example, what opened the Pane). */
+  hintSuffix?: MaybeAccessor<string | null | undefined>;
 }): Child {
   const store = identities();
   const identity = () => store.values()[read(props.id)];
   const title = () => shownTitle(identity()) || read(props.fallback);
   const description = () => identity()?.description || "";
+  const suffix = () => read(props.hintSuffix) || "";
   return (
     <Hint
       text={
-        props.formatTitle ? (
-          <span class="whitespace-pre-line">
-            {() => [title(), description()].filter(Boolean).join("\n")}
-          </span>
-        ) : (
-          description
-        )
+        props.formatTitle || props.hintSuffix !== undefined
+          ? () => {
+              const lines = [props.formatTitle ? title() : "", description(), suffix()].filter(
+                Boolean,
+              );
+              return lines.length > 0 ? (
+                <span class="whitespace-pre-line">{lines.join("\n")}</span>
+              ) : (
+                ""
+              );
+            }
+          : description
       }
     >
       {(trigger) => (

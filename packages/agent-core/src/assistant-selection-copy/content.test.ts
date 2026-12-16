@@ -469,6 +469,23 @@ describe("semantic HTML from the Web renderer", () => {
     expect(content?.plainText).toContain("4. File number four");
   });
 
+  test("a line break in a table cell copies as <br>, keeping the row on one line", () => {
+    const table = node(
+      "table",
+      {},
+      node("thead", {}, node("tr", {}, node("th", {}, "a"), node("th", {}, "b"))),
+      node(
+        "tbody",
+        {},
+        node("tr", {}, node("td", {}, "one", node("br", {}), "two"), node("td", {}, "2")),
+      ),
+    );
+    mount(message(table));
+    const content = contentOf(table);
+    expect(content?.plainText).toBe("| a | b |\n| --- | --- |\n| one<br>two | 2 |");
+    expect(content?.html).toMatch(/<td>one<br>\s*two<\/td>/);
+  });
+
   test("a selection inside semantic inline code preserves special characters literally", () => {
     const view = mount(message(node("p", {}, "Run ", node("code", {}, "resolve_file"), " next")));
     expect(plain(view, "resolve_file", "resolve_file")).toBe("resolve_file");

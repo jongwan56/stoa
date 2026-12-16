@@ -149,6 +149,10 @@ type: "git"
 type: "terminal"
 [k: string]: unknown
 } | {
+/**
+ * Present when opened by a Host job, another Agent Pane or Stoa's Assistant.
+ */
+origin?: (PaneOrigin | null)
 provider: string
 /**
  * Starts with [`PENDING_PROVIDER_SESSION_PREFIX`] until the provider allocates its own.
@@ -161,6 +165,22 @@ parentPaneId: string
 provider: string
 providerSubagentId: string
 type: "subagentProjection"
+[k: string]: unknown
+})
+/**
+ * How a Root Agent Pane was opened when it was not started directly by the user.
+ */
+export type PaneOrigin = ({
+jobId: string
+jobName?: (string | null)
+type: "job"
+[k: string]: unknown
+} | {
+paneId: string
+type: "agent"
+[k: string]: unknown
+} | {
+type: "assistant"
 [k: string]: unknown
 })
 export type AgentTurnState = ("idle" | "running" | "completed" | "failed" | "interrupted" | "recovering" | "unavailable")

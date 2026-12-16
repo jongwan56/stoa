@@ -52,6 +52,7 @@ impl AgentManager {
                 Ok(stoa_domain::PaneContent::RootAgent {
                     provider,
                     provider_session_id: Some(session_id),
+                    ..
                 }) => Some(stoa_protocol::AgentSessionRef {
                     provider,
                     session_id,

@@ -1192,6 +1192,7 @@ done
                     provider: "codex".into(),
                     provider_session_id: "thread".into(),
                     cwd: Some(agent.state_dir.to_string_lossy().into_owned()),
+                    origin: None,
                 }],
                 &HashSet::new(),
             )

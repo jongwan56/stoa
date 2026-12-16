@@ -79,7 +79,7 @@ mod platform {
     use stoa_protocol::{
         TERMINAL_HEADER_LEN, TERMINAL_MAX_PAYLOAD, TerminalFrame, TerminalFrameKind,
     };
-    use tauri::{Manager, State, WebviewWindow, WebviewWindowBuilder, ipc::Channel};
+    use tauri::{Manager, State, WebviewWindow, ipc::Channel};
     use tokio::{
         io::{AsyncReadExt, AsyncWriteExt},
         sync::{Mutex, mpsc},
@@ -566,8 +566,8 @@ mod platform {
                 let window_state = crate::window_state::WindowState::load(app.handle());
                 let saved = window_state.saved();
                 app.manage(window_state);
-                let window = WebviewWindowBuilder::new(
-                    app,
+                let window = crate::main_window::builder(
+                    app.handle(),
                     crate::main_window::LABEL,
                     crate::main_window::start_url(&initial_query),
                 )
@@ -599,6 +599,7 @@ mod platform {
                     )
                     .on_page_load(|window, payload| {
                         if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
+                            crate::daemon_picker::dismiss();
                             crate::browser_pane::close_all();
                             window
                                 .app_handle()
@@ -643,11 +644,10 @@ mod platform {
                     .min_inner_size(500.0, 480.0)
                     .decorations(false)
                     .shadow(true)
-                    .scroll_bar_style(tauri::webview::ScrollBarStyle::FluentOverlay)
-                    .general_autofill_enabled(false)
                     .initialization_script(crate::diagnostics::browser_script())
                     .on_page_load(|window, payload| {
                         if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
+                            crate::daemon_picker::dismiss();
                             crate::browser_pane::close_all();
                             window
                                 .app_handle()
@@ -753,11 +753,15 @@ mod platform {
                 let tracked = window.clone();
                 window.on_window_event(move |event| match event {
                     tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) => {
+                        if matches!(event, tauri::WindowEvent::Resized(_)) {
+                            crate::daemon_picker::dismiss();
+                        }
                         tracked
                             .state::<crate::window_state::WindowState>()
                             .observe(&tracked);
                     }
                     tauri::WindowEvent::CloseRequested { api, .. } => {
+                        crate::daemon_picker::dismiss();
                         let state = tracked.state::<crate::window_state::WindowState>();
                         state.observe(&tracked);
                         state.save();
@@ -831,8 +835,6 @@ mod platform {
                 crate::launcher::invitation_confirmed,
                 crate::daemon_picker::daemon_picker_open,
                 crate::daemon_picker::daemon_catalog_submit,
-                crate::daemon_picker::daemon_picker_list,
-                crate::daemon_picker::daemon_picker_select,
                 crate::webview_metrics::webview_process_metrics,
                 crate::system_activity::system_idle_ms,
                 crate::app_update::app_update_check,

@@ -133,7 +133,7 @@ sockets, clipboard reads, or opening of arbitrary URLs.
   and theme the window.
 - The bundled start page gets `servers_list`, `server_add`, `server_remove` and `server_open` from the
   `start-servers` capability, and on macOS window dragging and double-click zoom from the `start-page`
-  capability. The bundled Daemon picker window gets its own `daemon-picker` capability.
+  capability. The Host menu runs in a child WebView with no Tauri commands.
 - Commands that reach this computer (`terminal_open`, `agent_open`, `host_file_open`, `host_media_open`, `host_media_read`, `host_media_close`) work only when
   the calling page has the same origin as `server_url` in this computer's Daemon `config.json`.
   Another Server's pages cannot reach this computer's Daemon or files directly.
@@ -145,10 +145,18 @@ sockets, clipboard reads, or opening of arbitrary URLs.
 
 ## Daemon picker
 
-- In an installed app with more than one registered Server, the Web's Host switcher opens a native
-  picker: a dedicated window from the bundled `daemon-picker.html` on Desktop, an app dialog on
-  Android.
-- On macOS, `⌘W` and `⇧⌘W` close the picker window while it has focus.
+- With one registered Server the Web shows a dropdown when there are multiple Hosts.
+  With multiple registered Servers,
+  Desktop and Android display the same bundled [Host menu](../../apps/desktop/start/daemon-picker.html)
+  in a transparent child WebView over the workspace. Opening it keeps the main window and page in
+  place. Clicking outside, Escape, Android Back, resizing or navigating away dismisses the menu.
+  On macOS, `⌘W` and `⇧⌘W` dismiss it too.
+- The Web passes the trigger's position as fractions of the viewport, the language and theme in
+  `anchor`. For Servers using the original `sealedDaemonPickerV1` request without `anchor`, the
+  menu opens at the lower left in the system language and theme. Older apps ignore the extra field.
+- Only the bundled menu can send load, close and selection messages. Selection is an index into
+  the app's in-memory list. On Windows the main and hidden Server WebViews share WebView2 environment
+  options and storage. The menu has a separate profile.
 - The current page passes the Hosts the Web has open (name, ID and connection state) through the
   bridge. Each other registered Server's list is opened in a hidden WebView restricted to that origin,
   with that origin's key. Each WebView passes only its own list to the picker, and no origin's list is
@@ -164,7 +172,7 @@ sockets, clipboard reads, or opening of arbitrary URLs.
 
 ### Window
 
-- The window has one webview, `main`. It opens the bundled [start page](#start-page) first; if a
+- The window has one Tauri WebView, `main`. It opens the bundled [start page](#start-page) first; if a
   Server was opened last, that page `location.replace()`s to the Server's origin to load the hosted
   Web, leaving no history entry to go back to. Otherwise the start page shows the Server list.
 - The WebView sits inside the window content view that wry creates, so keys WebKit does not handle go

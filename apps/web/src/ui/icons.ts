@@ -58,6 +58,7 @@ import {
   Copy as CopyNode,
   CopyPlus as CopyPlusNode,
   CornerDownLeft as CornerDownLeftNode,
+  CornerDownRight as CornerDownRightNode,
   CornerUpLeft as CornerUpLeftNode,
   Cpu as CpuNode,
   Crop as CropNode,
@@ -267,6 +268,7 @@ export const Crop = icon("lucide lucide-crop", CropNode);
 export const Copy = icon("lucide lucide-copy", CopyNode);
 export const CopyPlus = icon("lucide lucide-copy-plus", CopyPlusNode);
 export const CornerDownLeft = icon("lucide lucide-corner-down-left", CornerDownLeftNode);
+export const CornerDownRight = icon("lucide lucide-corner-down-right", CornerDownRightNode);
 export const CornerUpLeft = icon("lucide lucide-corner-up-left", CornerUpLeftNode);
 export const Cpu = icon("lucide lucide-cpu", CpuNode);
 export const Database = icon("lucide lucide-database", DatabaseNode);

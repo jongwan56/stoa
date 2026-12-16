@@ -1,14 +1,14 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Stoa",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "identifier": "dev.jongwan.stoa",
   "build": {
     "frontendDist": "../start"
   },
   "app": {
     "security": {
-      "capabilities": ["start-page", "start-servers", "daemon-picker"]
+      "capabilities": ["start-page", "start-servers"]
     }
   },
   "plugins": {

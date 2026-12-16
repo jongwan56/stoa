@@ -1,4 +1,4 @@
-import type { PaneContent } from "../generated/v3-bootstrap.schema";
+import type { PaneContent, PaneOrigin } from "../generated/v3-bootstrap.schema";
 import { isHtmlBrowserTarget } from "../html-file-target";
 import { text as localized } from "../i18n/text";
 import { paneIdsInLayout } from "../pane-layout";
@@ -86,13 +86,14 @@ export async function sealPaneContent(
     case "rootAgent": {
       const provider = checkedProvider(pane.provider);
       const providerSessionId = pane.providerSessionId ?? null;
+      const origin = checkedPaneOrigin(pane.origin);
       const sessionTag =
         providerSessionId && !providerSessionId.startsWith(pendingSessionPrefix)
           ? await tag("tag.session", utf8(provider), utf8(providerSessionId))
           : null;
       return stored(
         { type: "rootAgent", sessionBound: sessionTag !== null },
-        { provider, providerSessionId },
+        { provider, providerSessionId, ...(origin ? { origin } : {}) },
         { sessionTag },
       );
     }
@@ -170,6 +171,39 @@ function checkedPath(path: string) {
   return path;
 }
 
+function checkedPaneOrigin(raw: unknown): PaneOrigin | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== "object" || Array.isArray(raw))
+    throw new Error(localized("keys.stored.sealInvalid"));
+  const value = raw as Record<string, unknown>;
+  const checkedText = (item: unknown, limit: number) => {
+    if (
+      typeof item !== "string" ||
+      item.trim().length === 0 ||
+      utf8(item).length > limit ||
+      controlCharacter.test(item)
+    )
+      throw new Error(localized("keys.stored.sealInvalid"));
+    return item;
+  };
+  switch (value.type) {
+    case "job": {
+      const jobId = checkedText(value.jobId, 512);
+      const jobName =
+        value.jobName === undefined || value.jobName === null
+          ? undefined
+          : checkedText(value.jobName, 512);
+      return jobName ? { type: "job", jobId, jobName } : { type: "job", jobId };
+    }
+    case "agent":
+      return { type: "agent", paneId: checkedText(value.paneId, 128) };
+    case "assistant":
+      return { type: "assistant" };
+    default:
+      throw new Error(localized("keys.stored.sealInvalid"));
+  }
+}
+
 export async function openPaneContent(
   daemonId: string,
   keys: KeyForGeneration,
@@ -210,12 +244,15 @@ async function openPane(
         cwd: text("cwd"),
         target: fields.target,
       };
-    case "rootAgent":
+    case "rootAgent": {
+      const origin = checkedPaneOrigin(fields.origin);
       return {
         type: "rootAgent",
         provider: text("provider"),
         providerSessionId: fields.providerSessionId === null ? null : text("providerSessionId"),
+        ...(origin ? { origin } : {}),
       };
+    }
     case "subagentProjection":
       return {
         ...structure,

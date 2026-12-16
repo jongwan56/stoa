@@ -266,6 +266,7 @@ async fn a_daemon_opens_one_fork_pane_per_operation_for_its_own_root_agent() {
         PaneContent::RootAgent {
             provider: "codex".into(),
             provider_session_id: Some("native-source".into()),
+            origin: None,
         },
     )
     .await;
@@ -733,6 +734,7 @@ async fn a_daemon_lists_its_layout_opens_root_agents_at_each_placement_and_close
                         == PaneContent::RootAgent {
                             provider: "codex".into(),
                             provider_session_id: Some("thread-new-ws".into()),
+                            origin: None,
                         }
                 })
         })
@@ -1161,6 +1163,7 @@ fn agent_content(provider: &str, session: &str) -> stoa_protocol::StoredPaneCont
     seal_pane(&PaneContent::RootAgent {
         provider: provider.into(),
         provider_session_id: Some(session.into()),
+        origin: None,
     })
 }
 

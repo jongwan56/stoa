@@ -87,7 +87,7 @@
   --elevation-button: 0 1px 2px #18181b29, inset 0 1px 0 #ffffff1f;
   --elevation-control: inset 0 0 0 1px #18181b1a, 0 1px 2px #18181b0d;
   /* Desktop controls are compact 8px rounded rectangles at 13px; compact and touch screens get
-     pill-shaped, touch-sized controls at 15px, the way their platforms draw them. */
+     pill-shaped, touch-sized controls at 14px, matching reading text and staying under titles. */
   --control-radius: 0.5rem;
   --control-text-size: 0.8125rem;
   --control-text-leading: 1.125rem;
@@ -118,8 +118,8 @@
 @media (width < 1024px), (pointer: coarse) {
   :root {
     --control-radius: 9999px;
-    --control-text-size: 0.9375rem;
-    --control-text-leading: 1.375rem;
+    --control-text-size: 0.875rem;
+    --control-text-leading: 1.25rem;
   }
 }
 :root[data-theme="dark"],
@@ -773,14 +773,20 @@ html:not([data-client="desktop"], [data-client="android"]) :where(:not([data-age
    instead of cutting them off against the fixed rows (trackScrollEdges), as Vercel's, shadcn/ui's and
    Linear's sidebars do. At rest, with nothing hidden, it draws no fade. */
 .scroll-edges {
+  --scroll-fade-top: 20px;
+  --scroll-fade-bottom: 32px;
   --scroll-fade-start: 0px;
   --scroll-fade-end: 0px;
 }
 .scroll-edges[data-scroll-start] {
-  --scroll-fade-start: 20px;
+  --scroll-fade-start: var(--scroll-fade-top);
 }
 .scroll-edges[data-scroll-end] {
-  --scroll-fade-end: 32px;
+  --scroll-fade-end: var(--scroll-fade-bottom);
+}
+/* What the Workspace tree scrolls into view clears those fades. */
+.scroll-edges :is(.workspace-row, .tree-target) {
+  scroll-margin-block: var(--scroll-fade-top) var(--scroll-fade-bottom);
 }
 .scroll-edges:is([data-scroll-start], [data-scroll-end]) {
   mask-image: linear-gradient(

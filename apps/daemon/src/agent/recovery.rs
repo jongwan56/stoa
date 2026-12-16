@@ -317,10 +317,14 @@ impl AgentManager {
                 .lock()
                 .await
                 .get(&pane_id)
-                .map(|runtime| runtime.thread_id.clone())
-                .filter(|id| !id.starts_with(PENDING_PROVIDER_SESSION_PREFIX));
-            if let Some(session_id) = native {
-                self.report_native_session(pane_id, provider, session_id);
+                .filter(|runtime| {
+                    !runtime
+                        .thread_id
+                        .starts_with(PENDING_PROVIDER_SESSION_PREFIX)
+                })
+                .map(|runtime| (runtime.thread_id.clone(), runtime.origin.clone()));
+            if let Some((session_id, origin)) = native {
+                self.report_native_session(pane_id, provider, session_id, origin);
             }
         }
         self.close_orphaned_host_sessions(wanted).await;
@@ -406,6 +410,7 @@ impl AgentManager {
                     provider: runtime.metadata.provider.clone(),
                     provider_session_id: runtime.thread_id.clone(),
                     cwd: runtime.cwd.clone(),
+                    origin: runtime.origin.clone(),
                 },
                 runtime.recovery_status(),
                 runtime.recovery_block.clone(),
@@ -595,6 +600,9 @@ impl AgentManager {
             if runtime.cwd.is_none() {
                 runtime.cwd = inventory_cwd;
             }
+            if runtime.origin.is_none() && agent.origin.is_some() {
+                runtime.origin = agent.origin.clone();
+            }
             if !runtime.host_update_required && !runtime.history_unavailable() {
                 runtime.state = AgentTurnState::Recovering;
                 runtime.recovery_pending = true;
@@ -609,11 +617,15 @@ impl AgentManager {
             true,
         )
         .await;
-        if let Some(cwd) = inventory_cwd
-            && let Some(runtime) = self.runtimes.lock().await.get_mut(&agent.pane_id)
-            && runtime.cwd.is_none()
-        {
-            runtime.cwd = Some(cwd);
+        if let Some(runtime) = self.runtimes.lock().await.get_mut(&agent.pane_id) {
+            if let Some(cwd) = inventory_cwd
+                && runtime.cwd.is_none()
+            {
+                runtime.cwd = Some(cwd);
+            }
+            if runtime.origin.is_none() && agent.origin.is_some() {
+                runtime.origin = agent.origin.clone();
+            }
         }
     }
 }
@@ -1108,6 +1120,7 @@ pub(crate) mod tests {
                         provider: "codex".into(),
                         provider_session_id: "thread".into(),
                         cwd: None,
+                        origin: None,
                     }],
                     &HashSet::new(),
                 ),
@@ -1279,6 +1292,7 @@ pub(crate) mod tests {
             provider: "codex".into(),
             provider_session_id: "thread".into(),
             cwd: Some(cwd.to_string_lossy().into_owned()),
+            origin: None,
         };
 
         for path in ["before inventory", "client attach", "background"] {
@@ -1359,6 +1373,7 @@ pub(crate) mod tests {
                     provider: "codex".into(),
                     provider_session_id: "thread".into(),
                     cwd: None,
+                    origin: None,
                 }],
                 &HashSet::new(),
             )
@@ -1428,6 +1443,7 @@ pub(crate) mod tests {
             provider: "antigravity".into(),
             provider_session_id: "thread".into(),
             cwd: Some(fixture.root.join("project").to_string_lossy().into_owned()),
+            origin: None,
         }];
         fixture
             .manager
@@ -1553,6 +1569,7 @@ pub(crate) mod tests {
             provider: "claude".into(),
             provider_session_id: session_id.clone(),
             cwd: Some(cwd.to_string_lossy().into_owned()),
+            origin: None,
         }];
         db::save_agent_runtime_preferences(
             &fixture.manager.pool,
@@ -1702,6 +1719,7 @@ pub(crate) mod tests {
             provider: "claude".into(),
             provider_session_id: Uuid::now_v7().to_string(),
             cwd: Some(cwd.to_string_lossy().into_owned()),
+            origin: None,
         };
         let native_only = AgentPaneInventory {
             pane_id: PaneId::new(),
@@ -1825,6 +1843,7 @@ done
                         provider: provider.into(),
                         provider_session_id: native_id.into(),
                         cwd: None,
+                        origin: None,
                     }],
                     &HashSet::new(),
                 )
@@ -1945,6 +1964,7 @@ done
                 provider: provider.into(),
                 provider_session_id: "outdated-inventory-id".into(),
                 cwd: None,
+                origin: None,
             });
             outcomes.push((pane, session_id, block));
         }
@@ -2000,6 +2020,7 @@ done
                 provider: "copilot".into(),
                 provider_session_id: "saved-session".into(),
                 cwd: Some(root.to_string_lossy().into_owned()),
+                origin: None,
             };
             let requests = Arc::new(std::sync::Mutex::new(Vec::new()));
             let host = host_dropping_open_replies(&root, requests.clone(), crash_on_open);
@@ -2090,6 +2111,7 @@ done
             provider: "codex".into(),
             provider_session_id: name.into(),
             cwd: Some(fixture.root.join("project").to_string_lossy().into_owned()),
+            origin: None,
         };
         let live = (0..4)
             .map(|idx| inventory(&format!("live-{idx}")))
@@ -2448,6 +2470,7 @@ done
             provider: "codex".into(),
             provider_session_id: "thread-old".into(),
             cwd: None,
+            origin: None,
         }];
         manager.reconcile(inventory, &HashSet::new()).await;
 
@@ -2609,6 +2632,7 @@ done
                     provider: "antigravity".into(),
                     provider_session_id: "agy-conversation".into(),
                     cwd: Some(cwd.to_string_lossy().into_owned()),
+                    origin: None,
                 }],
                 &HashSet::new(),
             )
@@ -2669,6 +2693,7 @@ done
                     provider: "antigravity".into(),
                     provider_session_id: "agy-without-cwd".into(),
                     cwd: None,
+                    origin: None,
                 }],
                 &HashSet::new(),
             ),
@@ -2736,6 +2761,7 @@ done
             provider: "antigravity".into(),
             provider_session_id: Uuid::now_v7().to_string(),
             cwd,
+            origin: None,
         })
         .collect::<Vec<_>>();
         manager.reconcile(inventory.clone(), &HashSet::new()).await;

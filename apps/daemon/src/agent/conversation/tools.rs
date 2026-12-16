@@ -536,24 +536,21 @@ impl AgentManager {
             None => LocalPaneOpenPlacement::Auto,
         };
         let opened = self
-            .cli_pane_open(
-                None,
-                LocalPaneOpenRequest {
-                    operation_id: Uuid::now_v7(),
-                    terminal_pane_id: None,
-                    provider: args.agent.clone(),
-                    cwd: cwd.clone(),
-                    resume_session_id: None,
-                    placement,
-                    settings: LocalPaneSettings::default(),
-                    notifications: None,
-                    prompt: prompt.clone(),
-                    images: Vec::new(),
-                    wait: false,
-                    timeout_secs: None,
-                    env: None,
-                },
-            )
+            .open_assistant_pane(LocalPaneOpenRequest {
+                operation_id: Uuid::now_v7(),
+                terminal_pane_id: None,
+                provider: args.agent.clone(),
+                cwd: cwd.clone(),
+                resume_session_id: None,
+                placement,
+                settings: LocalPaneSettings::default(),
+                notifications: None,
+                prompt: prompt.clone(),
+                images: Vec::new(),
+                wait: false,
+                timeout_secs: None,
+                env: None,
+            })
             .await
             .map_err(|error| error.to_string())?;
         let text = match &prompt {

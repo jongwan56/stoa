@@ -144,12 +144,9 @@ pub fn install(app: &tauri::App) -> tauri::Result<()> {
     help_menu.set_as_help_menu_for_nsapp()?;
     app.on_menu_event(|app, event| {
         let id = event.id().as_ref();
-        if let Some(picker) = app
-            .get_webview_window(crate::daemon_picker::LABEL)
-            .filter(|picker| picker.is_focused().unwrap_or(false))
-        {
+        if crate::daemon_picker::is_open() {
             if id == CLOSE_WINDOW || id == CLOSE_PANE.0 {
-                let _ = picker.close();
+                crate::daemon_picker::dismiss();
             }
             return;
         }

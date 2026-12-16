@@ -221,6 +221,7 @@ mod tests {
         PaneContent::RootAgent {
             provider: "codex".into(),
             provider_session_id: session.map(Into::into),
+            origin: None,
         }
     }
 

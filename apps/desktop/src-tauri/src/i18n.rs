@@ -90,7 +90,6 @@ texts! {
     MenuHelp => "Help", "도움말";
 
     // The Host picker window.
-    SwitchHost => "Switch Host", "Host 전환";
 
     // Browser Panes.
     PopupNeedsExternalBrowser =>

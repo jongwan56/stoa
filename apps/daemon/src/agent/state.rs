@@ -18,6 +18,7 @@ pub(super) struct AgentRuntime {
     pub(super) provider_sequence: u64,
     pub(super) provider: String,
     pub(super) thread_id: String,
+    pub(super) origin: Option<stoa_domain::PaneOrigin>,
     pub(super) epoch: Uuid,
     pub(super) sequence: u64,
     pub(super) state: AgentTurnState,
@@ -641,6 +642,7 @@ impl AgentManager {
             provider_sequence: 0,
             provider: provider.clone(),
             thread_id: thread_id.clone(),
+            origin: None,
             epoch: Uuid::now_v7(),
             sequence: 0,
             state: if recovering {

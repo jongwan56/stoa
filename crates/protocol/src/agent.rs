@@ -816,6 +816,9 @@ pub struct DaemonRootAgentPaneOpenRequest {
     /// Notification delivery mode to set on the opened (or explicitly resumed) Root Agent Pane.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notifications: Option<AgentNotificationMode>,
+    /// How this Root Agent Pane was opened when it was not started directly by the user.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<stoa_domain::PaneOrigin>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]

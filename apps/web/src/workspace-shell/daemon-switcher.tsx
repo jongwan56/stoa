@@ -87,6 +87,18 @@ export function DaemonSwitcher(props: DaemonSelection & { drawer?: boolean }): C
   onCleanup(() => {
     cancelled = true;
   });
+  const expanded = signal(false);
+  const showPicker = async (button: HTMLElement) => {
+    if (expanded.peek()) return;
+    expanded.set(true);
+    try {
+      await openNativeDaemonPicker(daemon()?.id ?? null, read(props.daemons), button);
+    } catch (reason) {
+      props.onError(reason);
+    } finally {
+      expanded.set(false);
+    }
+  };
   const connection = () => read(props.connection);
   const daemon = () => read(props.daemon);
   const name = () => daemon()?.name ?? text("shell.host.none");
@@ -105,7 +117,8 @@ export function DaemonSwitcher(props: DaemonSelection & { drawer?: boolean }): C
   const selection = computed(() => orderedDaemons(read(props.daemons), read(props.localId)));
   const row = cn(
     "daemon-switcher flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left font-medium text-foreground",
-    drawer ? "h-11 min-h-11 text-control" : "h-8 min-h-8 text-meta touch:h-(--size-touch-target)",
+    "text-control",
+    drawer ? "h-11 min-h-11" : "h-8 min-h-8 touch:h-(--size-touch-target)",
   );
   const itemClass = drawer ? "min-h-11" : undefined;
   const content = () => (
@@ -146,13 +159,15 @@ export function DaemonSwitcher(props: DaemonSelection & { drawer?: boolean }): C
               variant="ghost"
               class={triggerClass}
               aria-label={label}
-              aria-haspopup="dialog"
+              aria-haspopup="menu"
+              aria-expanded={expanded}
               {...trigger}
-              onClick={() =>
-                void openNativeDaemonPicker(daemon()?.id ?? null, read(props.daemons)).catch(
-                  props.onError,
-                )
-              }
+              onClick={(event) => void showPicker(event.currentTarget as HTMLButtonElement)}
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+                event.preventDefault();
+                void showPicker(event.currentTarget as HTMLButtonElement);
+              }}
             >
               {content()}
               <ChevronsUpDown />

@@ -120,6 +120,18 @@ describe("elements", () => {
     ]);
   });
 
+  it("breaks a cell's line at <br> and sizes an image beside a cell's text as a line", () => {
+    const { root } = draw(
+      "| a<br>b | c |\n| - | - |\n| ![ok](https://e.test/ok.svg) 통과 | `x<br>y` \\<br> |\n| ![shot](https://e.test/shot.png) | 2 |",
+    );
+    expect([...root.querySelectorAll("tr")].map((row) => row.children.length)).toEqual([2, 2, 2]);
+    expect(one(root, "th").innerHTML.replace(/<!--.*?-->/g, "")).toBe("a<br>b");
+    const [badge, shot] = [...root.querySelectorAll("img")];
+    expect(classes(badge as Element)).toContain("h-lh");
+    expect(classes(shot as Element)).toContain("h-80");
+    expect(root.querySelectorAll("td")[1]?.textContent).toBe("x<br>y <br>");
+  });
+
   it("names GitHub alerts in their tint and language, and tasks by their words", () => {
     const { root } = draw(
       [

@@ -188,6 +188,11 @@ export function MobileShellHeader(props: {
         switcherTab() ? (
           <MobilePaneNavigation
             tab={() => tab() as Tab}
+            projection={projection}
+            daemonId={() => {
+              const owner = projection().workspaces[(tab() as Tab).workspaceId];
+              return owner?.daemonId ?? "";
+            }}
             workspaceTitle={() => {
               const owner = projection().workspaces[(tab() as Tab).workspaceId];
               if (!owner) throw new Error("Missing Workspace for compact Pane navigation");

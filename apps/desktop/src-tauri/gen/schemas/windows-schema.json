@@ -207,6 +207,12 @@
           "markdownDescription": "Enables the app_update_install command without any pre-configured scope."
         },
         {
+          "description": "Enables the browser_pane command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-browser-pane",
+          "markdownDescription": "Enables the browser_pane command without any pre-configured scope."
+        },
+        {
           "description": "Enables the control_close command without any pre-configured scope.",
           "type": "string",
           "const": "allow-control-close",
@@ -225,10 +231,10 @@
           "markdownDescription": "Enables the control_send command without any pre-configured scope."
         },
         {
-          "description": "Enables the daemon_picker_list command without any pre-configured scope.",
+          "description": "Enables the daemon_catalog_submit command without any pre-configured scope.",
           "type": "string",
-          "const": "allow-daemon-picker-list",
-          "markdownDescription": "Enables the daemon_picker_list command without any pre-configured scope."
+          "const": "allow-daemon-catalog-submit",
+          "markdownDescription": "Enables the daemon_catalog_submit command without any pre-configured scope."
         },
         {
           "description": "Enables the daemon_picker_open command without any pre-configured scope.",
@@ -237,10 +243,10 @@
           "markdownDescription": "Enables the daemon_picker_open command without any pre-configured scope."
         },
         {
-          "description": "Enables the daemon_picker_select command without any pre-configured scope.",
+          "description": "Enables the deep_link_take command without any pre-configured scope.",
           "type": "string",
-          "const": "allow-daemon-picker-select",
-          "markdownDescription": "Enables the daemon_picker_select command without any pre-configured scope."
+          "const": "allow-deep-link-take",
+          "markdownDescription": "Enables the deep_link_take command without any pre-configured scope."
         },
         {
           "description": "Enables the diagnostics_heartbeat command without any pre-configured scope.",
@@ -259,6 +265,30 @@
           "type": "string",
           "const": "allow-host-file-open",
           "markdownDescription": "Enables the host_file_open command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the host_media_close command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-host-media-close",
+          "markdownDescription": "Enables the host_media_close command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the host_media_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-host-media-open",
+          "markdownDescription": "Enables the host_media_open command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the host_media_read command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-host-media-read",
+          "markdownDescription": "Enables the host_media_read command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the invitation_confirmed command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-invitation-confirmed",
+          "markdownDescription": "Enables the invitation_confirmed command without any pre-configured scope."
         },
         {
           "description": "Enables the launcher_open command without any pre-configured scope.",
@@ -315,6 +345,12 @@
           "markdownDescription": "Enables the servers_list command without any pre-configured scope."
         },
         {
+          "description": "Enables the system_idle_ms command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-system-idle-ms",
+          "markdownDescription": "Enables the system_idle_ms command without any pre-configured scope."
+        },
+        {
           "description": "Enables the terminal_close command without any pre-configured scope.",
           "type": "string",
           "const": "allow-terminal-close",
@@ -369,6 +405,12 @@
           "markdownDescription": "Denies the app_update_install command without any pre-configured scope."
         },
         {
+          "description": "Denies the browser_pane command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-browser-pane",
+          "markdownDescription": "Denies the browser_pane command without any pre-configured scope."
+        },
+        {
           "description": "Denies the control_close command without any pre-configured scope.",
           "type": "string",
           "const": "deny-control-close",
@@ -387,10 +429,10 @@
           "markdownDescription": "Denies the control_send command without any pre-configured scope."
         },
         {
-          "description": "Denies the daemon_picker_list command without any pre-configured scope.",
+          "description": "Denies the daemon_catalog_submit command without any pre-configured scope.",
           "type": "string",
-          "const": "deny-daemon-picker-list",
-          "markdownDescription": "Denies the daemon_picker_list command without any pre-configured scope."
+          "const": "deny-daemon-catalog-submit",
+          "markdownDescription": "Denies the daemon_catalog_submit command without any pre-configured scope."
         },
         {
           "description": "Denies the daemon_picker_open command without any pre-configured scope.",
@@ -399,10 +441,10 @@
           "markdownDescription": "Denies the daemon_picker_open command without any pre-configured scope."
         },
         {
-          "description": "Denies the daemon_picker_select command without any pre-configured scope.",
+          "description": "Denies the deep_link_take command without any pre-configured scope.",
           "type": "string",
-          "const": "deny-daemon-picker-select",
-          "markdownDescription": "Denies the daemon_picker_select command without any pre-configured scope."
+          "const": "deny-deep-link-take",
+          "markdownDescription": "Denies the deep_link_take command without any pre-configured scope."
         },
         {
           "description": "Denies the diagnostics_heartbeat command without any pre-configured scope.",
@@ -421,6 +463,30 @@
           "type": "string",
           "const": "deny-host-file-open",
           "markdownDescription": "Denies the host_file_open command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the host_media_close command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-host-media-close",
+          "markdownDescription": "Denies the host_media_close command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the host_media_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-host-media-open",
+          "markdownDescription": "Denies the host_media_open command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the host_media_read command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-host-media-read",
+          "markdownDescription": "Denies the host_media_read command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the invitation_confirmed command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-invitation-confirmed",
+          "markdownDescription": "Denies the invitation_confirmed command without any pre-configured scope."
         },
         {
           "description": "Denies the launcher_open command without any pre-configured scope.",
@@ -475,6 +541,12 @@
           "type": "string",
           "const": "deny-servers-list",
           "markdownDescription": "Denies the servers_list command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the system_idle_ms command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-system-idle-ms",
+          "markdownDescription": "Denies the system_idle_ms command without any pre-configured scope."
         },
         {
           "description": "Denies the terminal_close command without any pre-configured scope.",

@@ -251,10 +251,7 @@ test("progress keeps read work in one flat list across layouts", async () => {
   expect(rowText("p2")).toContain("15분 전");
   expect(rowText("p3")).toContain("7분째");
   expect(window.localStorage.getItem("stoa.sidebar.filter")).toBe("progress");
-  const next = required(
-    rail.querySelector<HTMLButtonElement>('[aria-label="다음 확인할 에이전트"]'),
-  );
-  await act(async () => next.click());
+  await shortcut("Semicolon", ";");
   await until(() => view().getAttribute("aria-labelledby") === "tab-t2");
 
   // Marking p2 read reduces the unread count while keeping it in progress.
@@ -308,7 +305,7 @@ test("progress keeps read work in one flat list across layouts", async () => {
   expect(tabs()).toEqual(["t1", "t2", "t3"]);
 });
 
-test("the arrow and shortcut advance only through pending questions and unread results on this Host", async () => {
+test("the shortcut advances only through pending questions and unread results on this Host", async () => {
   const snapshot = await api.bootstrap();
   vi.mocked(api.bootstrap).mockResolvedValueOnce({
     ...snapshot,
@@ -319,7 +316,6 @@ test("the arrow and shortcut advance only through pending questions and unread r
   });
   await remountApp();
 
-  const action = '[aria-label="다음 확인할 에이전트"]';
   const drawer = '[data-slot="drawer-content"]';
   const rail = required(container.querySelector(".workspace-sidebar"));
   const currentTab = () => view().id;
@@ -344,7 +340,6 @@ test("the arrow and shortcut advance only through pending questions and unread r
   await setStatuses({ paneId: "p2", state: "idle" }, false);
   expect(rail.querySelector('[aria-description="읽지 않음 1개"]')).not.toBeNull();
   expect(rail.querySelector('[aria-label="진행 중 1개"]')).not.toBeNull();
-  expect(rail.querySelector(action)).toBeNull();
   await shortcut("Semicolon", ";");
   expect(currentTab()).toBe("tab-panel-t1");
 
@@ -355,7 +350,7 @@ test("the arrow and shortcut advance only through pending questions and unread r
   );
   expect(rowLabel(1)).toContain("읽지 않음");
   expect(rowLabel(2)).toContain("읽지 않음");
-  expect(rail.querySelector(action)).not.toBeNull();
+  expect(rail.querySelector('[aria-label="다음 확인할 에이전트"]')).toBeNull();
   await shortcut("Semicolon", ";");
   expect(currentTab()).toBe("tab-panel-t2");
   await shortcut("Semicolon", ";");
@@ -370,28 +365,18 @@ test("the arrow and shortcut advance only through pending questions and unread r
   expect(rail.querySelector('[aria-label="진행 중 2개"]')).not.toBeNull();
   await shortcut("Semicolon", ";");
   expect(currentTab()).toBe("tab-panel-t2");
-  // Now already on the only unread Pane on this Host, so advancing stays put and the arrow hides.
-  expect(rail.querySelector(action)).toBeNull();
+  // Now already on the only unread Pane on this Host, so advancing stays put.
   await shortcut("Semicolon", ";");
   expect(currentTab()).toBe("tab-panel-t2");
 
-  // Compact drawer arrow navigates to another unread Pane too.
-  await setStatuses(
-    { paneId: "p2", state: "failed", completionKey: "k2", completedAt: 200, read: false },
-    false,
-  );
+  await setStatuses({ paneId: "p2", state: "idle" }, true);
   await resizeCompact(true);
   await clickAnywhere(".mobile-brand-trigger");
-  await clickAnywhere(`${drawer} ${action}`);
-  expect(currentTab()).toBe("tab-panel-t1");
-
-  await setStatuses({ paneId: "p2", state: "idle" }, true);
-  await clickAnywhere(".mobile-brand-trigger");
-  // With nothing unread on this Host the dot is gone, and Next attention with it.
+  // With nothing unread on this Host the dot is gone.
   const compactDrawer = required(document.querySelector(drawer));
   expect(compactDrawer.querySelector('[aria-label="진행 중 1개"]')).not.toBeNull();
   expect(compactDrawer.querySelector('[data-slot="attention-dot"]')).toBeNull();
-  expect(compactDrawer.querySelector(action)).toBeNull();
+  expect(compactDrawer.querySelector('[aria-label="다음 확인할 에이전트"]')).toBeNull();
 });
 
 test("Root Agent Pane headers toggle completion notifications and sync updates from the Server", async () => {

@@ -616,6 +616,17 @@
         },
         {
           "properties": {
+            "origin": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PaneOrigin"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Present when opened by a Host job, another Agent Pane or Stoa's Assistant."
+            },
             "provider": {
               "type": "string"
             },
@@ -659,6 +670,65 @@
             "parentPaneId",
             "provider",
             "providerSubagentId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "PaneOrigin": {
+      "description": "How a Root Agent Pane was opened when it was not started directly by the user.",
+      "oneOf": [
+        {
+          "description": "Opened by a Host automation job (`target: open` or reopening a closed job anchor).",
+          "properties": {
+            "jobId": {
+              "type": "string"
+            },
+            "jobName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "const": "job",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "jobId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Opened by another Agent Pane via `stoa pane open`.",
+          "properties": {
+            "paneId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "const": "agent",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "paneId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Opened by Stoa's Assistant.",
+          "properties": {
+            "type": {
+              "const": "assistant",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
           ],
           "type": "object"
         }

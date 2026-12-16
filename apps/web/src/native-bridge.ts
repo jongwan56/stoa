@@ -12,7 +12,7 @@ import { confirmDialog } from "@stoa/agent-core/utils/confirm-dialog";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { text } from "./i18n/text";
+import { language, text } from "./i18n/text";
 import { hasNativeBack, subscribeNativeBack } from "./native-back";
 import { recordTelemetry } from "./telemetry";
 import { publishDeepLink } from "./workspace-shell/deep-links";
@@ -140,6 +140,7 @@ interface StoaNativePlugin {
   daemonPickerOpen(request: {
     daemonId: string | null;
     daemons: NativeDaemonChoice[];
+    anchor: PickerAnchor;
   }): Promise<void>;
   launcherOpen(): Promise<void>;
   invitationConfirmed(): Promise<{ confirmed?: unknown }>;
@@ -537,13 +538,30 @@ export async function nativeDaemonPickerMode(): Promise<"web" | "native" | "upda
   return ((await nativeServers())?.length ?? 0) > 1 ? "native" : "web";
 }
 
+interface PickerAnchor {
+  left: number;
+  top: number;
+  dark: boolean;
+  language: string;
+}
+
 export async function openNativeDaemonPicker(
   daemonId: string | null,
   daemons: readonly NativeDaemonChoice[],
+  button: HTMLElement,
 ): Promise<void> {
+  // The overlay covers the same viewport, but can use a different CSS pixel scale.
+  const { left, top } = button.getBoundingClientRect();
+  const anchor = {
+    left: left / window.innerWidth,
+    top: top / window.innerHeight,
+    dark: document.documentElement.classList.contains("dark"),
+    language,
+  };
   const entries = daemons.map(({ id, name, status, sleeping }) => ({ id, name, status, sleeping }));
-  if (isTauri()) await invoke("daemon_picker_open", { daemonId, daemons: entries });
-  else await capacitorNative.daemonPickerOpen({ daemonId, daemons: entries });
+  const request = { daemonId, daemons: entries, anchor };
+  if (isTauri()) await invoke("daemon_picker_open", request);
+  else await capacitorNative.daemonPickerOpen(request);
 }
 
 /** The app's hidden per-origin WebView can return only its own catalog. */

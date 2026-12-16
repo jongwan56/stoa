@@ -1,39 +1,85 @@
 import { Parser } from "htmlparser2";
 import type { Nodes } from "mdast";
-import { fromMarkdown } from "mdast-util-from-markdown";
+import { fromMarkdown, type Options } from "mdast-util-from-markdown";
+import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
+import { gfmTable } from "micromark-extension-gfm-table";
 import { decodeString } from "micromark-util-decode-string";
 
 /**
  * Agents write some of an answer in HTML, as GitHub shows it: badges as linked images, `<details>`
  * summaries, `<br>`, bold and italic tags, table markup. The Pane draws Markdown only, so that HTML
  * is rewritten here as the Markdown it stands for before the answer is parsed. Tags written inside
- * Markdown code stay as they are.
+ * Markdown code stay as they are. A table row must stay on one line, so the HTML of a table cell
+ * is rewritten on its own and kept on the cell's line: its line breaks and block breaks become
+ * `<br>`, which the parser reads as a line break (`htmlBreaks`), and pipes it brings are escaped.
  */
 
 type Span = readonly [from: number, to: number];
 
+const spanOf = (node: Nodes): Span | null => {
+  const from = node.position?.start.offset;
+  const to = node.position?.end.offset;
+  return from === undefined || to === undefined ? null : [from, to];
+};
+
 /** Where each outermost node of the given kinds sits in `markdown`, in document order. */
-function spansOf(markdown: string, kinds: ReadonlySet<string>, withoutHtml = false): Span[] {
-  const tree = fromMarkdown(
-    markdown,
-    withoutHtml ? { extensions: [{ disable: { null: ["htmlFlow", "htmlText"] } }] } : undefined,
-  );
+function spansOf(markdown: string, kinds: ReadonlySet<string>, options?: Options): Span[] {
+  const tree = fromMarkdown(markdown, options);
   const spans: Span[] = [];
   const visit = (node: Nodes) => {
     if (!kinds.has(node.type)) {
       if ("children" in node) for (const child of node.children) visit(child);
       return;
     }
-    const from = node.position?.start.offset;
-    const to = node.position?.end.offset;
-    if (from !== undefined && to !== undefined) spans.push([from, to]);
+    const span = spanOf(node);
+    if (span) spans.push(span);
   };
   visit(tree);
   return spans;
 }
 
-const HTML_NODES = new Set(["html"]);
 const CODE_NODES = new Set(["code", "inlineCode"]);
+
+const holdsHtml = (node: Nodes): boolean =>
+  node.type === "html" || ("children" in node && node.children.some(holdsHtml));
+
+/** Where the HTML outside tables sits, and the content of each table cell that holds HTML, in
+ * document order. */
+function htmlOf(markdown: string): { html: Span[]; cells: Span[] } {
+  const tree = fromMarkdown(markdown, {
+    extensions: [gfmTable()],
+    mdastExtensions: [gfmTableFromMarkdown()],
+  });
+  const html: Span[] = [];
+  const cells: Span[] = [];
+  const visit = (node: Nodes) => {
+    if (node.type === "tableCell") {
+      const first = node.children[0];
+      const last = node.children.at(-1);
+      const from = first && spanOf(first)?.[0];
+      const to = last && spanOf(last)?.[1];
+      if (holdsHtml(node) && from !== undefined && to !== undefined) cells.push([from, to]);
+      return;
+    }
+    if (node.type === "html") {
+      const span = spanOf(node);
+      if (span) html.push(span);
+      return;
+    }
+    if ("children" in node) for (const child of node.children) visit(child);
+  };
+  visit(tree);
+  return { html, cells };
+}
+
+/** A table cell's HTML as Markdown on the cell's line: a hard break or a break between blocks
+ * becomes `<br>`, any other line break a space, and a pipe is escaped so it does not end the cell. */
+function cellMarkdown(cell: string): string {
+  return normalizeMarkdownHtml(cell)
+    .trim()
+    .replace(/(?<!\\)\|/g, "\\|")
+    .replace(/[ \t]*\n\s*/g, (gap) => (/^ {2}|\n\s*\n/.test(gap) ? "<br>" : " "));
+}
 
 /** Tags that stand for a block of their own: their text is separated from what surrounds it. */
 const BLOCK_TAGS = new Set(
@@ -96,10 +142,12 @@ export function normalizeMarkdownHtml(source: string): string {
   // A comparison such as "i < count" needs no HTML pass. Keep the scan
   // conservative: comments and both opening and closing tags can be rewritten.
   if (!source.includes("<") || !source.includes(">") || !/<[a-zA-Z/!]/.test(source)) return source;
-  const html = spansOf(source, HTML_NODES);
-  if (!html.length) return source;
+  const { html, cells } = htmlOf(source);
+  if (!html.length && !cells.length) return source;
   // With HTML switched off, a tag written between backticks reads as the code it is.
-  const code = spansOf(source, CODE_NODES, true);
+  const code = spansOf(source, CODE_NODES, {
+    extensions: [{ disable: { null: ["htmlFlow", "htmlText"] } }],
+  });
 
   const links: (string | undefined)[] = [];
   let afterBlock = true;
@@ -165,7 +213,21 @@ export function normalizeMarkdownHtml(source: string): string {
     return source[at - 1] === "\\" || (span !== undefined && span[0] <= at);
   };
 
-  for (const [from, to] of html) {
+  const regions = [
+    ...html.map((span) => ({ span, cell: false })),
+    ...cells.map((span) => ({ span, cell: true })),
+  ].sort((a, b) => a.span[0] - b.span[0]);
+  for (const {
+    span: [from, to],
+    cell,
+  } of regions) {
+    if (cell) {
+      // A `<code>` or `<summary>` pair read past an earlier span already rewrote this cell.
+      if (from < copied) continue;
+      out.push(source.slice(copied, from), cellMarkdown(source.slice(from, to)));
+      copied = to;
+      continue;
+    }
     let scan = Math.max(from, copied);
     for (;;) {
       const open = source.indexOf("<", scan);

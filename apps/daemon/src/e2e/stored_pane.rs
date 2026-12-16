@@ -37,6 +37,7 @@ pub(crate) fn seal_pane(
         PaneContent::RootAgent {
             provider,
             provider_session_id,
+            origin,
         } => {
             if let Some(session) = provider_session_id
                 .as_ref()
@@ -50,11 +51,17 @@ pub(crate) fn seal_pane(
                     &[provider.as_bytes(), session.as_bytes()],
                 )?);
             }
+            let mut protected = serde_json::Map::new();
+            protected.insert("provider".into(), json!(provider));
+            protected.insert("providerSessionId".into(), json!(provider_session_id));
+            if let Some(origin) = origin {
+                protected.insert("origin".into(), json!(origin));
+            }
             (
                 PaneStructure::RootAgent {
                     session_bound: session_tag.is_some(),
                 },
-                Some(json!({"provider": provider, "providerSessionId": provider_session_id})),
+                Some(Value::Object(protected)),
             )
         }
         PaneContent::SubagentProjection {

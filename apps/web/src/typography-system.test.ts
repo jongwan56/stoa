@@ -40,11 +40,12 @@ describe("application typography system", () => {
     expect(themeToken("text-heading")).toBe("1.375rem");
     expect(themeToken("text-display")).toBe("1.875rem");
     expect(themeToken("font-weight-normal")).toBe("430");
-    // Controls read 13px on the desktop layout and 15px on compact or touch screens.
+    // Controls read 13px on the desktop layout and 14px on compact or touch screens, matching body
+    // text and staying below 15px titles.
     expect(themeToken("text-control")).toBe("var(--control-text-size)");
     expect(themeToken("control-text-size")).toBe("0.8125rem");
     expect(styles).toMatch(
-      /@media \(width < 1024px\), \(pointer: coarse\) \{\n {2}:root \{[^}]*--control-text-size: 0\.9375rem;/,
+      /@media \(width < 1024px\), \(pointer: coarse\) \{\n {2}:root \{[^}]*--control-text-size: 0\.875rem;\n {4}--control-text-leading: 1\.25rem;/,
     );
   });
 

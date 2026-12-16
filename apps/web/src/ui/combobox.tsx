@@ -259,7 +259,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): Child {
       {...rest}
       {...triggerProps(state.popup, "listbox")}
       class={cn(
-        "flex w-fit items-center justify-between gap-2 rounded-md border border-transparent bg-field py-2 pr-2 pl-3 text-control whitespace-nowrap touch:text-draft transition-[background-color,border-color,box-shadow] duration-standard ease-standard outline-none select-none hover:bg-field-hover focus-visible:border-focus focus-visible:shadow-focus-ring focus-visible:outline-none disabled:opacity-[var(--disabled-opacity)] aria-invalid:border-destructive aria-invalid:shadow-danger-ring aria-expanded:bg-field-hover data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=sm]:h-7 touch:data-[size=default]:h-(--size-touch-target) data-[size=sm]:touch-hit [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex w-fit items-center justify-between gap-2 rounded-md border border-transparent bg-field py-2 pr-2 pl-3 text-control whitespace-nowrap transition-[background-color,border-color,box-shadow] duration-standard ease-standard outline-none select-none hover:bg-field-hover focus-visible:border-focus focus-visible:shadow-focus-ring focus-visible:outline-none disabled:opacity-[var(--disabled-opacity)] aria-invalid:border-destructive aria-invalid:shadow-danger-ring aria-expanded:bg-field-hover data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=sm]:h-7 touch:data-[size=default]:h-(--size-touch-target) data-[size=sm]:touch-hit [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
     >

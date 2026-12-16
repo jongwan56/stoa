@@ -237,8 +237,6 @@ when it is cleared, or recalls.
   Rows show how long the oldest pending request has waited, how long the current turn has run,
   or how long ago a result arrived. Undated activity sorts last in each newest-first
   group. Ties follow layout order. Reading changes priority, and rows leaving the list fold away.
-- When another Pane needs attention, the arrow beside the view switch runs
-  **Next agent to check**.
 
 ## What the Server stores
 

@@ -1889,6 +1889,7 @@ fn change_batch() -> ServerMessage {
         PaneContent::RootAgent {
             provider: "codex".into(),
             provider_session_id: Some("thread".into()),
+            origin: None,
         },
         PaneContent::SubagentProjection {
             parent_pane_id: pane(3),
@@ -1908,6 +1909,7 @@ fn change_batch() -> ServerMessage {
         PaneContent::RootAgent {
             provider: "claude".into(),
             provider_session_id: None,
+            origin: None,
         },
     ];
     let panes = contents

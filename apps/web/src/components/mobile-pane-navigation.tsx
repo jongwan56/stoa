@@ -31,6 +31,8 @@ import { PaneRow } from "./workspace-tree";
 
 export interface MobilePaneNavigationProps {
   tab: Accessor<Tab>;
+  projection?: Accessor<Projection>;
+  daemonId?: Accessor<string>;
   workspaceTitle: Accessor<string>;
   paneId: Accessor<string>;
   /** The Agent Pane's working directory, shown under its title; null for other Panes. */
@@ -139,6 +141,8 @@ export function MobilePaneNavigation(props: MobilePaneNavigationProps): Child {
                     <PaneRow
                       surface="sheet"
                       tab={tab}
+                      projection={props.projection}
+                      daemonId={props.daemonId}
                       workspaceTitle={props.workspaceTitle}
                       tabTitle={tabTitle}
                       item={item}

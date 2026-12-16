@@ -231,8 +231,10 @@ impl AgentManager {
         pane_id: PaneId,
         provider: String,
         provider_session_id: String,
+        origin: Option<stoa_domain::PaneOrigin>,
     ) {
-        let Ok((content, retiring_tags)) = self.seal_root_agent(&provider, &provider_session_id)
+        let Ok((content, retiring_tags)) =
+            self.seal_root_agent(&provider, &provider_session_id, origin)
         else {
             return;
         };
@@ -377,6 +379,7 @@ mod tests {
                     provider: "codex".into(),
                     provider_session_id: result.thread_id.clone(),
                     cwd: None,
+                    origin: None,
                 }],
                 &std::collections::HashSet::new(),
             )

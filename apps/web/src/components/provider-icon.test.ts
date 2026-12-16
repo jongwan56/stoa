@@ -43,6 +43,18 @@ test.each([
   expect(svg?.querySelector(element)).not.toBeNull();
 });
 
+test.each(
+  Object.entries(
+    import.meta.glob<string>("../assets/provider-logos/*-color.svg", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }),
+  ),
+)("%s draws without masks or filters, which WebKit draws unreliably in an image", (_, markup) => {
+  expect(markup).not.toMatch(/<(mask|filter)\b/);
+});
+
 test.each(["codex", "claude", "antigravity", "agy", "grok"])(
   "%s has a monochrome product mark that inherits the row color",
   (provider) => {

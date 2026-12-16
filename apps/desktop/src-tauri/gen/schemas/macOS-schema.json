@@ -237,22 +237,10 @@
           "markdownDescription": "Enables the daemon_catalog_submit command without any pre-configured scope."
         },
         {
-          "description": "Enables the daemon_picker_list command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-daemon-picker-list",
-          "markdownDescription": "Enables the daemon_picker_list command without any pre-configured scope."
-        },
-        {
           "description": "Enables the daemon_picker_open command without any pre-configured scope.",
           "type": "string",
           "const": "allow-daemon-picker-open",
           "markdownDescription": "Enables the daemon_picker_open command without any pre-configured scope."
-        },
-        {
-          "description": "Enables the daemon_picker_select command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-daemon-picker-select",
-          "markdownDescription": "Enables the daemon_picker_select command without any pre-configured scope."
         },
         {
           "description": "Enables the deep_link_take command without any pre-configured scope.",
@@ -447,22 +435,10 @@
           "markdownDescription": "Denies the daemon_catalog_submit command without any pre-configured scope."
         },
         {
-          "description": "Denies the daemon_picker_list command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-daemon-picker-list",
-          "markdownDescription": "Denies the daemon_picker_list command without any pre-configured scope."
-        },
-        {
           "description": "Denies the daemon_picker_open command without any pre-configured scope.",
           "type": "string",
           "const": "deny-daemon-picker-open",
           "markdownDescription": "Denies the daemon_picker_open command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the daemon_picker_select command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-daemon-picker-select",
-          "markdownDescription": "Denies the daemon_picker_select command without any pre-configured scope."
         },
         {
           "description": "Denies the deep_link_take command without any pre-configured scope.",

@@ -296,8 +296,7 @@ async fn execute_open_target(
         .unwrap_or_else(|| "claude".into());
 
     let opened = match agents
-        .cli_pane_open(
-            None,
+        .open_job_pane(
             LocalPaneOpenRequest {
                 operation_id: Uuid::now_v7(),
                 terminal_pane_id: None,
@@ -313,6 +312,8 @@ async fn execute_open_target(
                 timeout_secs: None,
                 env: None,
             },
+            job.id,
+            &job.front_matter.name,
         )
         .await
     {
@@ -565,21 +566,25 @@ async fn execute_pane_target(
     };
 
     let opened = match agents
-        .open_job_anchor(LocalPaneOpenRequest {
-            operation_id: Uuid::now_v7(),
-            terminal_pane_id: None,
-            provider,
-            cwd,
-            resume_session_id: anchor.provider_session_id,
-            placement,
-            settings: LocalPaneSettings::default(),
-            notifications: None,
-            prompt: Some(prompt),
-            images: Vec::new(),
-            wait: false,
-            timeout_secs: None,
-            env: None,
-        })
+        .open_job_anchor(
+            LocalPaneOpenRequest {
+                operation_id: Uuid::now_v7(),
+                terminal_pane_id: None,
+                provider,
+                cwd,
+                resume_session_id: anchor.provider_session_id,
+                placement,
+                settings: LocalPaneSettings::default(),
+                notifications: None,
+                prompt: Some(prompt),
+                images: Vec::new(),
+                wait: false,
+                timeout_secs: None,
+                env: None,
+            },
+            job.id,
+            &job.front_matter.name,
+        )
         .await
     {
         Ok(opened) => opened,

@@ -110,8 +110,23 @@ android {
     }
 }
 
+// Bundle only the shared picker, without Desktop's launcher or any Server assets.
+abstract class BundleHostPicker extends DefaultTask {
+    @InputFile abstract RegularFileProperty getPage()
+    @OutputDirectory abstract DirectoryProperty getOutputDirectory()
+
+    @TaskAction
+    void bundle() {
+        outputDirectory.file('daemon-picker.html').get().asFile.bytes = page.get().asFile.bytes
+    }
+}
+def bundleHostPicker = tasks.register('bundleHostPicker', BundleHostPicker) {
+    page = new File(repositoryRoot, 'apps/desktop/start/daemon-picker.html')
+}
+
 androidComponents {
     onVariants(selector().all()) { variant ->
+        variant.sources.assets.addGeneratedSourceDirectory(bundleHostPicker) { it.outputDirectory }
         variant.sources.assets.addGeneratedSourceDirectory(renderThirdPartyNotices) { it.outputDirectory }
     }
 }

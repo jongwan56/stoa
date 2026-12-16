@@ -268,7 +268,12 @@ impl AgentManager {
                 && runtime.projection_parent.is_none()
                 && !self.pending_draft_panes.lock().await.contains(&pane)
             {
-                self.report_native_session(pane, runtime.provider.clone(), id.into());
+                self.report_native_session(
+                    pane,
+                    runtime.provider.clone(),
+                    id.into(),
+                    runtime.origin.clone(),
+                );
             }
         }
     }

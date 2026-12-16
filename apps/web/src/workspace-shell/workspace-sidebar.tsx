@@ -1,4 +1,12 @@
-import { type Child, computed, effect, type MaybeAccessor, onCleanup, read } from "@stoa/view";
+import {
+  type Child,
+  computed,
+  effect,
+  type MaybeAccessor,
+  onCleanup,
+  read,
+  untrack,
+} from "@stoa/view";
 import { text } from "@/i18n/text";
 import { mutationActivity } from "@/ui/app-context";
 import { drawerHeaderActionClass } from "@/ui/drawer";
@@ -39,13 +47,40 @@ export interface NavigationHistoryState {
 
 /** Tracks the list's scroll edges for as long as it is shown. */
 function scrollEdges(element: HTMLElement) {
-  // Switching from a long tree must not put the highest-priority Panes above the viewport.
+  // In progress starts at its most urgent Panes; the tree starts where the open Pane is, on a view
+  // switch and when the list first shows its rows, as when the drawer opens.
+  const place = () => {
+    if (showingProgress()) element.scrollTop = 0;
+    else revealOpenWorkspace(element);
+  };
   effect(() => {
     showingProgress();
-    element.scrollTop = 0;
+    untrack(place);
   });
+  const frame = requestAnimationFrame(place);
+  onCleanup(() => cancelAnimationFrame(frame));
   const stop = trackScrollEdges(element);
   if (typeof stop === "function") onCleanup(stop);
+}
+
+/**
+ * Scrolls the Workspace tree so the open Pane's Workspace heads the list, keeping the open Pane's
+ * row in view when the Workspace is taller than the list. Without an open Pane on this Host the
+ * tree starts at the top. Rows clear the list's edge fades by their scroll margins (styles.css).
+ */
+function revealOpenWorkspace(list: HTMLElement) {
+  const row = list.querySelector<HTMLElement>('.workspace-tree .tree-target[data-selected="true"]');
+  const workspace = row?.closest<HTMLElement>(".workspace-row");
+  if (!row || !workspace) {
+    list.scrollTop = 0;
+    return;
+  }
+  const offset = (element: HTMLElement) =>
+    element.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+  const top = offset(workspace) - Number.parseFloat(getComputedStyle(workspace).scrollMarginTop);
+  const rowEnd =
+    offset(row) + row.offsetHeight + Number.parseFloat(getComputedStyle(row).scrollMarginBottom);
+  list.scrollTop = Math.max(top, rowEnd - list.clientHeight);
 }
 
 /**
@@ -152,12 +187,12 @@ export function WorkspaceSidebar(props: {
           )
         }
       </div>
-      <div class="px-2 pt-1">
+      <div class="flex flex-col gap-2 px-2 pt-1">
         <SidebarSearchField query={query} />
-      </div>
-      {/* The lists stay mounted under a search, so their rows keep their state. */}
-      <div class={() => cn("px-2 pt-1", searching() && "hidden")}>
-        <SidebarViews {...props.attention} />
+        {/* The lists stay mounted under a search, so their rows keep their state. */}
+        <div class={() => (searching() ? "hidden" : undefined)}>
+          <SidebarViews {...props.attention} />
+        </div>
       </div>
       <nav
         aria-label={() =>
@@ -166,7 +201,7 @@ export function WorkspaceSidebar(props: {
         ref={scrollEdges}
         class={() =>
           cn(
-            "workspace-list scroll-edges flex-1 overflow-y-auto px-2 pt-1 pb-3",
+            "workspace-list scroll-edges flex-1 overflow-y-auto px-2 pt-2 pb-3",
             searching() && "hidden",
           )
         }
@@ -338,12 +373,15 @@ export function MobileWorkspaceNavigation(props: {
   const searching = computed(() => query().trim() !== "");
   return (
     <div class="flex min-h-0 flex-1 flex-col" data-search-scope="">
-      <div class="px-2 pb-1">
+      <div class="flex flex-col gap-2 px-2">
         <SidebarSearchField query={query} drawer />
+        <div class={() => (searching() ? "hidden" : undefined)}>
+          <SidebarViews {...props.attention} drawer />
+        </div>
       </div>
       {() =>
         searching() ? (
-          <div class="min-h-0 flex-1 overflow-y-auto px-2 pt-1 pb-2">
+          <div class="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-2">
             <SidebarSearchResults
               query={query}
               projection={props.projection}
@@ -357,9 +395,6 @@ export function MobileWorkspaceNavigation(props: {
           </div>
         ) : null
       }
-      <div class={() => cn("px-2", searching() && "hidden")}>
-        <SidebarViews {...props.attention} drawer />
-      </div>
       <nav
         aria-label={() =>
           showingProgress() ? text("shell.attention.progress") : text("shell.sidebar.workspaces")
@@ -367,7 +402,7 @@ export function MobileWorkspaceNavigation(props: {
         ref={scrollEdges}
         class={() =>
           cn(
-            "workspace-list scroll-edges min-h-0 flex-1 overflow-y-auto px-2 pb-2",
+            "workspace-list scroll-edges min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-2",
             searching() && "hidden",
           )
         }

@@ -407,20 +407,58 @@ for (const profile of selectedProfiles()) {
           await views.waitFor();
           await page.evaluate(() => document.fonts.ready);
           const buttons = views.locator("button[aria-pressed]");
-          // The track holds both views whole, and Next attention sits clear of it; its touch reach
-          // may extend past the switch into the gap and the rail's gutter.
-          const fits = await views.evaluate((el) => {
-            const track = el.firstElementChild as HTMLElement;
-            const next = el.querySelector(":scope > button");
-            return (
-              track.scrollWidth <= track.clientWidth &&
-              (!next || next.getBoundingClientRect().left >= track.getBoundingClientRect().right) &&
-              [...el.querySelectorAll(".truncate")].every(
-                (label) => label.scrollWidth <= label.clientWidth,
+          // The track fills the row and holds both views whole, and the search field, view switch
+          // track and scrolling list stay on the 8px chrome rhythm.
+          const chrome = await page
+            .locator(scope)
+            .first()
+            .evaluate((root) => {
+              const search = root.querySelector<HTMLElement>("[data-search-field]");
+              const views = root.querySelector<HTMLElement>(".sidebar-views");
+              const track = views?.firstElementChild as HTMLElement | null;
+              const list = root.querySelector<HTMLElement>(".workspace-list");
+              const firstRow = list?.querySelector<HTMLElement>(".workspace-row");
+              const firstRowTarget = firstRow?.querySelector<HTMLElement>(".tree-target");
+              const viewButton = views?.querySelector<HTMLElement>("button[aria-pressed]");
+              if (
+                !search ||
+                !views ||
+                !track ||
+                !list ||
+                !firstRow ||
+                !firstRowTarget ||
+                !viewButton
               )
-            );
+                throw new Error("Missing sidebar chrome");
+              const previousTop = list.scrollTop;
+              list.scrollTop = 0;
+              const searchBox = search.getBoundingClientRect();
+              const trackBox = track.getBoundingClientRect();
+              const firstRowTop = firstRow.getBoundingClientRect().top;
+              list.scrollTop = previousTop;
+              return {
+                fits:
+                  views.children.length === 1 &&
+                  track.scrollWidth <= track.clientWidth &&
+                  Math.abs(trackBox.width - searchBox.width) <= 1 &&
+                  [...views.querySelectorAll(".truncate")].every(
+                    (label) => label.scrollWidth <= label.clientWidth,
+                  ),
+                searchToViews: Math.round(trackBox.top - searchBox.bottom),
+                viewsToList: Math.round(firstRowTop - trackBox.bottom),
+                matchingTextSize:
+                  getComputedStyle(viewButton).fontSize ===
+                  getComputedStyle(firstRowTarget).fontSize,
+              };
+            });
+          expect({ locale, width, ...chrome }).toEqual({
+            locale,
+            width,
+            fits: true,
+            searchToViews: 8,
+            viewsToList: 8,
+            matchingTextSize: true,
           });
-          expect({ locale, width, fits }).toEqual({ locale, width, fits: true });
           const list = page.locator(`${scope} .workspace-list`).first();
           await list.evaluate((el) => {
             el.scrollTop = 450;
@@ -430,8 +468,38 @@ for (const profile of selectedProfiles()) {
           await list.locator('[data-slot="sidebar-progress"] [data-pane-row-id]').first().waitFor();
           expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
           expect(await page.locator(`${scope} .workspace-tree`).count()).toBe(0);
+          // Opening a Pane far down In progress and going back to Workspaces starts the tree at
+          // that Pane's Workspace, just below the top fade. Opening it closes the drawer, which
+          // takes the Workspaces view again when it reopens.
+          await list.locator('[data-slot="sidebar-progress"] .tree-target').nth(14).click();
+          if (drawer) {
+            await page.locator(scope).waitFor({ state: "detached" });
+            await page.getByRole("button", { name: shell.mobile.switchWorkspace }).tap();
+          }
           await buttons.first().click();
           await page.locator(`${scope} .workspace-tree`).first().waitFor();
+          const placed = async () =>
+            list.evaluate((el) => {
+              const row = el.querySelector('.tree-target[data-selected="true"]');
+              const workspace = row?.closest(".workspace-row");
+              if (!workspace) throw new Error("Missing the open Pane's Workspace");
+              return {
+                scrolled: el.scrollTop > 0,
+                top: Math.round(
+                  workspace.getBoundingClientRect().top - el.getBoundingClientRect().top,
+                ),
+              };
+            });
+          expect(await placed()).toEqual({ scrolled: true, top: 20 });
+          if (drawer) {
+            await page.keyboard.press("Escape");
+            await page.locator(scope).waitFor({ state: "detached" });
+            await page.getByRole("button", { name: shell.mobile.switchWorkspace }).tap();
+            await page.locator(`${scope} .workspace-tree`).first().waitFor();
+            await eventually(async () => {
+              expect(await placed()).toEqual({ scrolled: true, top: 20 });
+            });
+          }
           await context.close();
         }
       }

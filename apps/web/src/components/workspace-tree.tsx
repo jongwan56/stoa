@@ -18,12 +18,15 @@ import { IconButton } from "@/ui/icon-button";
 import {
   Bot,
   CircleCheck,
+  Clock,
+  CornerDownRight,
   File,
   FolderOpen,
   GitBranch,
   Globe,
   LoaderCircle,
   Plus,
+  Sparkles,
   Split,
   TerminalSquare,
   X,
@@ -45,7 +48,9 @@ import { agentLabels } from "../host-agents";
 import { navigationRowTitle } from "../identity-title";
 import { cn } from "../lib/utils";
 import type { Projection } from "../model";
+import { useHostJobs } from "../pane-jobs";
 import { type PaneIconKind, paneIconKey, paneKindLabel, splitIconKey } from "../pane-kind";
+import { type PaneOriginKind, type ResolvedPaneOrigin, resolvePaneOrigin } from "../pane-origin";
 import { paneLabel, tabLabel } from "../pane-titles";
 import { coarsePointer } from "../touch-input";
 import { workspaceFallbackTitle } from "../workspace-creation";
@@ -156,6 +161,66 @@ function paneStatusText(item: WorkspaceTreePane) {
   if (item.agent) return agentStatusLabel(item.agent.state);
   if (item.command) return text("workspaces.tree.commandRunning", { command: item.command });
   return null;
+}
+
+const paneOriginIcons = {
+  job: Clock,
+  agent: CornerDownRight,
+  assistant: Sparkles,
+} satisfies Record<PaneOriginKind, typeof Clock>;
+
+/** Quiet 12px mark showing when a Pane was opened by a Host job, another agent or Assistant. */
+function PaneOriginIndicator(props: { origin: Accessor<ResolvedPaneOrigin | null> }): Child {
+  return () => {
+    const value = props.origin();
+    if (!value) return null;
+    const Icon = paneOriginIcons[value.kind];
+    return (
+      <Hint text={() => value.label}>
+        {(trigger) => (
+          <span
+            ref={trigger.ref}
+            data-slot="pane-origin"
+            data-origin={value.kind}
+            class="ml-1 grid size-4 flex-none place-items-center text-muted-foreground [&_svg]:size-3"
+            aria-hidden="true"
+          >
+            <Icon />
+          </span>
+        )}
+      </Hint>
+    );
+  };
+}
+
+/** Compact icon + source label for two-line In progress rows. */
+function PaneOriginCaption(props: { origin: Accessor<ResolvedPaneOrigin | null> }): Child {
+  return () => {
+    const value = props.origin();
+    if (!value) return null;
+    const Icon = paneOriginIcons[value.kind];
+    return (
+      <>
+        <span class="flex-none" aria-hidden="true">
+          ·
+        </span>
+        <Hint text={() => value.label}>
+          {(trigger) => (
+            <span
+              ref={trigger.ref}
+              data-slot="pane-origin"
+              data-origin={value.kind}
+              class="inline-flex min-w-0 flex-1 items-center gap-1 text-muted-foreground"
+              aria-hidden="true"
+            >
+              <Icon class="size-3 flex-none" />
+              <span class="min-w-0 truncate">{value.caption}</span>
+            </span>
+          )}
+        </Hint>
+      </>
+    );
+  };
 }
 
 /** An Agent's turn state or the command a Terminal runs; everything else stays quiet. */
@@ -479,6 +544,8 @@ function WorkspaceNode(props: {
       <TabNode
         surface={props.surface}
         item={item}
+        projection={props.projection}
+        daemonId={() => workspace().daemonId}
         workspaceTitle={title}
         activator={activator}
         active={active}
@@ -648,7 +715,7 @@ function HandleAction(props: { label: Accessor<string>; onHandle: () => void }):
   );
 }
 
-const treeRowSize = "h-(--tree-row-height) min-h-(--tree-row-height) text-meta";
+const treeRowSize = "h-(--tree-row-height) min-h-(--tree-row-height) text-control";
 
 function treeRowClass(surface: RowSurface) {
   return cn(
@@ -662,6 +729,8 @@ const treeTitleClass = "min-w-0 flex-1 truncate";
 function TabNode(props: {
   surface: TreeSurface;
   item: Accessor<WorkspaceTreeTab>;
+  projection: Accessor<Projection>;
+  daemonId: Accessor<string>;
   workspaceTitle: Accessor<string>;
   activator?: SortableActivator;
   active: Accessor<boolean>;
@@ -735,6 +804,8 @@ function TabNode(props: {
               <PaneRow
                 surface={props.surface}
                 tab={tab}
+                projection={props.projection}
+                daemonId={props.daemonId}
                 workspaceTitle={props.workspaceTitle}
                 tabTitle={title}
                 item={pane}
@@ -756,6 +827,8 @@ function TabNode(props: {
 export function PaneRow(
   props: {
     tab: Accessor<Tab>;
+    projection?: Accessor<Projection>;
+    daemonId?: Accessor<string>;
     workspaceTitle: Accessor<string>;
     tabTitle: Accessor<string>;
     item: Accessor<WorkspaceTreePane>;
@@ -776,12 +849,22 @@ export function PaneRow(
 ): Child {
   const titleFor = identityTitles();
   const labels = agentLabels();
+  const hostJobs = useHostJobs();
   const setHandled = outcomeHandler();
   const paneId = untrack(props.item).pane.id;
   const kind = () => paneKindLabel(props.item().pane, labels());
   const fallback = paneLabel(() => props.item().pane);
   const title = () => titleFor(paneId, fallback());
   const status = () => paneStatusText(props.item());
+  const origin = computed(() => {
+    const daemonId = props.daemonId?.();
+    return resolvePaneOrigin(props.item().pane, {
+      projection: props.projection?.(),
+      jobs: daemonId ? hostJobs.jobsForDaemon(daemonId) : undefined,
+      titleFor,
+      labels: labels(),
+    });
+  });
   const name = () =>
     title() === kind()
       ? text("workspaces.tree.paneName", {
@@ -827,10 +910,10 @@ export function PaneRow(
           data-selected={props.focused}
           data-attention={() => attentionKind(props.item().agent) ?? undefined}
           aria-label={() => {
-            const statusText = status();
+            const detail = [origin()?.label, status()].filter(Boolean).join(", ");
             const item = props.surface === "sheet" ? title() : name();
-            return statusText
-              ? text("general.action.openItemWithStatus", { name: item, status: statusText })
+            return detail
+              ? text("general.action.openItemWithStatus", { name: item, status: detail })
               : text("general.action.openItem", { name: item });
           }}
           aria-description={props.elapsed}
@@ -856,7 +939,12 @@ export function PaneRow(
               <span class="flex min-w-0 flex-1 flex-col touch:gap-1">
                 <span class="flex items-center gap-2">
                   <span class="min-w-0 flex-1 truncate">
-                    <IdentityLabel id={paneId} fallback={fallback} formatTitle={(title) => title} />
+                    <IdentityLabel
+                      id={paneId}
+                      fallback={fallback}
+                      formatTitle={(title) => title}
+                      hintSuffix={() => origin()?.label}
+                    />
                   </span>
                   <span class="flex-none text-caption tabular-nums text-muted-foreground">
                     {props.elapsed}
@@ -864,7 +952,18 @@ export function PaneRow(
                 </span>
                 <span class="flex items-center gap-1 text-caption text-muted-foreground">
                   <PaneAttentionWord item={props.item} />
-                  <span class="min-w-0 flex-1 truncate">{props.workspaceTitle}</span>
+                  {() =>
+                    origin() ? (
+                      <span class="flex min-w-0 flex-1 items-center gap-1">
+                        <span class="min-w-0 max-w-[45%] flex-none truncate">
+                          {props.workspaceTitle}
+                        </span>
+                        <PaneOriginCaption origin={origin} />
+                      </span>
+                    ) : (
+                      <span class="min-w-0 flex-1 truncate">{props.workspaceTitle}</span>
+                    )
+                  }
                   <PaneActivity item={props.item} />
                 </span>
               </span>
@@ -877,8 +976,10 @@ export function PaneRow(
                     formatTitle={(title) =>
                       navigationRowTitle(title, props.workspaceTitle(), props.tabTitle())
                     }
+                    hintSuffix={() => origin()?.label}
                   />
                 </span>
+                <PaneOriginIndicator origin={origin} />
                 <PaneActivity item={props.item} />
               </>
             )}

@@ -63,7 +63,17 @@
     "noOpenTabs": "No open Tabs",
     "panesOf": "Panes in {{title}}",
     "paneName": "{{kind}} Pane {{position}} in {{tab}} Tab",
-    "paneNameTitled": "{{kind}} Pane {{position}} {{title}} in {{tab}} Tab"
+    "paneNameTitled": "{{kind}} Pane {{position}} {{title}} in {{tab}} Tab",
+    "origin": {
+      "job": "Opened by automation",
+      "jobNamed": "Opened by automation · {{name}}",
+      "jobShort": "Automation",
+      "agent": "Opened by another agent",
+      "agentNamed": "Opened by another agent · {{name}}",
+      "agentShort": "Agent",
+      "assistant": "Opened by Assistant",
+      "assistantShort": "Assistant"
+    }
   },
   "closed": {
     "title": "Recently closed",

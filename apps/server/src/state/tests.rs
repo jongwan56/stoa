@@ -76,6 +76,7 @@ fn agent(provider: &str, session: &str) -> StoredPaneContent {
     seal_pane(&PaneContent::RootAgent {
         provider: provider.into(),
         provider_session_id: Some(session.into()),
+        origin: None,
     })
 }
 
@@ -293,6 +294,7 @@ async fn a_pending_root_agent_session_is_bound_once_to_the_native_one() {
         PaneContent::RootAgent {
             provider: "claude".into(),
             provider_session_id: Some("native-session".into()),
+            origin: None,
         }
     );
     assert_eq!(
@@ -727,6 +729,7 @@ async fn terminal_inherits_context_for_every_pane_kind_on_create_and_split() {
         PaneContent::RootAgent {
             provider: "codex".into(),
             provider_session_id: None,
+            origin: None,
         },
         PaneContent::SubagentProjection {
             parent_pane_id: parent,

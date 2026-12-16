@@ -157,12 +157,17 @@ describe("application color system", () => {
 
     for (const file of [
       "apps/desktop/start/index.html",
-      "apps/desktop/start/daemon-picker.html",
       "apps/web/public/launcher.html",
       "apps/web/public/native-offline.html",
     ]) {
       expect(colors(file, /--background:\s*(#[\da-f]{6});/gi), file).toEqual(windowTones);
     }
+
+    const picker = "apps/desktop/start/daemon-picker.html";
+    expect(colors(picker, /--surface:\s*(#[\da-f]{6});/gi)).toEqual([
+      light["surface-raised"],
+      dark["surface-raised"],
+    ]);
 
     const desktopWindow = "apps/desktop/src-tauri/src/main_window.rs";
     const desktopTones = Array.from(

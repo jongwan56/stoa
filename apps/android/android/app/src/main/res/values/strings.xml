@@ -37,16 +37,6 @@
     <string name="servers_invitation_or_address">Enter an invitation link or an https Server address.</string>
     <string name="servers_limit_reached">Can\'t add more Servers. Remove one you don\'t use first.</string>
     <string name="servers_unregistered">This Server isn\'t registered.</string>
-    <string name="host_picker_title">Switch Host</string>
-    <string name="host_picker_loading">Loading Hosts…</string>
-    <string name="host_picker_close">Close</string>
-    <string name="host_picker_reload">Reload list</string>
-    <string name="host_picker_failed">Couldn\'t load Hosts.</string>
-    <string name="host_picker_empty">No Hosts are registered.</string>
-    <string name="host_status_sleeping">Asleep</string>
-    <string name="host_status_reconnecting">Reconnecting</string>
-    <string name="host_status_update_required">Update required</string>
-    <string name="host_status_offline">Offline</string>
 
     <!-- Notifications -->
     <string name="notification_sealed_fallback">You have a new notification. Tap to view it.</string>

@@ -599,6 +599,7 @@ async fn ready_counts_recovering_panes() {
         &stoa_domain::PaneContent::RootAgent {
             provider: "codex".into(),
             provider_session_id: Some("thread".into()),
+            origin: None,
         },
     )
     .unwrap();

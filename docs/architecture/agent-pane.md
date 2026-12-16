@@ -273,15 +273,18 @@ The parser uses `markdown-it` 15.0.3 under the npm alias `markdown-it-renderer`,
 - CJK emphasis such as `**설정(필수)**을` works. Single-tilde strikethrough stays, but a tilde in a
   number range is not a delimiter, and a single tilde never opens inside a word (`월~금`,
   `서울~부산` stay plain text).
-- Line breaks are breaks, GitHub alert quotes are admonitions, and there is no math.
+- Line breaks are breaks, GitHub alert quotes are admonitions, and there is no math. HTML an agent
+  writes becomes the Markdown it stands for (`markdown-html.ts`). In a table cell it stays on the
+  row's line: its line and block breaks become `<br>`, which breaks the cell's line, and selecting
+  the cell copies that break as `<br>`.
 - Bare URLs autolink permissively: only http, https, ftp and `www.`, with a numeric port after the
   host; trailing punctuation and unbalanced closing parentheses are left out, and a URL with user
   info (`:` right after the host) is left to text-link recognition. Autolinks and untitled links
   carry only the URL.
 - The renderer links text that Agent core's link recognition (`readAnswerSource`) matches and inline
-  code whose whole content matches (`recognizedLink`). An image sharing a paragraph with other content
-  is drawn inline at line height. An explicit file link with spaces (`[File](</tmp/My Report.md>)`)
-  opens a file Pane.
+  code whose whole content matches (`recognizedLink`). An image sharing a paragraph or table cell
+  with other content is drawn inline at line height. An explicit file link with spaces
+  (`[File](</tmp/My Report.md>)`) opens a file Pane.
 - Written links resolve from the Markdown file's folder or the conversation working directory.
   Parent paths may leave that directory. Images use the same base. Local addresses drop the query
   before decoding, so encoded question marks and hashes stay in the filename. A heading fragment

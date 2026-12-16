@@ -289,8 +289,26 @@ test("stored Pane values round-trip without exposing provider identifiers or wor
       contents: "large-target-storage-canary".repeat(16384),
     },
   };
+  const rootJob = {
+    type: "rootAgent" as const,
+    provider: "claude",
+    providerSessionId: "session-storage-canary",
+    origin: { type: "job" as const, jobId: "job-storage-canary", jobName: "Daily storage-canary" },
+  };
+  const rootAgent = {
+    type: "rootAgent" as const,
+    provider: "codex",
+    providerSessionId: "session-agent-storage-canary",
+    origin: { type: "agent" as const, paneId },
+  };
+  const rootAssistant = {
+    type: "rootAgent" as const,
+    provider: "codex",
+    providerSessionId: null,
+    origin: { type: "assistant" as const },
+  };
   const keys = (g: number) => (g === generation ? root : undefined);
-  for (const pane of [subagent, work]) {
+  for (const pane of [subagent, work, rootJob, rootAgent, rootAssistant]) {
     const stored = await sealPaneContent(writer, pane);
     expect(JSON.stringify(stored)).not.toContain("storage-canary");
     await expect(openPaneContent(daemonId, keys, stored)).resolves.toEqual(pane);
@@ -325,6 +343,21 @@ test("incomplete Work targets fail at the client before sealing", async () => {
   const good = { ...work, target: { kind: "file", path: "README.md", lineStart: 1 } };
   const sealed = await sealPaneContent(writer, good);
   await expect(openPaneContent(daemonId, () => root, sealed)).resolves.toEqual(good);
+  for (const badOrigin of [
+    { type: "unknown" },
+    { type: "job", jobId: "" },
+    { type: "job", jobId: "j1", jobName: "" },
+    { type: "agent", paneId: "" },
+  ]) {
+    await expect(
+      sealPaneContent(writer, {
+        type: "rootAgent",
+        provider: "codex",
+        providerSessionId: null,
+        origin: badOrigin as never,
+      }),
+    ).rejects.toThrow();
+  }
 });
 
 test("unnamed Fork projections use the Fork label for the Workspace and its first Tab", async () => {

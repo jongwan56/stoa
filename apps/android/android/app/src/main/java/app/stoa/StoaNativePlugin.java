@@ -25,7 +25,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "StoaNative")
 public final class StoaNativePlugin extends Plugin {
-    private final DaemonPicker daemonPicker = new DaemonPicker();
 
     /** The Server this activity shows, or null while it lists the Servers. */
     private String serverOrigin() {
@@ -251,18 +250,27 @@ public final class StoaNativePlugin extends Plugin {
             call.reject("Invalid Daemon chooser request");
             return;
         }
+        MainActivity activity = (MainActivity) getActivity();
+        String page;
         java.util.List<DaemonPicker.Choice> catalog;
         try {
             org.json.JSONArray daemons = call.getArray("daemons");
             if (daemons == null) throw new org.json.JSONException("Missing Daemon catalog");
-            catalog = DaemonPicker.parse(getContext(), current, daemons);
+            catalog = DaemonPicker.parse(current, daemons);
+            page = DaemonPicker.page(activity);
+        } catch (java.io.IOException error) {
+            call.reject("Host chooser unavailable", error);
+            return;
         } catch (org.json.JSONException invalid) {
             call.reject("Invalid Daemon catalog");
             return;
         }
-        MainActivity activity = (MainActivity) getActivity();
-        activity.runOnUiThread(() -> {
-            daemonPicker.show(activity, current, daemonId, catalog, choice -> {
+        activity.runOnUiThread(() -> activity.daemonPicker.show(
+            activity, page, call.getObject("anchor"), current, daemonId, catalog, error -> {
+                if (!activity.isDestroyed() && !activity.isFinishing()) getBridge().getWebView().requestFocus();
+                if (error == null) call.resolve();
+                else call.reject(error);
+            }, choice -> {
                 if (choice.origin.equals(current)) {
                     getBridge().getWebView().evaluateJavascript(
                         "window.dispatchEvent(new CustomEvent('stoa-native-daemon-selection', {detail: "
@@ -271,9 +279,7 @@ public final class StoaNativePlugin extends Plugin {
                     Servers.select(activity, choice.origin, "/#daemon=" + choice.id);
                     activity.recreateForServerSelection();
                 }
-            });
-            call.resolve();
-        });
+            }));
     }
 
     @PluginMethod

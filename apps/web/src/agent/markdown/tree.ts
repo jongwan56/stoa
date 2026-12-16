@@ -36,10 +36,13 @@ function stampInlineImages(node: ASTNode) {
   node.children?.forEach(stampInlineImages);
 }
 
-/** Marks the images of paragraphs that also hold other content as inline; an image alone in its
- * paragraph, or with other images only, is a block. Changes the tree in place. */
+/** Nodes whose content is one run of text, as a paragraph's is. */
+const TEXT_RUNS = new Set<ASTNode["type"]>(["Paragraph", "TableHeaderCell", "TableCell"]);
+
+/** Marks the images of paragraphs and table cells that also hold other content as inline; an image
+ * alone in its paragraph or cell, or with other images only, is a block. Changes the tree in place. */
 export function markInlineImages(node: ASTNode) {
-  if (node.type === "Paragraph" && node.children && !node.children.every(isImageLike))
+  if (TEXT_RUNS.has(node.type) && node.children && !node.children.every(isImageLike))
     node.children.forEach(stampInlineImages);
   node.children?.forEach(markInlineImages);
 }

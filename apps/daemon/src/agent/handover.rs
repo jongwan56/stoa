@@ -1827,6 +1827,7 @@ mod tests {
                     provider: "codex".into(),
                     provider_session_id: "thread-old".into(),
                     cwd: None,
+                    origin: None,
                 }],
                 &HashSet::new(),
             )

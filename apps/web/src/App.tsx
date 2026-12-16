@@ -1406,8 +1406,6 @@ function WorkspaceShellContent(
     const next = nextAttentionPane(sidebarPaneOrder(), projection()?.agentStatuses ?? {}, from);
     return next === from ? null : next;
   });
-  const canAdvanceSidebarAttention = () => nextSidebarAttentionPane() !== null;
-  const nextSidebarAttention = () => runShortcut("nextAttention");
   const paneCommandQueue = createPaneCommandQueue(
     (paneId) => untrack(focusedPaneId) === paneId && untrack(page) === "workspace",
   );
@@ -2031,8 +2029,6 @@ function WorkspaceShellContent(
           attention={{
             unreadQueue: sidebarUnreadQueue,
             progressPanes: sidebarInProgressPanes,
-            hasNext: canAdvanceSidebarAttention,
-            onNext: nextSidebarAttention,
           }}
           activeWorkspaceId={activeWorkspaceId}
           activeTabId={() => tab()?.id ?? null}
@@ -2107,10 +2103,6 @@ function WorkspaceShellContent(
               attention={{
                 unreadQueue: sidebarUnreadQueue,
                 progressPanes: sidebarInProgressPanes,
-                hasNext: canAdvanceSidebarAttention,
-                onNext: () => {
-                  if (nextSidebarAttention()) setMobileNavOpen(false);
-                },
               }}
               workspace={workspace}
               tab={tab}
